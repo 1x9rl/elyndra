@@ -14,3 +14,4 @@ server `broker.emqx.io`. It has no uptime guarantee. Keep the invite link privat
 ## Changelog
 - Two-player mode: shared world, shared car with passenger seat, emotes, shared stars, lighthouse fireworks.
 - First version: The Living Coast (single player).
+- Elyn City: bridge from the island, streets, towers, park, café, Ferris wheel for two, traffic and pedestrians (tested by simulation only).
