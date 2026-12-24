@@ -28,3 +28,20 @@ server `broker.emqx.io`. It has no uptime guarantee. Keep the invite link privat
 8. Passenger cannot get out while moving.
 9. Turn off internet for 10 seconds, turn it on: you reconnect.
 10. Visit city, Ferris wheel, collect a star: both see it.
+- V3.0 "The Living City": five enterable rooms (home, café, restaurant, clothing store, arcade), shared home objects, hats and trousers, Four in a Row. Both phones must run V3. V2 kept in `v2/`.
+
+## Status (V3.0)
+| Feature | Status |
+|---|---|
+| Enter/leave 5 buildings together | Implemented, needs real-device test |
+| Home: TV, lights, wall colour, music, sofa | Implemented (bed, kitchen and garden are decoration or missing) |
+| Café coffee, restaurant dishes | Prototype: no menu, money or eating animation |
+| Clothing store | Partial: free changes, no purchases |
+| Arcade: Four in a Row | Implemented (other cabinets are decoration) |
+| Sports, racing, money, inventory, pets | Not implemented |
+
+## Known limitations
+- Public MQTT broker: no uptime guarantee.
+- Traffic and pedestrians differ between phones.
+- Music is not beat-synced between phones.
+- Never measured on a real iPhone.
