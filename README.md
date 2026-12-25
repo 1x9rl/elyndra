@@ -2,6 +2,31 @@
 
 A small mobile 3D world for two players. Single file: `index.html`.
 
+## V6.2 — Souji romantic district, real rides, booth games (2026-12-25)
+
+Refresh both iPhones (protocol changed). Previous version: `v6.1/index.html`.
+
+| Feature | Status |
+| --- | --- |
+| Money balance removed, nothing is ever charged; bag, clothes and tickets saved per phone | IMPLEMENTED BUT NOT TESTED ON TWO PHYSICAL DEVICES |
+| حي سوجي الرومانسي: castle, lake, bridge, fountain, gardens, pastel street, 7 enterable places | IMPLEMENTED BUT NOT TESTED (interiors reuse the room templates) |
+| Fireworks surprise seen by both | IMPLEMENTED BUT NOT TESTED ON TWO PHYSICAL DEVICES |
+| Games City: carousel, Ferris wheel, swinging ship, drop tower, roller coaster; lake boat | IMPLEMENTED BUT NOT TESTED ON TWO PHYSICAL DEVICES |
+| Whack-a-mole, ring toss, tickets, 4 prizes | IMPLEMENTED BUT NOT TESTED ON TWO PHYSICAL DEVICES |
+| Other booths, water park, bumper cars, go-karts, haunted house | NOT IMPLEMENTED |
+| Car dealership and several cars, bicycles, motorcycles | NOT IMPLEMENTED |
+| Aircraft and flights, homes, furniture ownership | NOT IMPLEMENTED |
+| GLB models / PBR overhaul | NOT IMPLEMENTED (shapes built in code) |
+
+### How to test on two iPhones
+1. Refresh both pages, join the same world.
+2. Menu → Go to Games City. Stand on a pink circle, both press Ride, then Get off.
+3. Blue booth: play whack-a-mole. Purple booth: redeem a prize.
+4. Menu → Go to Souji romantic district. Walk in the castle door, try the lake boat, press the fireworks circle.
+5. Buy something on each phone, reopen, check each bag.
+
+Checks were run in a Node simulation with a stand-in 3D library. Nothing was rendered.
+
 ## V6.1 — Souji City, Games City, unlimited money (2026-12-25)
 
 Names: the main city is **مدينة سوجي** (Souji City). The amusement destination inside it is **مدينة الألعاب** (Games City).
