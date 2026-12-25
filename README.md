@@ -45,3 +45,7 @@ server `broker.emqx.io`. It has no uptime guarantee. Keep the invite link privat
 - Traffic and pedestrians differ between phones.
 - Music is not beat-synced between phones.
 - Never measured on a real iPhone.
+- V5.0 "The Real Open World": 16 districts, 156 new enterable buildings (161 doors), full map with search and shared navigation, coins, menus, shops and clothes, driver seat fix. Both phones must run V5. V3 kept in `v3/`.
+  - Not implemented: aircraft, trains, ships, more car types, playable sports, pets.
+  - Interiors come from shared templates with varied size, colour and layout; they are not hand-designed one by one.
+  - Never rendered or measured on a real iPhone.
