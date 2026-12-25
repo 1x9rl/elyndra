@@ -49,3 +49,16 @@ server `broker.emqx.io`. It has no uptime guarantee. Keep the invite link privat
   - Not implemented: aircraft, trains, ships, more car types, playable sports, pets.
   - Interiors come from shared templates with varied size, colour and layout; they are not hand-designed one by one.
   - Never rendered or measured on a real iPhone.
+
+## V5.1 — العربية
+- Arabic interface by default (right to left, Cairo font from Google Fonts), English as an option. Previous English-only build kept in `v5-en/`.
+
+| Feature | Status |
+|---|---|
+| Arabic UI | IMPLEMENTED, REQUIRES TWO-DEVICE TEST |
+| World, buildings, map, shopping | IMPLEMENTED in simulation, REQUIRES TWO-DEVICE TEST |
+| Holding hands, hugging, shared sleeping, gifts, selfies | NOT IMPLEMENTED |
+| More cars, garage, boats, trains, aircraft | NOT IMPLEMENTED |
+| Amusement rides other than the Ferris wheel | NOT IMPLEMENTED |
+| Arcade games other than Four in a Row, sports matches | NOT IMPLEMENTED |
+| Pets | NOT IMPLEMENTED |
