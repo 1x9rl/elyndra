@@ -2,6 +2,22 @@
 
 A small mobile 3D world for two players. Single file: `index.html`.
 
+## V6.1 — Souji City, Games City, unlimited money (2026-12-25)
+
+Names: the main city is **مدينة سوجي** (Souji City). The amusement destination inside it is **مدينة الألعاب** (Games City).
+
+| Feature | Status |
+| --- | --- |
+| New names on map, navigation, building names, road gates | IMPLEMENTED BUT NOT TESTED ON TWO DEVICES |
+| Unlimited money, each phone keeps its own bag and clothes | IMPLEMENTED BUT NOT TESTED ON TWO DEVICES |
+| Seeing the partner's possessions | NOT IMPLEMENTED |
+| Personal cars, bikes, garage | NOT IMPLEMENTED |
+| Games City rides and booths | NOT IMPLEMENTED (name, gate and 10 indoor places only) |
+| Phones and camera, luxury home, cooking, flights, adventures, cinema | NOT IMPLEMENTED |
+
+Test on two iPhones: refresh both; check the names on the map; buy the same item on both; reopen and check each bag.
+Previous version: `v6.0/index.html`.
+
 ## V6.0 — A Shared Life (2026-12-25)
 
 Both phones must refresh the page (protocol changed).
