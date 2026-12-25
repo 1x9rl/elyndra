@@ -2,6 +2,24 @@
 
 A small mobile 3D world for two players. Single file: `index.html`.
 
+## V6.0 — A Shared Life (2026-12-25)
+
+Both phones must refresh the page (protocol changed).
+
+| Feature | Status |
+| --- | --- |
+| Invite / accept / decline | IMPLEMENTED, REQUIRES TWO-DEVICE TEST |
+| Hold hands and walk, hug, forehead kiss, dance, sit together | IMPLEMENTED, REQUIRES TWO-DEVICE TEST |
+| Sleep on the same bed (rooms with a bed, not the hospital) | IMPLEMENTED, REQUIRES TWO-DEVICE TEST |
+| Couple selfie with a saveable photo | PARTIALLY IMPLEMENTED (never tried on an iPhone) |
+| Give a gift or a picked rose | IMPLEMENTED, REQUIRES TWO-DEVICE TEST |
+| Feelings with face changes (12) | PARTIALLY IMPLEMENTED (simple faces, not 1,000) |
+| Rose garden near our home | PROTOTYPE (simple shapes) |
+| Castle, coast, forest, new regions | NOT IMPLEMENTED |
+
+Checked only in a simulation with a stand-in 3D library: nothing has been rendered or seen.
+Previous version: `v5.1/index.html`.
+
 ## Play together
 1. Both open the game in Safari.
 2. Player 1: type a nickname, **Create our world**, **Copy invite link**, send it.
