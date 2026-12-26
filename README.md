@@ -1,5 +1,11 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V7.3 — natural walk and run
+
+- Normal walking was playing the sped-up run clip. Walk now plays the walk clip (1.9 m/s), the run button plays the run clip (4.6 m/s); both were 4.2 / 8.5 m/s before.
+- Removed a doubled forward lean and straightened the walking back.
+- Checked with frame captures in desktop headless Chrome and the Node simulations (56 + 64 pass). Not tested on an iPhone.
+
 ## V7.2 — new car for Souji, new women, outfit colours
 
 - Souji's car is now a different, detailed model: "Car Concept" from Khronos glTF-Sample-Assets (CC BY 4.0, see assets/car/LICENSE.txt), painted pink, open roof, with reflections and filmic tone mapping. Mahdi's car is still the older hand-built one.

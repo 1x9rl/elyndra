@@ -1861,17 +1861,23 @@ function aim(M,name,child,dir){
   const b=M.bones[name],c=M.bones[child];if(!b||!c)return;
   b.getWorldPosition(va);c.getWorldPosition(vb);vb.sub(va).normalize();turnBone(M,b,new T.Quaternion().setFromUnitVectors(vb,dir));
 }
+const WALK_MS=1.9,RUN_MS=4.6; /* metres per second: close to the captured motion, so legs and ground agree */
 function realPose(av,dt,st){
   const M=av.real;if(!M)return;
   const emote=st.emote||'',special=st.p||st.seated||st.sitting||st.air||st.rider||emote&&!M.acts[emote];
   let clip='idle',rate=1;
   if(!special&&M.acts[emote])clip=emote;
-  else if(!special&&st.m>.12){const v=(st.run?8.5:4.2)*st.m;clip=v<2.4?'walk':'run';rate=Math.max(.6,Math.min(2.2,v/M.speed[clip]));}
+  else if(!special&&st.m>.12){clip=st.run?'run':'walk';rate=Math.max(.75,Math.min(1.6,(st.run?RUN_MS:WALK_MS)*st.m/M.speed[clip])); /* the clip follows the button, and its pace follows the ground speed */}
   if(clip!==M.cur){const next=M.acts[clip];next.reset().setEffectiveWeight(1).play();if(M.cur)M.acts[M.cur].crossFadeTo(next,.22,false);M.cur=clip;}
   M.saved.forEach((q,b)=>b.quaternion.copy(q));M.saved.clear();
   M.acts[clip].timeScale=rate;M.mixer.update(dt);
-  M.group.position.copy(av.body.position);M.group.quaternion.copy(av.body.quaternion);
+  M.group.position.copy(av.body.position);
+  /* the captured clips already lean and sway; adding the old figure's lean on top made people walk hunched */
+  if(special)M.group.quaternion.copy(av.body.quaternion);else{M.group.quaternion.identity();M.group.position.x=0;M.group.position.z=0;}
   M.group.position.y+=special?(av.hips.position.y-.92)*1.08:0;
+  if(!special&&clip==='walk'){ /* the captured walk stoops about 9 degrees forward; straighten the back */
+    const sp=M.bones.Bip01_Spine;if(sp){av.root.updateMatrixWorld(true);M.group.getWorldQuaternion(qg);
+      turnBone(M,sp,new T.Quaternion().setFromAxisAngle(vd.set(1,0,0).applyQuaternion(qg),-.12));}}
   if(!special)return;
   av.root.updateMatrixWorld(true);M.group.getWorldQuaternion(qg);
   const inWorld=q=>qg.clone().multiply(q).multiply(qg.clone().invert());
@@ -2391,7 +2397,7 @@ function tick(now){
       if(m>.12){
         emote='';
         run=held.b||keys.ShiftLeft;
-        const v=(run?8.5:4.2)*m,dx=(-Math.sin(yaw)*iy+Math.cos(yaw)*ix)/m,dz=(-Math.cos(yaw)*iy-Math.sin(yaw)*ix)/m;
+        const v=(run?RUN_MS:WALK_MS)*m,dx=(-Math.sin(yaw)*iy+Math.cos(yaw)*ix)/m,dz=(-Math.cos(yaw)*iy-Math.sin(yaw)*ix)/m;
         let [nx,nz]=collide(S.x+dx*v*dt,S.z+dz*v*dt,.35);
         const c=Math.cos(S.ch),s=Math.sin(S.ch),rx=(nx-S.cx)*c-(nz-S.cz)*s,rz=(nx-S.cx)*s+(nz-S.cz)*c;
         const c2=Math.cos(S.o[2]),s2=Math.sin(S.o[2]),ux=(nx-S.o[0])*c2-(nz-S.o[1])*s2,uz=(nx-S.o[0])*s2+(nz-S.o[1])*c2;
