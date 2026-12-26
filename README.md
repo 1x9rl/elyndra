@@ -1,5 +1,11 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V7.4 — real running, eight outfits for Mahdi
+
+- Run button now plays the captured fast run (Rocketbox run_fast_01) at 5.2 m/s instead of a sped-up jog.
+- Eight new male characters with different clothes (Male_Adult 06, 08, 09, 16, 17, 20, 21 and Business_Male_01; MIT), with the 9 outfit colours. Each outfit is a different person (face changes too).
+- Desktop headless Chrome screenshots and Node simulations (56 + 64 pass). Not tested on an iPhone.
+
 ## V7.3 — natural walk and run
 
 - Normal walking was playing the sped-up run clip. Walk now plays the walk clip (1.9 m/s), the run button plays the run clip (4.6 m/s); both were 4.2 / 8.5 m/s before.
