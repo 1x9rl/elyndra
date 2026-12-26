@@ -1,5 +1,12 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V7.1 — no more overlapping players
+
+- Entering/leaving a building, fast travel and leaving a ride now place the two players side by side.
+- A soft personal-space rule stops one player walking through the other (not applied during hugs, holding hands, rides or vehicles; a seated player is never pushed).
+- Roller coaster: both riders sit next to each other in the same front carriage.
+- Tested in desktop headless Chrome with two pages and a simulated message relay (not real MQTT, not an iPhone). All six rides measured: partners 0.74–3.4 m apart (carousel = neighbouring horses).
+
 ## التغييرات
 - شخصيتين بشريتين بهيكل عظمي وخامات (بدل الدمى): رجل (عادي / ثوب)، امرأة (عادي / حجاب / عباءة). من الإعدادات.
 - مشي وركض ووقوف بحركة ملتقطة من ممثلين؛ العناق ومسك الإيد والقعدة والنوم والسياقة تشتغل على نفس الأجسام.
