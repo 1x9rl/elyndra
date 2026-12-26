@@ -1,0 +1,4 @@
+"Car Concept" from KhronosGroup/glTF-Sample-Assets, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Based on a CC0 model by Unity Fan; prepared by Eric Chadwick / Khronos.
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+Changes for ELYNDRA: WebP textures instead of KTX2; Khronos logo texture removed; repainted in game.

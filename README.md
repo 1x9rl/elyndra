@@ -1,5 +1,11 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V7.2 — new car for Souji, new women, outfit colours
+
+- Souji's car is now a different, detailed model: "Car Concept" from Khronos glTF-Sample-Assets (CC BY 4.0, see assets/car/LICENSE.txt), painted pink, open roof, with reflections and filmic tone mapping. Mahdi's car is still the older hand-built one.
+- Six new young women with different outfits (Microsoft Rocketbox Female_Adult 01, 03, 05, 08, 11, 15; MIT), 9 outfit colours each (only the garment is repainted). Menu > Character / Outfit colour. The partner sees the choice.
+- Tested in desktop headless Chrome (screenshots, two pages with a simulated relay) and the two Node simulations (56 + 64 pass). Not tested on an iPhone; frame rate not measured. The car is about 200k triangles.
+
 ## V7.1 — no more overlapping players
 
 - Entering/leaving a building, fast travel and leaving a ride now place the two players side by side.
