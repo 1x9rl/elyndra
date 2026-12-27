@@ -1,5 +1,14 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V7.6 — Souji Villa is a second home
+- Enter at the villa gate: bedroom, kitchen and dining, living room with a game console (plays Four in a Row), bathroom with a large bath, indoor pool, massage room.
+- A light switch per room, shared by both phones.
+- Two new couple actions (invite and accept): Cuddle in bed (turns the bedroom light off) and Give a massage.
+- Walking into the pool swims. Clothes stay on; there are no swimwear models.
+- Outside: a garage that parks both cars, and an orchard where you can pick fruit.
+- Not included: nudity or sexual content; swapping single clothing pieces; more console games.
+- Tested with simulations and desktop headless Chrome (two pages for massage and cuddle). Not tested on an iPhone.
+
 ## V7.5 — Villa Promenade (Souji Romantic District)
 - New street south of the flower gardens: textured road, sidewalks, crossing, garden wall, street lamps, benches.
 - Map: gold star for Souji Villa (also on the minimap) and a "Souji Villa" button that takes you to the gate.
