@@ -1,5 +1,11 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V8.1 — Bicycle, motorbike and plane
+- The 🚲 button calls a bicycle, motorbike or plane to where you stand (outdoors, on land).
+- GAS and BRAKE, steer with the stick. Plane: build up speed, push the stick up to take off, pull down to descend and land. It cannot land on water.
+- Motorbike and plane carry two: when the driver is stopped, the partner stands next to it and presses Hop on. Both phones need this version.
+- Tested with simulations and two headless Chrome pages. Not tested on an iPhone.
+
 ## V8.0 — Fewer buildings, real contents
 - The world keeps the essential places (45 district buildings plus the romantic district); the rest were removed. Backup: git tag `backup-v7.7`.
 - All 77 foods, drinks and gifts have their own shape in your hand and on shop stands.

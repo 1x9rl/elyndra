@@ -94,7 +94,7 @@ input.txt{width:100%;max-width:300px;box-sizing:border-box;font-size:16px;paddin
  <div class="hud" id="stick"><div id="knob"></div></div>
  <button class="hud round" id="a">JUMP</button>
  <button class="hud round" id="b">RUN</button>
- <button id="use">Drive</button>
+ <button id="use">Drive</button><div class="hud" id="vmenu" style="position:absolute;right:calc(env(safe-area-inset-right) + 74px);top:calc(env(safe-area-inset-top) + 96px);display:none"><button data-v="1">🚲 Bicycle</button><br><button data-v="2">🏍️ Motorbike</button><br><button data-v="3">✈️ Plane</button></div>
  <button id="seat">Switch seat</button>
  <button id="act"></button>
  <div id="fade"></div>
@@ -110,7 +110,7 @@ input.txt{width:100%;max-width:300px;box-sizing:border-box;font-size:16px;paddin
  <div id="photo"><img id="shot" alt=""><br><button id="shareBtn">Save / share</button><button id="delBtn">Delete</button><button id="photoClose">Close</button></div>
  <div class="hud pill" id="net">Solo</div>
  <div class="pill" id="toast"></div>
- <div class="hud" id="side"><button id="mapBtn">MAP</button><button id="bagBtn">BAG</button><button id="phoneBtn">📷</button></div>
+ <div class="hud" id="side"><button id="mapBtn">MAP</button><button id="vehBtn">🚲</button><button id="bagBtn">BAG</button><button id="phoneBtn">📷</button></div>
  <div id="camBar"><button id="snapBtn" class="shutter">Capture</button><button id="selfieBtn">Selfie</button><button id="albumBtn">Album</button><button id="camOff">✕</button></div>
  <div id="album"></div>
  <div class="pill" id="dest"></div>
@@ -166,7 +166,7 @@ const T=THREE,TAU=Math.PI*2;
 /* ---------- LANGUAGE ----------
    Game logic stays in English; only what reaches the screen is translated. Arabic is the default. */
 let LANG='ar';try{if(localStorage.getItem('elyndra-lang')==='en')LANG='en';}catch(e){}
-const AR={"check-up":"فحص طبي","the doctor says you are healthy":"الدكتور يكول صحتك زينة","the officer says the city is safe":"الشرطي يكول المدينة أمان","ring the alarm":"دك جرس الإنذار","ding ding! the fire crew is ready":"دن دن! فريق الإطفاء جاهز","use the atm":"استعمل الصراف","balance: unlimited":"الرصيد: بلا حدود","your money is unlimited. enjoy!":"فلوسك بلا حدود، استمتع!","answer the lesson":"جاوب الدرس","correct! 7 x 8 = 56":"صح! 7 × 8 = 56","give a speech":"ألقِ خطاب","everyone claps!":"الكل يصفق!","garage":"الكراج","orchard":"البستان","park our two cars":"صفّط سيارتينا","pick fruit":"اقطف فاكهة","both cars are in the garage":"السيارتين بالكراج","you picked fruit. it is in your bag.":"قطفت فاكهة، صارت بحقيبتك","cuddle in bed":"حضن بالفراش","wants to cuddle in bed":"يريد حضن بالفراش","give a massage":"مساج","wants to give you a massage":"يريد يسويلك مساج","massage":"مساج","lights on/off":"تشغيل وإطفاء الضوء","play console":"العب البلي ستيشن","cook pizza":"اطبخ بيتزا","cook pasta":"اطبخ باستا","cook salad":"اطبخ سلطة","enter — souji villa":"ادخل — فيلا سوجي","welcome to souji villa":"أهلاً بفيلا سوجي","discovered souji villa":"اكتشفت فيلا سوجي","souji villa":"فيلا سوجي","🏡 souji villa":"🏡 فيلا سوجي","woman, tee & jeans":"امرأة - تيشيرت وجينز","woman, pink shirt":"امرأة - قميص وردي","woman, jacket":"امرأة - سترة أنيقة","woman, long skirt":"امرأة - تنورة طويلة","woman, dress & boots":"امرأة - فستان وبوت","woman, strap top":"امرأة - بلوز بحمالات","outfit colour (new characters)":"لون الملابس (الشخصيات الجديدة)","man, red shirt":"رجل - قميص أحمر","man, blue shirt":"رجل - قميص أزرق","man, t-shirt & jeans":"رجل - تيشيرت وجينز","man, sports jacket":"رجل - جاكيت رياضي","man, hoodie":"رجل - هودي","man, black tee":"رجل - تيشيرت أسود","man, white dishdasha":"رجل - دشداشة وشماغ","man, suit":"رجل - بدلة رسمية","original":"الأصلي","red":"أحمر","rose":"وردي","black":"أسود","white":"أبيض","purple":"بنفسجي","blue":"أزرق","green":"أخضر","gold":"ذهبي","man, casual":"رجل - ملابس عادية","man, thobe":"رجل - ثوب","woman, casual":"امرأة - ملابس عادية","woman, hijab":"امرأة - حجاب","woman, abaya":"امرأة - عباءة","souji’s car":"سيارة سوجي","drive my car":"سوقي سيارتج","this is souji’s car. only she drives it":"هاي سيارة سوجي، بس هي تسوقها","sleep together ♥":"ننام سوة ♥","character":"الشخصية","man":"رجل","woman":"امرأة","capture":"التقط","selfie":"سيلفي","album":"الألبوم","save / share":"حفظ / مشاركة","delete":"حذف","saved to your album":"انحفظت بالألبوم","this browser cannot keep photos. save it now.":"هذا المتصفح ما يحفظ الصور. احفظها هسة.","no photos yet.":"ماكو صور بعد.","delete this photo?":"تحذف هاي الصورة؟","v7.0 · souji city": "مدينة سوجي · V7.0", "both phones must be on v6.4: refresh the page.": "حدّثوا الصفحة على التلفونين.", "souji romantic district": "حي سوجي الرومانسي", "souji romantic district ♥": "حي سوجي الرومانسي ♥", "rose petal café": "مقهى بتلات الورد", "sugar dream desserts": "حلويات أحلام السكر", "teddy and doll palace": "قصر الدببة والدمى", "souji gift house": "بيت هدايا سوجي", "moonlight love dinner": "عشاء ضوء القمر", "princess flower boutique": "ورد الأميرة", "castle hall of memories": "قصر الذكريات", "carousel": "دوّامة الخيل", "swinging ship": "السفينة المتأرجحة", "drop tower": "برج السقوط", "roller coaster": "قطار الموت", "lake boat": "قارب البحيرة", "whack-a-mole": "اضرب الخلد", "ring toss": "رمي الحلقات", "prize shop": "محل الجوائز", "play whack-a-mole": "العب اضرب الخلد", "play ring toss": "العب رمي الحلقات", "fireworks surprise ✦": "مفاجأة الألعاب النارية ✦", "start fireworks surprise": "أطلق مفاجأة الألعاب النارية", "fireworks surprise ♥": "مفاجأة نارية ♥", "enjoy the ride! press get off to leave": "استمتعوا! دوس انزل للخروج", "play again": "العب مرة ثانية", "rings left": "الحلقات الباقية", "throw the ring": "ارمِ الحلقة", "great throw!": "رمية ممتازة!", "missed": "ما صابت", "not enough tickets yet. play a game.": "التذاكر ما تكفي. العب لعبة.", "cute doll": "دمية لطيفة", "plush bunny": "أرنب محشو", "go to souji romantic district": "اذهب إلى حي سوجي الرومانسي", "go to games city": "اذهب إلى مدينة الألعاب","souji city": "مدينة سوجي", "souji city ♥": "مدينة سوجي ♥", "games city": "مدينة الألعاب", "games city ✦": "مدينة الألعاب ✦", "souji city hall": "بلدية مدينة سوجي", "souji primary school": "مدرسة سوجي الابتدائية", "souji university": "جامعة سوجي", "souji car museum": "متحف سيارات سوجي", "souji airport terminal": "مطار مدينة سوجي", "souji car dealership": "معرض سيارات سوجي", "unlimited money": "فلوس بلا حدود","v6 · a shared life": "حياة مشتركة · V6", "both phones must be on v6: refresh the page.": "حدّثوا الصفحة على التلفونين.", "♥ together": "♥ سوة", "hold hands": "مسك الإيد", "hug": "عناق", "forehead kiss": "بوسة على الجبين", "dance together": "رقص سوة", "sit together": "جلوس سوة", "selfie": "سيلفي", "sleep together": "ننام سوة", "give a gift": "قدّم هدية", "wants to hold hands": "يريد يمسك إيدك", "wants a hug": "يريد يعانقك", "wants to kiss your forehead": "يريد يبوس جبينك", "invites you to dance": "يدعوك للرقص", "wants you to sit close": "يريد تقعدون جنب بعض", "wants a selfie together": "يريد سيلفي وياك", "wants to sleep beside you": "يريد ينام يمّك", "has a gift for you": "عنده هدية إلك", "accept ♥": "أوافق ♥", "not now": "مو هسه", "stop": "خلص", "wake up": "اصحى", "let go": "فك الإيد", "go to the rose garden": "اذهب إلى حديقة الورد", "rose garden": "حديقة الورد", "rose garden ♥": "حديقة الورد ♥", "pick a rose": "اقطف وردة", "your bag is full of roses": "حقيبتك مليانة ورد", "you picked a red rose 🌹": "قطفت وردة حمراء 🌹", "your partner is not here yet": "شريكك بعده ما وصل", "get closer to your partner": "قرّب من شريكك", "go next to a bed first": "روح يم السرير أولاً", "invitation sent ♥": "انرسلت الدعوة ♥", "good morning ♥": "صباح الخير ♥", "maybe later": "يمكن بعدين", "gift delivered ♥": "وصلت الهدية ♥", "press and hold the photo to save it": "اضغط مطوّلاً على الصورة لحفظها", "could not take the photo": "ما انلقطت الصورة", "your bag is empty. pick a rose or visit a shop.": "الحقيبة فارغة. اقطف وردة أو زور محل.","camera":"الكاميرا","time":"الوقت","menu":"القائمة","jump":"اقفز","run":"اركض","gas":"بنزين","brake":"بريك","drive":"قُد السيارة","ride":"اركب","exit car":"انزل","get out":"انزل","get off":"انزل","ferris wheel":"دولاب الهوا","switch seat":"بدّل المقعد","emotes":"تفاعل","wave":"لوّح","dance":"ارقص","celebrate":"احتفل","point":"أشّر","sit":"اجلس","solo":"لوحدك","map":"الخريطة","bag":"الحقيبة","new game":"لعبة جديدة","close":"إغلاق","close map":"إغلاق الخريطة","call my car":"جيب سيارتي","stop route":"أوقف المسار","search: café, airport, pizza…":"ابحث: مقهى، مطار، بيتزا…","v5 · the real open world":"العالم المفتوح · V5","your nickname":"اسمك","create our world":"أنشئ عالمنا","invite code or link":"رمز أو رابط الدعوة","join world":"ادخل العالم","play alone":"العب وحدك","character, settings & save":"الشخصية والإعدادات والحفظ","playing together needs internet on both phones.":"اللعب سوة يحتاج إنترنت على التلفونين.","both phones must be on v5: refresh the page.":"حدّثوا الصفحة على التلفونين.","planned: planes, trains, ships, sports matches, pets.":"قريباً: طيارات، قطارات، سفن، رياضة، حيوانات.","character & settings":"الشخصية والإعدادات","hair":"الشعر","short":"قصير","long":"طويل","ponytail":"ذيل الحصان","bun":"كعكة","trousers":"البنطلون","navy":"كحلي","black":"أسود","sand":"رملي","plum":"بنفسجي غامق","hat":"القبعة","none":"بدون","cap":"كاب","sun hat":"قبعة شمس","beanie":"طاقية","glasses":"النظارات","off":"بدون","on":"مع","outfit":"القميص","white":"أبيض","coral":"مرجاني","lilac":"ليلكي","car paint":"لون السيارة","red":"أحمر","pearl":"لؤلؤي","blue":"أزرق","gold ✦":"ذهبي ✦","graphics":"الرسوم","auto":"تلقائي","performance":"أداء","balanced":"متوازن","high":"عالية","ultra":"فائقة","camera sensitivity":"حساسية الكاميرا","your save code":"رمز الحفظ","paste a save code here to load it":"الصق رمز الحفظ هنا","create & copy code":"أنشئ الرمز وانسخه","load code":"حمّل الرمز","copy invite link":"انسخ رابط الدعوة","create a world first":"أنشئ عالماً أولاً","go to our home":"اذهب إلى بيتنا","back":"رجوع","connecting…":"جارٍ الاتصال…","no connection":"لا يوجد اتصال","reconnecting…":"إعادة الاتصال…","together ♥":"سوة ♥","waiting for your partner…":"بانتظار شريكك…","outside":"بالخارج","exit":"خروج","enter our home":"ادخل بيتنا","enter café":"ادخل المقهى","enter restaurant":"ادخل المطعم","enter clothes":"ادخل محل الملابس","enter arcade":"ادخل صالة الألعاب","tv":"التلفزيون","lights":"الأضوية","music":"الموسيقى","music on/off":"الموسيقى","wall colour":"لون الحيطان","wardrobe":"خزانة الملابس","order coffee":"اطلب قهوة","order food":"اطلب أكل","order":"اطلب","food court":"ساحة المطاعم","drinks":"المشروبات","shop":"تسوّق","fashion floor":"قسم الأزياء","shop clothes":"اشتري ملابس","mirror":"المرآة","try outfit":"جرّب قميص","try trousers":"جرّب بنطلون","try hat":"جرّب قبعة","play four in a row":"العب أربعة بصف","rest":"ارتَح","film on/off":"شغّل الفيلم","new hairstyle":"تسريحة جديدة","work out":"تمرّن","relax":"استرخِ","stretch":"تمدّد","point at table":"أشّر على الطاولة","spin":"دُر","cheer":"شجّع","look closely":"تأمّل","look at fish":"شاهد السمك","departures":"الرحلات","paint my car":"غيّر لون سيارتي","admire":"تأمّل","cook":"اطبخ","take it in":"استمتع بالمنظر","jump around":"العب","ask at desk":"اسأل الاستقبال","enjoy your coffee ☕":"بالعافية ☕","find the 10 star shards ✦":"دوّروا على 10 نجوم ✦","relaxing":"استرخاء","workout started. move to stop.":"بدأ التمرين. تحرّك للإيقاف.","breathe out":"خذ نفساً عميقاً","strike! (lanes are display only)":"سترايك! (البولنغ عرض فقط حالياً)","billiards play is not built yet":"لعبة البليارد لم تُبنَ بعد","swimming is not built yet":"السباحة لم تُبنَ بعد","skating moves are a dance for now":"التزلج حالياً حركة رقص","playable matches are not built yet":"المباريات لم تُبنَ بعد","so many colours":"ألوان جميلة","boats cannot be sailed yet":"لا يمكن قيادة القوارب بعد","flights, trains and ferries are not running yet":"الطيارات والقطارات والعبّارات لا تعمل بعد","a quiet moment together":"لحظة هادئة سوة","fun!":"ونسة!","dance together!":"ارقصوا سوة!","your car has a new colour":"تغيّر لون سيارتك","your car is here":"وصلت سيارتك","this dish is already cooked":"طبخت هذا الطبق للتو","that seat is taken":"المقعد مشغول","it's your partner's turn":"دور شريكك","ask your partner to refresh the page":"خلّي شريكك يحدّث الصفحة","code copied. keep it in notes.":"انتسخ الرمز. احفظه بالملاحظات.","collect all 10 shards to unlock gold":"اجمع النجوم العشر لفتح الذهبي","connection library did not load. check internet.":"ما تحمّل الاتصال. تأكد من الإنترنت.","copy the invite link and send it":"انسخ رابط الدعوة وأرسله","could not connect":"تعذّر الاتصال","get out first":"انزل أولاً","invite copied. send it to your partner.":"انتسخ الرابط. أرسله لشريكك.","invite found. type a nickname, then join.":"وصلت الدعوة. اكتب اسمك ثم ادخل العالم.","no room here. step onto a road.":"ماكو مجال هنا. اطلع على الشارع.","not enough coins. discover new buildings or find stars.":"فلوسك ما تكفي. اكتشف مباني أو اجمع نجوم.","paste the invite link or code":"الصق رابط أو رمز الدعوة","press and hold to copy":"اضغط مطوّلاً للنسخ","progress loaded":"تم تحميل تقدمك","select the code and copy it":"حدّد الرمز وانسخه","slow down to get out":"خفّف السرعة حتى تنزل","that code is not valid":"الرمز غير صحيح","type a nickname first":"اكتب اسمك أولاً","wait for the car to slow down":"انتظر السيارة تخفّف","you lit the lighthouse together ♥":"شعلتوا المنارة سوة ♥","close camera":"كاميرا قريبة","chase camera":"كاميرا خلفية","cinematic camera":"كاميرا سينمائية","inside view":"من داخل السيارة","normal camera":"كاميرا عادية","far camera":"كاميرا بعيدة","all shards found! gold paint unlocked ✦":"جمعتوا كل النجوم! انفتح اللون الذهبي ✦","table cleared":"انرفع الأكل","you are already in the car":"أنت بالسيارة","go outside first":"اطلع للخارج أولاً","your partner is using the car":"شريكك يستعمل السيارة","you":"أنت","draw":"تعادل","your turn":"دورك","partner's turn":"دور شريكك","yellow":"أصفر","my bag":"حقيبتي","clothes shop":"محل الملابس","counter":"الطلب","confirm":"تأكيد","cancel":"إلغاء","empty. visit a café or a shop.":"فارغة. زوروا مقهى أو محل.","clothes i own":"ملابسي","no hat":"بدون قبعة","basic shirt":"القميص العادي","basic pants":"البنطلون العادي","basic shoes":"الحذاء العادي","no place found":"ما لگينا مكان","tap a dot or choose from the list.":"اضغط نقطة أو اختر من القائمة.","navigate":"دلّني","enter":"دخول","discovered":"مكتشف","not discovered yet":"غير مكتشف","all":"الكل","home":"بيوت","café":"مقهى","food":"مطاعم","fun":"ترفيه","sport":"رياضة","stay":"فنادق","travel":"مواصلات","city":"خدمات","coast island":"جزيرة الساحل","lighthouse":"المنارة","our home":"بيتنا","our home ♥":"بيتنا ♥","restaurant":"حي المطاعم","clothes":"ملابس","arcade":"ألعاب","the café":"المقهى","the restaurant":"المطعم","the clothing store":"محل الملابس","the arcade":"صالة الألعاب","ski resort":"منتجع التزلج","mountain":"حي الجبل","romantic garden":"الحدائق الرومانسية","luxury":"الحي الفاخر","residential":"الحي السكني","shopping":"حي التسوق","sports":"الحي الرياضي","downtown":"وسط المدينة","entertainment":"حي الترفيه","nightlife":"حي السهر","industrial and transport":"حي المواصلات","airport":"حي المطار","harbor":"الميناء","beach":"الشاطئ","black shirt":"قميص أسود","sky shirt":"قميص سماوي","sage shirt":"قميص أخضر فاتح","rose shirt":"قميص وردي","gold shirt":"قميص ذهبي","wine shirt":"قميص خمري","white trousers":"بنطلون أبيض","jeans":"جينز","olive trousers":"بنطلون زيتوني","red trousers":"بنطلون أحمر","black cap":"كاب أسود","crown":"تاج","flower band":"طوق ورد","black shoes":"حذاء أسود","red shoes":"حذاء أحمر","blue shoes":"حذاء أزرق","pink shoes":"حذاء وردي","gold shoes":"حذاء ذهبي","alpine ski rental":"تأجير معدات التزلج","snowpeak ski lodge":"كوخ قمة الثلج","frost peak mountain resort":"منتجع القمة الجليدية","glacier ice rink":"حلبة الجليد","hot cocoa cabin":"كوخ الكاكاو","powder snow cabin":"كوخ الثلج الناعم","summit gear":"عدة القمم","northern lights observatory":"مرصد الشفق","pine mountain cabin":"كوخ جبل الصنوبر","eagle mountain lodge":"نزل النسر الجبلي","sky observatory":"مرصد السماء","forest visitor center":"مركز زوار الغابة","trail campsite house":"كوخ المخيم","wild friends wildlife center":"مركز أصدقاء البرية","cliff view traditional house":"البيت التراثي","ridge indoor climbing":"التسلق الداخلي","old barn farmhouse":"بيت المزرعة","rose wedding chapel":"كنيسة الورد للأعراس","moonlight fine dining":"مطعم ضوء القمر","botanical conservatory":"الحديقة النباتية","glass greenhouse":"البيت الزجاجي","petal flower shop":"محل الورد","sunset wedding venue":"قاعة أعراس الغروب","lovers tea garden café":"مقهى حديقة العشاق","garden house":"بيت الحديقة","blossom flower market":"سوق الزهور","memory photography studio":"استوديو الذكريات","palm luxury villa":"فيلا النخيل الفاخرة","royal mansion":"القصر الملكي","skyline penthouse":"بنتهاوس السماء","grand luxury hotel":"الفندق الفاخر الكبير","maison boutique hotel":"فندق ميزون","serenity spa":"سبا السكينة","lux beauty salon":"صالون لوكس للتجميل","aurum jewelry":"مجوهرات أوروم","silk perfume house":"عطور الحرير","prestige car showroom":"معرض السيارات الفاخرة","maple family house":"بيت العائلة","sunny apartments":"شقق الشمس","modern duplex":"دوبلكس حديث","community center":"المركز الاجتماعي","happy hair salon":"صالون الشعر السعيد","classic barber shop":"الحلاق الكلاسيكي","corner supermarket":"سوبرماركت الزاوية","paw pet care center":"عيادة الحيوانات الأليفة","little stars activity center":"مركز النجوم الصغيرة","elyndra grand mall":"مول إليندرا الكبير","luxury galleria":"مول الفخامة","urban threads clothing":"محل أزياء المدينة","stride shoe store":"محل الأحذية","spark accessories":"محل الإكسسوارات","byte electronics":"محل الإلكترونيات","toy kingdom":"مملكة الألعاب","page turner books":"مكتبة الصفحة","nest furniture store":"متجر أثاث العش","cozy home decor":"ديكور البيت الدافئ","slice of heaven pizza":"بيتزا قطعة الجنة","stack burger house":"بيت البرغر","crispy chicken co":"دجاج مقرمش","bella italia":"بيلا إيطاليا","sakura sushi":"سوشي ساكورا","old souk kitchen":"مطبخ السوق العتيق","quick bite":"اللقمة السريعة","frosty ice cream":"آيس كريم فروستي","squeeze juice bar":"بار العصير","central food court":"ساحة المطاعم المركزية","elyndra football stadium":"ملعب إليندرا لكرة القدم","hoops basketball arena":"صالة كرة السلة","ace tennis center":"مركز التنس","spin table tennis hall":"صالة تنس الطاولة","volley center":"مركز الكرة الطائرة","feather badminton center":"مركز الريشة الطائرة","blue wave swimming center":"مسبح الموجة الزرقاء","iron modern gym":"نادي الحديد الرياضي","knockout boxing studio":"استوديو الملاكمة","pro sports equipment":"متجر المعدات الرياضية","central hospital":"المستشفى المركزي","fire station 7":"محطة الإطفاء 7","police station":"مركز الشرطة","skytower office lobby":"برج المكاتب","harmony bank":"مصرف الانسجام","post office":"مكتب البريد","grand city library":"المكتبة العامة الكبرى","university library":"مكتبة الجامعة","star cinema":"سينما النجوم","pixel arcade":"بكسل للألعاب","strike bowling center":"صالة البولنغ","cue billiards hall":"صالة البليارد","melody karaoke":"كاريوكي ميلودي","rhythm dance studio":"استوديو الرقص","echo music studio":"استوديو الموسيقى","royal theater":"المسرح الملكي","opera house":"دار الأوبرا","grand concert hall":"قاعة الحفلات الكبرى","neon rooftop lounge":"استراحة السطح المضيئة","skyline rooftop restaurant":"مطعم السطح","midnight coffee":"قهوة منتصف الليل","cloud nine dessert café":"مقهى الحلويات","virtual reality center":"مركز الواقع الافتراضي","level up gaming lounge":"صالة اللاعبين","game vault store":"متجر الألعاب الإلكترونية","lockbox escape room":"غرفة الألغاز","festival pavilion":"جناح المهرجانات","pulse dance fitness":"لياقة الرقص","grand entertainment complex":"المجمع الترفيهي الكبير","jumping indoor funland":"ملاهي القفز الداخلية","deep blue aquarium":"أكواريوم الأزرق العميق","wonder science center":"مركز العلوم","kids indoor playground":"ملعب الأطفال","carnival gift shop":"هدايا الكرنفال","sugar donut shop":"دكان الدونات","cocoa chocolate shop":"متجر الشوكولاتة","sweet layers cake shop":"محل الكيك","mini golf center":"الغولف المصغر","central train station":"محطة القطار المركزية","metro station":"محطة المترو","vehicle customization garage":"ورشة تعديل السيارات","wheelfix repair center":"مركز تصليح السيارات","easy vehicle rental":"تأجير السيارات","drive right driving school":"مدرسة السياقة","pedal bicycle shop":"محل الدراجات","furniture warehouse":"مخزن الأثاث","builder home improvement":"متجر لوازم البيت","private aviation terminal":"صالة الطيران الخاص","aviation museum":"متحف الطيران","sky souvenirs":"تذكارات السماء","jet lag coffee":"قهوة المسافر","runway fast food":"وجبات المدرج","thunder motorcycle showroom":"معرض الدراجات النارية","convention center":"مركز المؤتمرات","harbor terminal":"صالة الميناء","blue sails yacht club":"نادي اليخوت","boat showroom":"معرض القوارب","maritime museum":"المتحف البحري","lighthouse interior":"المنارة من الداخل","farmers market":"سوق المزارعين","captain bakery café":"مخبز القبطان","salt gallery of art":"معرض الملح للفنون","maker art workshop":"ورشة الفن","clay craft studio":"استوديو الفخار","seaside beach villa":"فيلا الشاطئ","coral beach resort":"منتجع المرجان","shell outdoor coffee":"قهوة الصدف","sunset traditional restaurant":"مطعم الغروب التراثي","wave yoga studio":"استوديو اليوغا","chef cooking school":"مدرسة الطبخ","culinary restaurant school":"مدرسة فنون المطاعم","seashell souvenirs":"تذكارات الصدف","surf shop":"محل ركوب الأمواج","palm event hall":"قاعة النخيل","espresso":"إسبريسو","americano":"أمريكانو","cappuccino":"كابتشينو","latte":"لاتيه","iced coffee":"قهوة مثلجة","mocha":"موكا","hot chocolate":"شوكولاتة ساخنة","tea":"شاي","fresh juice":"عصير طازج","milkshake":"ميلك شيك","cookie":"كوكيز","croissant":"كرواسون","muffin":"مافن","donut":"دونات","cake":"كيك","ice cream":"آيس كريم","chocolate box":"علبة شوكولاتة","dessert":"حلوى","pizza":"بيتزا","burger":"برغر","french fries":"بطاطا مقلية","fried chicken":"دجاج مقلي","sandwich":"ساندويچ","hot dog":"هوت دوگ","pasta":"باستا","salad":"سلطة","taco":"تاكو","sushi":"سوشي","soft drink":"مشروب غازي","water":"ماء","teddy bear":"دبدوب","toy car":"سيارة لعبة","kite":"طيارة ورقية","puzzle cube":"مكعب ألغاز","story book":"كتاب قصص","love poems":"قصائد حب","travel atlas":"أطلس السفر","sketch book":"دفتر رسم","headphones":"سماعات","instant camera":"كاميرا فورية","handheld game":"جهاز ألعاب","music player":"مشغل موسيقى","red rose":"وردة حمراء","tulips":"توليب","sunflower":"عباد الشمس","bouquet":"باقة ورد","snow globe":"كرة الثلج","love locket":"قلادة القلب","music box":"صندوق موسيقى","souvenir mug":"كوب تذكاري","gold ring":"خاتم ذهب","pearl necklace":"عقد لؤلؤ","silver bracelet":"سوار فضة","rose perfume":"عطر الورد","ocean perfume":"عطر المحيط","night perfume":"عطر الليل","pet ball":"كرة للحيوان","pet treats":"مكافآت للحيوان","soft pet bed":"فراش للحيوان","mini lamp":"مصباح صغير","photo frame":"إطار صور","small plant":"نبتة صغيرة","cushion":"وسادة","apple":"تفاح","bread":"خبز","honey":"عسل","picnic basket":"سلة نزهة","football":"كرة قدم","basketball":"كرة سلة","racket":"مضرب","skis":"زلاجات","helmet":"خوذة","bike bell":"جرس دراجة","printed portrait":"صورة مطبوعة","photo album":"ألبوم صور"};
+const AR={"🚲 bicycle":"🚲 دراجة هوائية","🏍️ motorbike":"🏍️ دراجة نارية","✈️ plane":"✈️ طيارة","hop on":"اركب وياه","get off first":"انزل أولاً","land first":"انزل بالطيارة أولاً","slow down to get off":"خفف السرعة حتى تنزل","stand on land first":"أوكف على اليابسة أولاً","hold gas, then push the stick up to take off":"دوس بنزين، وبعدين ادفع العصا لفوق حتى تطير","hold gas to ride. steer with the stick":"دوس بنزين حتى تمشي، ووجّه بالعصا","check-up":"فحص طبي","the doctor says you are healthy":"الدكتور يكول صحتك زينة","the officer says the city is safe":"الشرطي يكول المدينة أمان","ring the alarm":"دك جرس الإنذار","ding ding! the fire crew is ready":"دن دن! فريق الإطفاء جاهز","use the atm":"استعمل الصراف","balance: unlimited":"الرصيد: بلا حدود","your money is unlimited. enjoy!":"فلوسك بلا حدود، استمتع!","answer the lesson":"جاوب الدرس","correct! 7 x 8 = 56":"صح! 7 × 8 = 56","give a speech":"ألقِ خطاب","everyone claps!":"الكل يصفق!","garage":"الكراج","orchard":"البستان","park our two cars":"صفّط سيارتينا","pick fruit":"اقطف فاكهة","both cars are in the garage":"السيارتين بالكراج","you picked fruit. it is in your bag.":"قطفت فاكهة، صارت بحقيبتك","cuddle in bed":"حضن بالفراش","wants to cuddle in bed":"يريد حضن بالفراش","give a massage":"مساج","wants to give you a massage":"يريد يسويلك مساج","massage":"مساج","lights on/off":"تشغيل وإطفاء الضوء","play console":"العب البلي ستيشن","cook pizza":"اطبخ بيتزا","cook pasta":"اطبخ باستا","cook salad":"اطبخ سلطة","enter — souji villa":"ادخل — فيلا سوجي","welcome to souji villa":"أهلاً بفيلا سوجي","discovered souji villa":"اكتشفت فيلا سوجي","souji villa":"فيلا سوجي","🏡 souji villa":"🏡 فيلا سوجي","woman, tee & jeans":"امرأة - تيشيرت وجينز","woman, pink shirt":"امرأة - قميص وردي","woman, jacket":"امرأة - سترة أنيقة","woman, long skirt":"امرأة - تنورة طويلة","woman, dress & boots":"امرأة - فستان وبوت","woman, strap top":"امرأة - بلوز بحمالات","outfit colour (new characters)":"لون الملابس (الشخصيات الجديدة)","man, red shirt":"رجل - قميص أحمر","man, blue shirt":"رجل - قميص أزرق","man, t-shirt & jeans":"رجل - تيشيرت وجينز","man, sports jacket":"رجل - جاكيت رياضي","man, hoodie":"رجل - هودي","man, black tee":"رجل - تيشيرت أسود","man, white dishdasha":"رجل - دشداشة وشماغ","man, suit":"رجل - بدلة رسمية","original":"الأصلي","red":"أحمر","rose":"وردي","black":"أسود","white":"أبيض","purple":"بنفسجي","blue":"أزرق","green":"أخضر","gold":"ذهبي","man, casual":"رجل - ملابس عادية","man, thobe":"رجل - ثوب","woman, casual":"امرأة - ملابس عادية","woman, hijab":"امرأة - حجاب","woman, abaya":"امرأة - عباءة","souji’s car":"سيارة سوجي","drive my car":"سوقي سيارتج","this is souji’s car. only she drives it":"هاي سيارة سوجي، بس هي تسوقها","sleep together ♥":"ننام سوة ♥","character":"الشخصية","man":"رجل","woman":"امرأة","capture":"التقط","selfie":"سيلفي","album":"الألبوم","save / share":"حفظ / مشاركة","delete":"حذف","saved to your album":"انحفظت بالألبوم","this browser cannot keep photos. save it now.":"هذا المتصفح ما يحفظ الصور. احفظها هسة.","no photos yet.":"ماكو صور بعد.","delete this photo?":"تحذف هاي الصورة؟","v7.0 · souji city": "مدينة سوجي · V7.0", "both phones must be on v6.4: refresh the page.": "حدّثوا الصفحة على التلفونين.", "souji romantic district": "حي سوجي الرومانسي", "souji romantic district ♥": "حي سوجي الرومانسي ♥", "rose petal café": "مقهى بتلات الورد", "sugar dream desserts": "حلويات أحلام السكر", "teddy and doll palace": "قصر الدببة والدمى", "souji gift house": "بيت هدايا سوجي", "moonlight love dinner": "عشاء ضوء القمر", "princess flower boutique": "ورد الأميرة", "castle hall of memories": "قصر الذكريات", "carousel": "دوّامة الخيل", "swinging ship": "السفينة المتأرجحة", "drop tower": "برج السقوط", "roller coaster": "قطار الموت", "lake boat": "قارب البحيرة", "whack-a-mole": "اضرب الخلد", "ring toss": "رمي الحلقات", "prize shop": "محل الجوائز", "play whack-a-mole": "العب اضرب الخلد", "play ring toss": "العب رمي الحلقات", "fireworks surprise ✦": "مفاجأة الألعاب النارية ✦", "start fireworks surprise": "أطلق مفاجأة الألعاب النارية", "fireworks surprise ♥": "مفاجأة نارية ♥", "enjoy the ride! press get off to leave": "استمتعوا! دوس انزل للخروج", "play again": "العب مرة ثانية", "rings left": "الحلقات الباقية", "throw the ring": "ارمِ الحلقة", "great throw!": "رمية ممتازة!", "missed": "ما صابت", "not enough tickets yet. play a game.": "التذاكر ما تكفي. العب لعبة.", "cute doll": "دمية لطيفة", "plush bunny": "أرنب محشو", "go to souji romantic district": "اذهب إلى حي سوجي الرومانسي", "go to games city": "اذهب إلى مدينة الألعاب","souji city": "مدينة سوجي", "souji city ♥": "مدينة سوجي ♥", "games city": "مدينة الألعاب", "games city ✦": "مدينة الألعاب ✦", "souji city hall": "بلدية مدينة سوجي", "souji primary school": "مدرسة سوجي الابتدائية", "souji university": "جامعة سوجي", "souji car museum": "متحف سيارات سوجي", "souji airport terminal": "مطار مدينة سوجي", "souji car dealership": "معرض سيارات سوجي", "unlimited money": "فلوس بلا حدود","v6 · a shared life": "حياة مشتركة · V6", "both phones must be on v6: refresh the page.": "حدّثوا الصفحة على التلفونين.", "♥ together": "♥ سوة", "hold hands": "مسك الإيد", "hug": "عناق", "forehead kiss": "بوسة على الجبين", "dance together": "رقص سوة", "sit together": "جلوس سوة", "selfie": "سيلفي", "sleep together": "ننام سوة", "give a gift": "قدّم هدية", "wants to hold hands": "يريد يمسك إيدك", "wants a hug": "يريد يعانقك", "wants to kiss your forehead": "يريد يبوس جبينك", "invites you to dance": "يدعوك للرقص", "wants you to sit close": "يريد تقعدون جنب بعض", "wants a selfie together": "يريد سيلفي وياك", "wants to sleep beside you": "يريد ينام يمّك", "has a gift for you": "عنده هدية إلك", "accept ♥": "أوافق ♥", "not now": "مو هسه", "stop": "خلص", "wake up": "اصحى", "let go": "فك الإيد", "go to the rose garden": "اذهب إلى حديقة الورد", "rose garden": "حديقة الورد", "rose garden ♥": "حديقة الورد ♥", "pick a rose": "اقطف وردة", "your bag is full of roses": "حقيبتك مليانة ورد", "you picked a red rose 🌹": "قطفت وردة حمراء 🌹", "your partner is not here yet": "شريكك بعده ما وصل", "get closer to your partner": "قرّب من شريكك", "go next to a bed first": "روح يم السرير أولاً", "invitation sent ♥": "انرسلت الدعوة ♥", "good morning ♥": "صباح الخير ♥", "maybe later": "يمكن بعدين", "gift delivered ♥": "وصلت الهدية ♥", "press and hold the photo to save it": "اضغط مطوّلاً على الصورة لحفظها", "could not take the photo": "ما انلقطت الصورة", "your bag is empty. pick a rose or visit a shop.": "الحقيبة فارغة. اقطف وردة أو زور محل.","camera":"الكاميرا","time":"الوقت","menu":"القائمة","jump":"اقفز","run":"اركض","gas":"بنزين","brake":"بريك","drive":"قُد السيارة","ride":"اركب","exit car":"انزل","get out":"انزل","get off":"انزل","ferris wheel":"دولاب الهوا","switch seat":"بدّل المقعد","emotes":"تفاعل","wave":"لوّح","dance":"ارقص","celebrate":"احتفل","point":"أشّر","sit":"اجلس","solo":"لوحدك","map":"الخريطة","bag":"الحقيبة","new game":"لعبة جديدة","close":"إغلاق","close map":"إغلاق الخريطة","call my car":"جيب سيارتي","stop route":"أوقف المسار","search: café, airport, pizza…":"ابحث: مقهى، مطار، بيتزا…","v5 · the real open world":"العالم المفتوح · V5","your nickname":"اسمك","create our world":"أنشئ عالمنا","invite code or link":"رمز أو رابط الدعوة","join world":"ادخل العالم","play alone":"العب وحدك","character, settings & save":"الشخصية والإعدادات والحفظ","playing together needs internet on both phones.":"اللعب سوة يحتاج إنترنت على التلفونين.","both phones must be on v5: refresh the page.":"حدّثوا الصفحة على التلفونين.","planned: planes, trains, ships, sports matches, pets.":"قريباً: طيارات، قطارات، سفن، رياضة، حيوانات.","character & settings":"الشخصية والإعدادات","hair":"الشعر","short":"قصير","long":"طويل","ponytail":"ذيل الحصان","bun":"كعكة","trousers":"البنطلون","navy":"كحلي","black":"أسود","sand":"رملي","plum":"بنفسجي غامق","hat":"القبعة","none":"بدون","cap":"كاب","sun hat":"قبعة شمس","beanie":"طاقية","glasses":"النظارات","off":"بدون","on":"مع","outfit":"القميص","white":"أبيض","coral":"مرجاني","lilac":"ليلكي","car paint":"لون السيارة","red":"أحمر","pearl":"لؤلؤي","blue":"أزرق","gold ✦":"ذهبي ✦","graphics":"الرسوم","auto":"تلقائي","performance":"أداء","balanced":"متوازن","high":"عالية","ultra":"فائقة","camera sensitivity":"حساسية الكاميرا","your save code":"رمز الحفظ","paste a save code here to load it":"الصق رمز الحفظ هنا","create & copy code":"أنشئ الرمز وانسخه","load code":"حمّل الرمز","copy invite link":"انسخ رابط الدعوة","create a world first":"أنشئ عالماً أولاً","go to our home":"اذهب إلى بيتنا","back":"رجوع","connecting…":"جارٍ الاتصال…","no connection":"لا يوجد اتصال","reconnecting…":"إعادة الاتصال…","together ♥":"سوة ♥","waiting for your partner…":"بانتظار شريكك…","outside":"بالخارج","exit":"خروج","enter our home":"ادخل بيتنا","enter café":"ادخل المقهى","enter restaurant":"ادخل المطعم","enter clothes":"ادخل محل الملابس","enter arcade":"ادخل صالة الألعاب","tv":"التلفزيون","lights":"الأضوية","music":"الموسيقى","music on/off":"الموسيقى","wall colour":"لون الحيطان","wardrobe":"خزانة الملابس","order coffee":"اطلب قهوة","order food":"اطلب أكل","order":"اطلب","food court":"ساحة المطاعم","drinks":"المشروبات","shop":"تسوّق","fashion floor":"قسم الأزياء","shop clothes":"اشتري ملابس","mirror":"المرآة","try outfit":"جرّب قميص","try trousers":"جرّب بنطلون","try hat":"جرّب قبعة","play four in a row":"العب أربعة بصف","rest":"ارتَح","film on/off":"شغّل الفيلم","new hairstyle":"تسريحة جديدة","work out":"تمرّن","relax":"استرخِ","stretch":"تمدّد","point at table":"أشّر على الطاولة","spin":"دُر","cheer":"شجّع","look closely":"تأمّل","look at fish":"شاهد السمك","departures":"الرحلات","paint my car":"غيّر لون سيارتي","admire":"تأمّل","cook":"اطبخ","take it in":"استمتع بالمنظر","jump around":"العب","ask at desk":"اسأل الاستقبال","enjoy your coffee ☕":"بالعافية ☕","find the 10 star shards ✦":"دوّروا على 10 نجوم ✦","relaxing":"استرخاء","workout started. move to stop.":"بدأ التمرين. تحرّك للإيقاف.","breathe out":"خذ نفساً عميقاً","strike! (lanes are display only)":"سترايك! (البولنغ عرض فقط حالياً)","billiards play is not built yet":"لعبة البليارد لم تُبنَ بعد","swimming is not built yet":"السباحة لم تُبنَ بعد","skating moves are a dance for now":"التزلج حالياً حركة رقص","playable matches are not built yet":"المباريات لم تُبنَ بعد","so many colours":"ألوان جميلة","boats cannot be sailed yet":"لا يمكن قيادة القوارب بعد","flights, trains and ferries are not running yet":"الطيارات والقطارات والعبّارات لا تعمل بعد","a quiet moment together":"لحظة هادئة سوة","fun!":"ونسة!","dance together!":"ارقصوا سوة!","your car has a new colour":"تغيّر لون سيارتك","your car is here":"وصلت سيارتك","this dish is already cooked":"طبخت هذا الطبق للتو","that seat is taken":"المقعد مشغول","it's your partner's turn":"دور شريكك","ask your partner to refresh the page":"خلّي شريكك يحدّث الصفحة","code copied. keep it in notes.":"انتسخ الرمز. احفظه بالملاحظات.","collect all 10 shards to unlock gold":"اجمع النجوم العشر لفتح الذهبي","connection library did not load. check internet.":"ما تحمّل الاتصال. تأكد من الإنترنت.","copy the invite link and send it":"انسخ رابط الدعوة وأرسله","could not connect":"تعذّر الاتصال","get out first":"انزل أولاً","invite copied. send it to your partner.":"انتسخ الرابط. أرسله لشريكك.","invite found. type a nickname, then join.":"وصلت الدعوة. اكتب اسمك ثم ادخل العالم.","no room here. step onto a road.":"ماكو مجال هنا. اطلع على الشارع.","not enough coins. discover new buildings or find stars.":"فلوسك ما تكفي. اكتشف مباني أو اجمع نجوم.","paste the invite link or code":"الصق رابط أو رمز الدعوة","press and hold to copy":"اضغط مطوّلاً للنسخ","progress loaded":"تم تحميل تقدمك","select the code and copy it":"حدّد الرمز وانسخه","slow down to get out":"خفّف السرعة حتى تنزل","that code is not valid":"الرمز غير صحيح","type a nickname first":"اكتب اسمك أولاً","wait for the car to slow down":"انتظر السيارة تخفّف","you lit the lighthouse together ♥":"شعلتوا المنارة سوة ♥","close camera":"كاميرا قريبة","chase camera":"كاميرا خلفية","cinematic camera":"كاميرا سينمائية","inside view":"من داخل السيارة","normal camera":"كاميرا عادية","far camera":"كاميرا بعيدة","all shards found! gold paint unlocked ✦":"جمعتوا كل النجوم! انفتح اللون الذهبي ✦","table cleared":"انرفع الأكل","you are already in the car":"أنت بالسيارة","go outside first":"اطلع للخارج أولاً","your partner is using the car":"شريكك يستعمل السيارة","you":"أنت","draw":"تعادل","your turn":"دورك","partner's turn":"دور شريكك","yellow":"أصفر","my bag":"حقيبتي","clothes shop":"محل الملابس","counter":"الطلب","confirm":"تأكيد","cancel":"إلغاء","empty. visit a café or a shop.":"فارغة. زوروا مقهى أو محل.","clothes i own":"ملابسي","no hat":"بدون قبعة","basic shirt":"القميص العادي","basic pants":"البنطلون العادي","basic shoes":"الحذاء العادي","no place found":"ما لگينا مكان","tap a dot or choose from the list.":"اضغط نقطة أو اختر من القائمة.","navigate":"دلّني","enter":"دخول","discovered":"مكتشف","not discovered yet":"غير مكتشف","all":"الكل","home":"بيوت","café":"مقهى","food":"مطاعم","fun":"ترفيه","sport":"رياضة","stay":"فنادق","travel":"مواصلات","city":"خدمات","coast island":"جزيرة الساحل","lighthouse":"المنارة","our home":"بيتنا","our home ♥":"بيتنا ♥","restaurant":"حي المطاعم","clothes":"ملابس","arcade":"ألعاب","the café":"المقهى","the restaurant":"المطعم","the clothing store":"محل الملابس","the arcade":"صالة الألعاب","ski resort":"منتجع التزلج","mountain":"حي الجبل","romantic garden":"الحدائق الرومانسية","luxury":"الحي الفاخر","residential":"الحي السكني","shopping":"حي التسوق","sports":"الحي الرياضي","downtown":"وسط المدينة","entertainment":"حي الترفيه","nightlife":"حي السهر","industrial and transport":"حي المواصلات","airport":"حي المطار","harbor":"الميناء","beach":"الشاطئ","black shirt":"قميص أسود","sky shirt":"قميص سماوي","sage shirt":"قميص أخضر فاتح","rose shirt":"قميص وردي","gold shirt":"قميص ذهبي","wine shirt":"قميص خمري","white trousers":"بنطلون أبيض","jeans":"جينز","olive trousers":"بنطلون زيتوني","red trousers":"بنطلون أحمر","black cap":"كاب أسود","crown":"تاج","flower band":"طوق ورد","black shoes":"حذاء أسود","red shoes":"حذاء أحمر","blue shoes":"حذاء أزرق","pink shoes":"حذاء وردي","gold shoes":"حذاء ذهبي","alpine ski rental":"تأجير معدات التزلج","snowpeak ski lodge":"كوخ قمة الثلج","frost peak mountain resort":"منتجع القمة الجليدية","glacier ice rink":"حلبة الجليد","hot cocoa cabin":"كوخ الكاكاو","powder snow cabin":"كوخ الثلج الناعم","summit gear":"عدة القمم","northern lights observatory":"مرصد الشفق","pine mountain cabin":"كوخ جبل الصنوبر","eagle mountain lodge":"نزل النسر الجبلي","sky observatory":"مرصد السماء","forest visitor center":"مركز زوار الغابة","trail campsite house":"كوخ المخيم","wild friends wildlife center":"مركز أصدقاء البرية","cliff view traditional house":"البيت التراثي","ridge indoor climbing":"التسلق الداخلي","old barn farmhouse":"بيت المزرعة","rose wedding chapel":"كنيسة الورد للأعراس","moonlight fine dining":"مطعم ضوء القمر","botanical conservatory":"الحديقة النباتية","glass greenhouse":"البيت الزجاجي","petal flower shop":"محل الورد","sunset wedding venue":"قاعة أعراس الغروب","lovers tea garden café":"مقهى حديقة العشاق","garden house":"بيت الحديقة","blossom flower market":"سوق الزهور","memory photography studio":"استوديو الذكريات","palm luxury villa":"فيلا النخيل الفاخرة","royal mansion":"القصر الملكي","skyline penthouse":"بنتهاوس السماء","grand luxury hotel":"الفندق الفاخر الكبير","maison boutique hotel":"فندق ميزون","serenity spa":"سبا السكينة","lux beauty salon":"صالون لوكس للتجميل","aurum jewelry":"مجوهرات أوروم","silk perfume house":"عطور الحرير","prestige car showroom":"معرض السيارات الفاخرة","maple family house":"بيت العائلة","sunny apartments":"شقق الشمس","modern duplex":"دوبلكس حديث","community center":"المركز الاجتماعي","happy hair salon":"صالون الشعر السعيد","classic barber shop":"الحلاق الكلاسيكي","corner supermarket":"سوبرماركت الزاوية","paw pet care center":"عيادة الحيوانات الأليفة","little stars activity center":"مركز النجوم الصغيرة","elyndra grand mall":"مول إليندرا الكبير","luxury galleria":"مول الفخامة","urban threads clothing":"محل أزياء المدينة","stride shoe store":"محل الأحذية","spark accessories":"محل الإكسسوارات","byte electronics":"محل الإلكترونيات","toy kingdom":"مملكة الألعاب","page turner books":"مكتبة الصفحة","nest furniture store":"متجر أثاث العش","cozy home decor":"ديكور البيت الدافئ","slice of heaven pizza":"بيتزا قطعة الجنة","stack burger house":"بيت البرغر","crispy chicken co":"دجاج مقرمش","bella italia":"بيلا إيطاليا","sakura sushi":"سوشي ساكورا","old souk kitchen":"مطبخ السوق العتيق","quick bite":"اللقمة السريعة","frosty ice cream":"آيس كريم فروستي","squeeze juice bar":"بار العصير","central food court":"ساحة المطاعم المركزية","elyndra football stadium":"ملعب إليندرا لكرة القدم","hoops basketball arena":"صالة كرة السلة","ace tennis center":"مركز التنس","spin table tennis hall":"صالة تنس الطاولة","volley center":"مركز الكرة الطائرة","feather badminton center":"مركز الريشة الطائرة","blue wave swimming center":"مسبح الموجة الزرقاء","iron modern gym":"نادي الحديد الرياضي","knockout boxing studio":"استوديو الملاكمة","pro sports equipment":"متجر المعدات الرياضية","central hospital":"المستشفى المركزي","fire station 7":"محطة الإطفاء 7","police station":"مركز الشرطة","skytower office lobby":"برج المكاتب","harmony bank":"مصرف الانسجام","post office":"مكتب البريد","grand city library":"المكتبة العامة الكبرى","university library":"مكتبة الجامعة","star cinema":"سينما النجوم","pixel arcade":"بكسل للألعاب","strike bowling center":"صالة البولنغ","cue billiards hall":"صالة البليارد","melody karaoke":"كاريوكي ميلودي","rhythm dance studio":"استوديو الرقص","echo music studio":"استوديو الموسيقى","royal theater":"المسرح الملكي","opera house":"دار الأوبرا","grand concert hall":"قاعة الحفلات الكبرى","neon rooftop lounge":"استراحة السطح المضيئة","skyline rooftop restaurant":"مطعم السطح","midnight coffee":"قهوة منتصف الليل","cloud nine dessert café":"مقهى الحلويات","virtual reality center":"مركز الواقع الافتراضي","level up gaming lounge":"صالة اللاعبين","game vault store":"متجر الألعاب الإلكترونية","lockbox escape room":"غرفة الألغاز","festival pavilion":"جناح المهرجانات","pulse dance fitness":"لياقة الرقص","grand entertainment complex":"المجمع الترفيهي الكبير","jumping indoor funland":"ملاهي القفز الداخلية","deep blue aquarium":"أكواريوم الأزرق العميق","wonder science center":"مركز العلوم","kids indoor playground":"ملعب الأطفال","carnival gift shop":"هدايا الكرنفال","sugar donut shop":"دكان الدونات","cocoa chocolate shop":"متجر الشوكولاتة","sweet layers cake shop":"محل الكيك","mini golf center":"الغولف المصغر","central train station":"محطة القطار المركزية","metro station":"محطة المترو","vehicle customization garage":"ورشة تعديل السيارات","wheelfix repair center":"مركز تصليح السيارات","easy vehicle rental":"تأجير السيارات","drive right driving school":"مدرسة السياقة","pedal bicycle shop":"محل الدراجات","furniture warehouse":"مخزن الأثاث","builder home improvement":"متجر لوازم البيت","private aviation terminal":"صالة الطيران الخاص","aviation museum":"متحف الطيران","sky souvenirs":"تذكارات السماء","jet lag coffee":"قهوة المسافر","runway fast food":"وجبات المدرج","thunder motorcycle showroom":"معرض الدراجات النارية","convention center":"مركز المؤتمرات","harbor terminal":"صالة الميناء","blue sails yacht club":"نادي اليخوت","boat showroom":"معرض القوارب","maritime museum":"المتحف البحري","lighthouse interior":"المنارة من الداخل","farmers market":"سوق المزارعين","captain bakery café":"مخبز القبطان","salt gallery of art":"معرض الملح للفنون","maker art workshop":"ورشة الفن","clay craft studio":"استوديو الفخار","seaside beach villa":"فيلا الشاطئ","coral beach resort":"منتجع المرجان","shell outdoor coffee":"قهوة الصدف","sunset traditional restaurant":"مطعم الغروب التراثي","wave yoga studio":"استوديو اليوغا","chef cooking school":"مدرسة الطبخ","culinary restaurant school":"مدرسة فنون المطاعم","seashell souvenirs":"تذكارات الصدف","surf shop":"محل ركوب الأمواج","palm event hall":"قاعة النخيل","espresso":"إسبريسو","americano":"أمريكانو","cappuccino":"كابتشينو","latte":"لاتيه","iced coffee":"قهوة مثلجة","mocha":"موكا","hot chocolate":"شوكولاتة ساخنة","tea":"شاي","fresh juice":"عصير طازج","milkshake":"ميلك شيك","cookie":"كوكيز","croissant":"كرواسون","muffin":"مافن","donut":"دونات","cake":"كيك","ice cream":"آيس كريم","chocolate box":"علبة شوكولاتة","dessert":"حلوى","pizza":"بيتزا","burger":"برغر","french fries":"بطاطا مقلية","fried chicken":"دجاج مقلي","sandwich":"ساندويچ","hot dog":"هوت دوگ","pasta":"باستا","salad":"سلطة","taco":"تاكو","sushi":"سوشي","soft drink":"مشروب غازي","water":"ماء","teddy bear":"دبدوب","toy car":"سيارة لعبة","kite":"طيارة ورقية","puzzle cube":"مكعب ألغاز","story book":"كتاب قصص","love poems":"قصائد حب","travel atlas":"أطلس السفر","sketch book":"دفتر رسم","headphones":"سماعات","instant camera":"كاميرا فورية","handheld game":"جهاز ألعاب","music player":"مشغل موسيقى","red rose":"وردة حمراء","tulips":"توليب","sunflower":"عباد الشمس","bouquet":"باقة ورد","snow globe":"كرة الثلج","love locket":"قلادة القلب","music box":"صندوق موسيقى","souvenir mug":"كوب تذكاري","gold ring":"خاتم ذهب","pearl necklace":"عقد لؤلؤ","silver bracelet":"سوار فضة","rose perfume":"عطر الورد","ocean perfume":"عطر المحيط","night perfume":"عطر الليل","pet ball":"كرة للحيوان","pet treats":"مكافآت للحيوان","soft pet bed":"فراش للحيوان","mini lamp":"مصباح صغير","photo frame":"إطار صور","small plant":"نبتة صغيرة","cushion":"وسادة","apple":"تفاح","bread":"خبز","honey":"عسل","picnic basket":"سلة نزهة","football":"كرة قدم","basketball":"كرة سلة","racket":"مضرب","skis":"زلاجات","helmet":"خوذة","bike bell":"جرس دراجة","printed portrait":"صورة مطبوعة","photo album":"ألبوم صور"};
 const RULES=[
   [/^Ride: (.+)$/,m=>'اركب '+tr(m[1])],
   [/^You won (\d+) tickets$/,m=>'ربحت '+m[1]+' تذكرة'],
@@ -747,7 +747,7 @@ function look_(){
   shirtM.color.set(SHIRTS[S.shirt]);look2(me,S.hair,S.acc,S.hat,S.pants,S.body);me.shoeM.color.set(SHOES[S.shoes]);applyShared();paintCars();
   document.querySelectorAll('.row[data-k] button').forEach(b=>{const k=b.parentNode.dataset.k;b.classList.toggle('sel',String(S[k])===b.dataset.v);});
 }
-function store(){if(!hasSave)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function store(){if(!hasSave)return;try{const at=(mnt||pas)&&(valt>.3||pas)?{x:vehSafe[0],z:vehSafe[1]}:{};localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,at)));}catch(e){}}
 function count(){$('count').textContent='✦ '+S.got.length+' / 10 · 🪙 ∞';beamM.color.set(S.got.length===10?0xffc23d:0xfff2b0);}
 let toastT;
 function toast(m){const e=$('toast');e.textContent=tr(m);e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600);}
@@ -800,11 +800,11 @@ function reset(){moveId=lookId=null;jx=jy=0;held.a=held.b=false;knob.style.trans
 addEventListener('blur',reset);
 ['a','b'].forEach(id=>{
   const el=$(id);
-  el.addEventListener('pointerdown',e=>{e.preventDefault();audio();held[id]=true;try{el.setPointerCapture(e.pointerId);}catch(_){}if(id==='a'&&!driving&&!riding&&!ride&&wheeling<0&&!air){vy=6.5;air=true;emote='';}});
+  el.addEventListener('pointerdown',e=>{e.preventDefault();audio();held[id]=true;try{el.setPointerCapture(e.pointerId);}catch(_){}if(id==='a'&&!mnt&&!pas&&!driving&&!riding&&!ride&&wheeling<0&&!air){vy=6.5;air=true;emote='';}});
   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,()=>held[id]=false));
 });
 game.addEventListener('touchmove',e=>{if(!e.target.closest('.screen')||e.target.id==='wmap')e.preventDefault();},{passive:false});
-addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.code==='Space'&&!ride&&!driving&&!riding&&wheeling<0&&!air){vy=6.5;air=true;}if(e.code==='KeyE'&&playing)useCar();});
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.code==='Space'&&!mnt&&!pas&&!ride&&!driving&&!riding&&wheeling<0&&!air){vy=6.5;air=true;}if(e.code==='KeyE'&&playing)useCar();});
 addEventListener('keyup',e=>keys[e.code]=0);
 function takeWheel(){driving=true;riding=false;drv++;rc=null;emote='';air=false;speed=0;steer=0;yaw=S.ch+Math.PI;}
 function stepOut(seat){
@@ -815,6 +815,8 @@ function stepOut(seat){
 }
 function useCar(){
   if(ride)return;audio();endBond(true);offer=null;
+  if(mnt||pas){dismount();return;}
+  if(canHop()){hopOn();return;}
   if(wheeling>=0||nearWheel()&&Math.hypot(S.x-S.cx,S.z-S.cz)>4){useWheel();return;}
   if(riding){if(Math.abs(speed)>3){toast('Wait for the car to slow down');return;}openDoor(1);setRide(false);return;}
   if(!driving){
@@ -839,6 +841,8 @@ function switchSeat(){
   buttons();
 }
 $('seat').onclick=switchSeat;
+$('vehBtn').onclick=()=>{const q=$('vmenu');q.style.display=q.style.display==='block'?'none':'block';};
+$('vmenu').onclick=e=>{const v=e.target.dataset.v;if(v)mountVeh(+v);};
 $('use').onclick=useCar;
 $('emoBtn').onclick=()=>{$('bonds').style.display='none';const e=$('emotes');e.style.display=e.style.display==='flex'?'none':'flex';};
 $('emotes').onclick=e=>{const f=e.target.dataset.f;if(f){setFeeling(f);$('emotes').style.display='none';return;}const k=e.target.dataset.e;if(k){endBond(true);emote=k;$('emotes').style.display='none';}};
@@ -850,7 +854,7 @@ let back='title';
 function show(id){
   ['title','settings'].forEach(s=>$(s).classList.toggle('on',s===id));
   playing=!id;game.classList.toggle('playing',playing);reset();
-  if(!playing){setFilming(false);closePanel();closeMap();$('dest').style.display='none';$('use').style.display='none';$('act').style.display='none';$('c4').style.display='none';$('seat').style.display='none';$('emotes').style.display='none';['bonds','bondBtn','bondStop','askbox','photo','booth','album','camBar'].forEach(i=>$(i).style.display='none');$('night').style.opacity=0;}
+  if(!playing){setFilming(false);closePanel();closeMap();$('dest').style.display='none';$('use').style.display='none';$('act').style.display='none';$('c4').style.display='none';$('seat').style.display='none';$('emotes').style.display='none';['vmenu','bonds','bondBtn','bondStop','askbox','photo','booth','album','camBar'].forEach(i=>$(i).style.display='none');$('night').style.opacity=0;}
 }
 function start(){hasSave=true;audio();show(null);toast('Find the 10 star shards ✦');store();}
 let saved=null;try{saved=clean(JSON.parse(localStorage.getItem(KEY)));}catch(e){}
@@ -1058,7 +1062,7 @@ function receive(d){
   const same=peer&&peer.id===d.id,q=num(d.q,0,1e12,0);
   if(same&&q&&q<=peer.q)return;
   if(d.v!==8){toast('Ask your partner to refresh the page');return;}
-  const n={k:d.ck===1?1:0,id:d.id,q,name:String(d.n||'Partner').slice(0,14),x:num(d.x,-140,4100,0),z:num(d.z,-260,700,0),y:num(d.y,-6,45,0),ry:num(d.ry,-1e4,1e4,0),
+  const n={k:d.ck===1?1:0,id:d.id,q,name:String(d.n||'Partner').slice(0,14),x:num(d.x,-140,4100,0),z:num(d.z,-260,700,0),y:num(d.y,-6,80,0),mnt:num(d.mn,0,3,0)|0,pas:!!d.mp,ms:num(d.ms,-5,45,0),ry:num(d.ry,-1e4,1e4,0),
     m:num(d.m,0,1,0),run:!!d.run,air:!!d.air,drive:!!d.drive,ride:!!d.ride,emote:['wave','dance','cheer','point','sit','drink','eat','hold','workout'].includes(d.e)?d.e:'',seen:performance.now(),
     rd:Array.isArray(d.rd)&&Number.isInteger(d.rd[0])&&d.rd[0]>=0&&d.rd[0]<RIDES.length&&(d.rd[1]===0||d.rd[1]===1)?[d.rd[0],d.rd[1]]:null,
     gm:Array.isArray(d.gm)&&(d.gm[0]==='mole'||d.gm[0]==='ring')?[d.gm[0],num(d.gm[1],0,99,0)|0]:null,
@@ -1132,7 +1136,7 @@ const zoneSeat=(x,z)=>{const i=zoneOf(x,z);return i>=0&&ROOMS[i].spots.some(o=>o
 const SPACE=.75;
 const side=()=>isHost?-.55:.55;
 function personalSpace(dt){
-  if(!peer||bond||driving||riding||ride||wheeling>=0||air||peer.drive||peer.ride||peer.rd||peer.pr||zoneOf(peer.x,peer.z)!==zone)return;
+  if(!peer||bond||mnt||pas||peer.mnt||peer.pas||driving||riding||ride||wheeling>=0||air||peer.drive||peer.ride||peer.rd||peer.pr||zoneOf(peer.x,peer.z)!==zone)return;
   let dx=S.x-peer.x,dz=S.z-peer.z,d=Math.hypot(dx,dz);
   if(d>=(emote==='sit'?.45:SPACE))return;
   if(emote==='sit'){ /* a seated player is never pushed; if both took one seat at the same moment, the invited player gets up */
@@ -1168,8 +1172,14 @@ function together(dt){
     const b=buddy.root,k=1-Math.exp(-10*dt),same=zoneOf(peer.x,peer.z)===zone;b.visible=same;
     const moving=peer.m>.12&&!peer.drive&&!peer.ride;if(moving)buddy.walk+=dt*(peer.run?13:8.5)*Math.max(.5,peer.m);
     if(peer.drive||peer.ride){sit(buddy,peer.drive?0:1,!sameCar());}
+    else if(peer.pas&&mnt){b.visible=zone<0;placeOn(b,mnt,1,S.x,y,S.z,vh);b.rotation.z=vroll;}
+    else if(peer.mnt){const dz=VSIT[peer.mnt][peer.pas?1:0][0],dy=VSIT[peer.mnt][peer.pas?1:0][1];tmp.set(peer.x+Math.sin(peer.ry)*(peer.pas?0:dz),peer.y+dy,peer.z+Math.cos(peer.ry)*(peer.pas?0:dz));
+      if(peer.pas&&pas===false){tmp.x=peer.x;tmp.z=peer.z;}
+      if(b.position.distanceTo(tmp)>16)b.position.copy(tmp);else b.position.lerp(tmp,k);b.rotation.set(0,b.rotation.y+angDiff(peer.ry,b.rotation.y)*k,0,'YXZ');}
     else if(!peer.rd){if(b.position.distanceTo(tmp.set(peer.x,peer.y,peer.z))>12)b.position.copy(tmp);else b.position.lerp(tmp,k);b.rotation.set(0,b.rotation.y+angDiff(peer.ry,b.rotation.y)*k,0,'YXZ');}
-    if(!peer.rd)pose(buddy,dt,{sitting:zone>=0&&zoneSeat(peer.x,peer.z),m:moving?peer.m:0,run:peer.run,air:peer.air,emote:peer.emote,seated:peer.drive||peer.ride,rider:peer.ride});
+    const pv=peer.pas&&mnt||peer.mnt;
+    if(!peer.rd&&pv&&!peer.drive&&!peer.ride){pose(buddy,dt,{m:0,emote:'',p:vpose(pv,peer.pas)});buddy.shadow.visible=false;}
+    else if(!peer.rd)pose(buddy,dt,{sitting:zone>=0&&zoneSeat(peer.x,peer.z),m:moving?peer.m:0,run:peer.run,air:peer.air,emote:peer.emote,seated:peer.drive||peer.ride,rider:peer.ride});
     label.visible=same&&!(camMode===3&&(driving||riding)&&(peer.drive||peer.ride));label.position.set(b.position.x,b.position.y+2.45,b.position.z);
     const dx=b.position.x-S.x,dz=b.position.z-S.z,dist=Math.hypot(dx,dz);
     heart.visible=playing&&same&&zone<0&&dist>9;if(heart.visible){const q=2+Math.sin(time*3)*.5;heart.position.set(S.x+dx/dist*q,y+1,S.z+dz/dist*q);heart.rotation.y+=dt*3;}
@@ -1184,13 +1194,15 @@ function together(dt){
   sendT+=dt;
   if(client&&sendT>(peer?.1:1)){
     sendT=0;
-    send({v:8,ck:S.k,oc:[S.o[0],S.o[1],S.o[2],odrv],rd:ride?[ride.i,ride.seat]:0,gm:game_&&game_.kind!=='prize'?[game_.kind,game_.score]:0,of:offer&&{k:offer.k,n:offer.n,it:offer.it},pr:bond&&{n:bond.n},no:myNo,fc:feel,shoes:S.shoes,h:heldCol,w:S.w,hat:S.hat,pants:S.pants,q:++seq,drv,id:MY_ID,n:$('name').value.trim().slice(0,14),host:isHost,x:S.x,z:S.z,y,ry:bond&&bond.lead&&bond.k!=='hold'?bond.ry:hero.rotation.y,m:playing&&!driving&&!riding?lastM:0,run:held.b,air,drive:driving,ride:riding,e:wheeling>=0?'sit':emote,
+    send({mn:mnt,mp:pas,ms:vsp,v:8,ck:S.k,oc:[S.o[0],S.o[1],S.o[2],odrv],rd:ride?[ride.i,ride.seat]:0,gm:game_&&game_.kind!=='prize'?[game_.kind,game_.score]:0,of:offer&&{k:offer.k,n:offer.n,it:offer.it},pr:bond&&{n:bond.n},no:myNo,fc:feel,shoes:S.shoes,h:heldCol,w:S.w,hat:S.hat,pants:S.pants,q:++seq,drv,id:MY_ID,n:$('name').value.trim().slice(0,14),host:isHost,x:S.x,z:S.z,y,ry:mnt||pas?vh:bond&&bond.lead&&bond.k!=='hold'?bond.ry:hero.rotation.y,m:playing&&!driving&&!riding&&!mnt&&!pas?lastM:0,run:held.b,air,drive:driving,ride:riding,e:wheeling>=0?'sit':emote,
       av:S.av>=0?S.av:S.body===1?5:0,oc:S.oc,bd:S.body===1?1:0,hair:S.hair,acc:S.acc,shirt:S.shirt,time:S.time,got:S.got,car:[S.cx,S.cz,S.ch,driving?speed:0,S.paint,driving?steer:0,driving&&!!(held.b||keys.KeyS)]});
   }
 }
 const tmp=new T.Vector3();
 let lastM=0;
+let mnt=0,pas=false,vsp=0,vh=0,valt=0,vroll=0,vpitch=0;
 function buttons(){
+  if(mnt||pas){$('a').textContent=tr('GAS');$('b').textContent=tr('BRAKE');$('a').style.visibility=$('b').style.visibility=pas?'hidden':'';$('emoBtn').style.visibility='hidden';$('emotes').style.display='none';return;}
   $('a').textContent=tr(driving?'GAS':'JUMP');$('b').textContent=tr(driving?'BRAKE':'RUN');
   $('a').style.visibility=$('b').style.visibility=riding||wheeling>=0?'hidden':'';
   $('emoBtn').style.visibility=driving?'hidden':'';if(driving)$('emotes').style.display='none';
@@ -1813,7 +1825,7 @@ function sitAt(o){
 function goTo(x,z){closePanel();if(peer)x+=side();S.x=x;S.z=z;y=height(x,z);air=false;vy=0;emote='';snap=true;sendT=9;$('c4').style.display='none';
   const f=$('fade');f.style.transition='none';f.style.opacity=1;requestAnimationFrame2(()=>{f.style.transition='opacity .6s';f.style.opacity=0;});}
 const requestAnimationFrame2=f=>setTimeout(f,60);
-function enter(i){thunk();if(!built[i])buildRoom(i);yaw=0;pitch=.6;goTo(roomX(i),roomZ(i)+ROOMS[i].d/2-1.4);hero.rotation.y=Math.PI;
+function enter(i){if(mnt||pas){toast('Get off first');return;}thunk();if(!built[i])buildRoom(i);yaw=0;pitch=.6;goTo(roomX(i),roomZ(i)+ROOMS[i].d/2-1.4);hero.rotation.y=Math.PI;
   if(ROOMS[i].villa)pitch=.85;
   if(i>4&&!S.seen.includes(i-5)){S.seen.push(i-5);count();store();toast('Discovered '+ROOMS[i].name);}else toast('Welcome to '+ROOMS[i].name);}
 function leave(){const d=DOORS.find(q=>q.zone===zone);thunk();pitch=.28;goTo(d.x,d.z);yaw=Math.atan2(S.x,S.z);}
@@ -1959,7 +1971,7 @@ function mapAct(a){
   else if(t==='enter'&&picked>=0&&zone<0&&hereDist(DOORS[picked])<9){closeMap();enter(DOORS[picked].zone);}
   else if(t==='car'){callCar();}
   else if(t==='villa'){
-    if(driving||riding||ride||wheeling>=0){toast('Get out first');return;}
+    if(driving||riding||ride||wheeling>=0||mnt||pas){toast('Get out first');return;}
     closeMap();endBond(true);if(zone>=0)$('c4').style.display='none';yaw=Math.PI;pitch=.22;goTo(VILLA.x,VILLA.z-17);hero.rotation.y=0;}
   else if(t==='stop'){setShared('dest',0);drawWorld();}
   else if(t==='in'){view.k=Math.min(4,view.k*1.6);drawWorld();}
@@ -1974,6 +1986,7 @@ wmap.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const r=wmap.getBoun
   let best=-1,dist=18;DOORS.forEach((d,i)=>{const q=Math.hypot(sx(d.x)-x,sz(d.z)-z);if(q<dist&&(filter==='All'||catFor(d)===filter)){dist=q;best=i;}});picked=best;drawInfo();drawWorld();}drag=null;});
 /* the car can come to you, so a big map stays easy to cross */
 function callCar(){
+  if(mnt||pas){toast('Get off first');return;}
   if(ride){toast('Get out first');return;}
   if(driving||riding||zone>=0){toast(zone>=0?'Go outside first':'You are already in the car');return;}
   const own=S.body===1?1:0;
@@ -2241,7 +2254,7 @@ function bondPose(k,lead,t,m,onBench){
   return{la:0,lb:lead?0:-.25,ka:0,kb:lead?0:.4,ax:-.3,bx:-.55,az:-.08,bz:.08,ae:-.7,be:-.6,hy:.92,nod:.14,lean:0,sway:0};
 }
 const nearPeer=r=>!!peer&&zoneOf(peer.x,peer.z)===zone&&Math.hypot(peer.x-S.x,peer.z-S.z)<r;
-const free=()=>playing&&!ride&&!game_&&!(peer&&peer.rd)&&!driving&&!riding&&wheeling<0&&!panel;
+const free=()=>playing&&!mnt&&!pas&&!ride&&!game_&&!(peer&&peer.rd)&&!driving&&!riding&&wheeling<0&&!panel;
 const gifts=()=>Object.keys(S.bag).filter(id=>S.bag[id]>0&&ITEMS[id]);
 const bedNear=()=>{const b=bedOf(zone);return!!b&&Math.hypot(S.x-b.x,S.z-b.z)<3.4;};
 const canSleepNow=()=>free()&&!bond&&!offer&&!!peer&&bedNear()&&nearPeer(9);
@@ -2707,7 +2720,7 @@ for(const a of AREAS){try{bake(a.g);}catch(e){}}
 /* ----- riding ----- */
 let ride=null;
 const seatNo=()=>isHost?0:1;
-function boardRide(i){if(driving||riding||wheeling>=0)return;endBond(true);offer=null;ride={i,seat:seatNo()};emote='';air=false;vy=0;snap=false;sendT=9;chime();toast('Enjoy the ride! Press Get off to leave');}
+function boardRide(i){if(mnt||pas||driving||riding||wheeling>=0)return;endBond(true);offer=null;ride={i,seat:seatNo()};emote='';air=false;vy=0;snap=false;sendT=9;chime();toast('Enjoy the ride! Press Get off to leave');}
 function leaveRide(){if(!ride)return;const r=RIDES[ride.i];ride=null;S.x=r.x+(peer?side():0);S.z=r.z;y=height(S.x,S.z);emote='';me.root.rotation.set(0,hero.rotation.y,0,'YXZ');sendT=9;}
 function placeRider(av,root,dt,r,s,emo){
   const q=r.seat(clock_(),s);root.position.set(q.x,q.y-.55,q.z);root.rotation.set(q.rx||0,q.ry,0,'YXZ');
@@ -2760,6 +2773,137 @@ gate('SOUJI ROMANTIC DISTRICT ♥',822,-120);
 
 const look=new T.Vector3(),want=new T.Vector3();
 let snap=true,last=performance.now(),frames=0,since=last,slow=0,saveT=0,mapT=0;
+/* ---------- V8.1: BICYCLE, MOTORBIKE AND A TWO-SEAT PLANE ---------- */
+const VEH=[null,{name:'Bicycle',max:11,acc:6,turn:2.2,dist:[4,6,10]},{name:'Motorbike',max:24,acc:11,turn:1.8,dist:[4.5,7,11],seats:2},{name:'Plane',max:34,acc:8,turn:1,dist:[9,13,20],seats:2}];
+const vehSets=[{},{}];let vehSafe=[0,0],vehSpin=0;
+const vmat=(c,r,m)=>hq(new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:r,metalness:m||0}),1);
+let VM=null;
+function vehModel(type){
+  if(!VM)VM={red:vmat(0xc8142e,.25,.4),pink:vmat(0xe8679a,.3,.35),white:vmat(0xf1f2f4,.3,.2),blk:vmat(0x17181b,.8),chrome:vmat(0xcfd4da,.18,1),seat:vmat(0x3a2018,.6),glass:hq(new T.MeshStandardMaterial({color:0x9fd4ee,roughness:.05,transparent:true,opacity:.35}),1),lamp:new T.MeshBasicMaterial({color:0xfff2c4}),tail:new T.MeshBasicMaterial({color:0xff3030})};
+  const g=new T.Group(),spin=[];g.userData.spin=spin;
+  const add=(geo,m,x,y,z,par)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;(par||g).add(q);return q;};
+  const box=(w,h,d,m,x,y,z,par)=>add(new T.BoxGeometry(w,h,d),m,x,y,z,par);
+  const cyl=(a,b,h,m,x,y,z,par,n)=>add(new T.CylinderGeometry(a,b,h,n||12),m,x,y,z,par);
+  const tube=(a,b,r,m)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),q=cyl(r,r,d.length(),m,0,0,0,null,8);q.position.copy(A).addScaledVector(d,.5);q.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return q;};
+  const wheel=(x,y,z,R,tw)=>{const w=new T.Group();w.position.set(x,y,z);g.add(w);
+    add(new T.TorusGeometry(R-tw,tw,10,28),VM.blk,0,0,0,w).rotation.y=Math.PI/2;
+    add(new T.TorusGeometry(R-tw*2,.018,6,28),VM.chrome,0,0,0,w).rotation.y=Math.PI/2;
+    for(let i=0;i<4;i++)box(.018,(R-tw*2)*2,.018,VM.chrome,0,0,0,w).rotation.x=i*Math.PI/4;
+    cyl(.05,.05,.14,VM.chrome,0,0,0,w).rotation.z=Math.PI/2;spin.push(w);return w;};
+  if(type===1){
+    wheel(0,.36,.62,.36,.035);wheel(0,.36,-.56,.36,.035);
+    const f=VM.pink;
+    tube([0,.36,-.56],[0,.34,-.02],.025,f);tube([0,.34,-.02],[0,.84,-.22],.03,f);tube([0,.36,-.56],[0,.8,-.2],.022,f);
+    tube([0,.34,-.02],[0,.86,.4],.032,f);tube([0,.8,-.2],[0,.86,.4],.028,f);tube([0,.36,.62],[0,1.02,.38],.028,VM.chrome);
+    tube([-.28,1.04,.36],[.28,1.04,.36],.02,VM.chrome);[-.28,.28].forEach(x=>cyl(.028,.028,.12,VM.blk,x,1.04,.36).rotation.z=Math.PI/2);
+    box(.14,.06,.28,VM.seat,0,.88,-.24);cyl(.09,.09,.02,VM.chrome,.04,.34,-.02).rotation.z=Math.PI/2;
+    [-.12,.12].forEach((x,i)=>box(.11,.03,.08,VM.blk,x,.34+(i?-.12:.12),-.02));
+    box(.22,.16,.2,VM.seat,0,.92,.56);add(new T.SphereGeometry(.05,10,8),VM.lamp,0,.95,.69);
+  }else if(type===2){
+    wheel(0,.34,.78,.34,.085);wheel(0,.34,-.7,.34,.11);
+    const f=VM.red;
+    const tank=add(new T.SphereGeometry(.26,20,14),f,0,.74,.2);tank.scale.set(.85,.75,1.5);
+    const tail=add(new T.SphereGeometry(.2,16,12),f,0,.72,-.66);tail.scale.set(.8,.6,1.6);
+    box(.26,.3,.6,VM.blk,0,.44,.06);box(.34,.16,.3,VM.chrome,0,.36,.08);
+    box(.24,.09,.72,VM.seat,0,.74,-.32);
+    [-.1,.1].forEach(x=>{tube([x,.34,.78],[x,1,.48],.03,VM.chrome);tube([x,.34,-.7],[x,.55,-.15],.03,VM.blk);});
+    tube([-.34,1.04,.44],[.34,1.04,.44],.022,VM.chrome);[-.34,.34].forEach(x=>{cyl(.033,.033,.13,VM.blk,x,1.04,.44).rotation.z=Math.PI/2;add(new T.SphereGeometry(.045,8,6),VM.chrome,x*.9,1.17,.46);});
+    const nose=add(new T.SphereGeometry(.17,16,12),f,0,.95,.62);nose.scale.set(1,1,.8);add(new T.SphereGeometry(.085,12,10),VM.lamp,0,.95,.74);
+    const ws=box(.24,.2,.02,VM.glass,0,1.15,.6);ws.rotation.x=-.5;
+    [.18,-.18].forEach(x=>tube([x,.3,.1],[x,.42,-.95],.055,VM.chrome));
+    box(.12,.06,.04,VM.tail,0,.74,-.99);
+    const fd=add(new T.TorusGeometry(.38,.05,8,20,Math.PI*.6),f,0,.34,.78);fd.rotation.set(0,Math.PI/2,0);fd.rotation.order='YXZ';fd.rotation.z=Math.PI*.2;
+  }else{
+    const pts=[[.02,-3],[.14,-2.7],[.34,-1.9],[.55,-.8],[.62,.3],[.6,1.2],[.5,1.8],[.36,2.1],[0,2.12]].map(a=>new T.Vector2(a[0],a[1]));
+    const hull=add(new T.LatheGeometry(pts,28),VM.white,0,1.02,0);hull.rotation.x=Math.PI/2;hull.scale.set(1,1,.92);
+    box(1.13,.14,3,VM.red,0,.98,-.1);
+    [.35,-.75].forEach(z=>{box(.62,.04,.72,VM.blk,0,1.58,z);const rim=add(new T.TorusGeometry(.4,.045,8,24),VM.seat,0,1.6,z);rim.rotation.x=Math.PI/2;rim.scale.set(.85,1,1);});
+    const ws=box(.56,.3,.03,VM.glass,0,1.78,.84);ws.rotation.x=-.45;
+    [[-1],[1]].forEach(([k])=>{box(3.4,.11,1.25,VM.red,k*2.15,.86,.35).rotation.z=k*.05;box(.35,.12,1.26,VM.white,k*3.75,.94,.35).rotation.z=k*.05;
+      tube([k*.45,.75,.6],[k*.95,.3,.75],.05,VM.chrome);wheel(k*.98,.26,.75,.26,.09);add(new T.SphereGeometry(.06,8,6),k<0?VM.tail:VM.lamp,k*3.95,.95,.35);});
+    box(2.3,.07,.6,VM.red,0,1.12,-2.62);box(.08,.95,.62,VM.red,0,1.62,-2.66);box(.09,.2,.63,VM.white,0,2,-2.66);
+    wheel(0,.14,-2.5,.14,.05);tube([0,.2,-2.5],[0,.9,-2.45],.03,VM.chrome);
+    const prop=new T.Group();prop.position.set(0,1.02,2.24);g.add(prop);box(.14,2.1,.03,VM.blk,0,0,0,prop);box(.1,.18,.04,VM.white,0,1,0,prop);box(.1,.18,.04,VM.white,0,-1,0,prop);
+    add(new T.ConeGeometry(.17,.36,16),VM.chrome,0,1.02,2.3).rotation.x=Math.PI/2;g.userData.prop=prop;
+  }
+  return g;
+}
+/* where a rider's root goes, and how the body is folded */
+const VSIT={1:[[-.2,.12]],2:[[-.14,.02],[-.6,.08]],3:[[.3,.82],[-.8,.82]]};
+function vpose(type,rear){
+  const q=Math.sin(vehSpin*.55),c=Math.cos(vehSpin*.55),b={az:-.14,bz:.14,sway:0,nod:0,tilt:null};
+  if(type===1)return Object.assign(b,{la:-1.05+q*.3,lb:-1.05-q*.3,ka:1.15+c*.4,kb:1.15-c*.4,ax:-1,bx:-1,ae:-.25,be:-.25,hy:.9,lean:.36,nod:-.15});
+  if(type===2)return Object.assign(b,rear?{la:-1.4,lb:-1.4,ka:1.3,kb:1.3,ax:-1.15,bx:-1.15,az:.18,bz:-.18,ae:-.6,be:-.6,hy:.8,lean:.14}:{la:-1.35,lb:-1.35,ka:1.2,kb:1.2,ax:-1.05,bx:-1.05,ae:-.4,be:-.4,hy:.76,lean:.3,nod:-.1});
+  return Object.assign(b,{la:-1.55,lb:-1.55,ka:1.1,kb:1.1,ax:rear?-.45:-.9,bx:rear?-.45:-.9,ae:-.6,be:-.6,hy:.5,lean:-.02});
+}
+function placeOn(root,type,seat,bx,by,bz,h){const [dz,dy]=VSIT[type][seat];root.position.set(bx+Math.sin(h)*dz,by+dy,bz+Math.cos(h)*dz);root.rotation.set(0,h,0,'YXZ');}
+const overWater=(x,z)=>height(x,z)<-.45;
+function mountVeh(type){
+  $('vmenu').style.display='none';
+  if(type===mnt)return;
+  if(mnt){if(!grounded()){toast('Land first');return;}dismount(true);}
+  if(!type)return;
+  if(pas||driving||riding||ride||wheeling>=0||zone>=0){toast(zone>=0?'Go outside first':'Get out first');return;}
+  if(overWater(S.x,S.z)){toast('Stand on land first');return;}
+  audio();endBond(true);offer=null;emote='';air=false;vy=0;
+  mnt=type;vsp=0;vh=hero.rotation.y;valt=0;yaw=vh+Math.PI;vehSafe=[S.x,S.z];sendT=9;chime();buttons();
+  toast(type===3?'Hold GAS, then push the stick up to take off':'Hold GAS to ride. Steer with the stick');
+}
+const grounded=()=>!mnt||valt<.3;
+function dismount(force){
+  if(!mnt&&!pas)return true;
+  if(!force&&mnt&&(!grounded()||Math.abs(vsp)>4)){toast(grounded()?'Slow down to get off':'Land first');return false;}
+  if(!force&&pas&&peer&&Math.abs(peer.ms)>3){toast('Wait for the car to slow down');return false;}
+  const h=pas&&peer?peer.ry:vh,off=mnt===3||pas&&peer&&peer.mnt===3?4.6:1.1,sd=pas?-1:1;
+  let x=S.x+Math.cos(h)*off*sd,z=S.z-Math.sin(h)*off*sd;[x,z]=collide(x,z,.4);
+  if(overWater(x,z)){x=S.x;z=S.z;}if(overWater(x,z))[x,z]=vehSafe;
+  mnt=0;pas=false;vsp=0;valt=0;S.x=x;S.z=z;y=height(x,z);hero.rotation.set(0,h,0,'YXZ');me.root.position.set(0,0,0);me.root.rotation.set(0,0,0);sendT=9;buttons();return true;
+}
+function canHop(){return !mnt&&!pas&&!driving&&!riding&&!ride&&wheeling<0&&zone<0&&!!peer&&VEH[peer.mnt]&&VEH[peer.mnt].seats===2&&!peer.pas&&Math.abs(peer.ms)<3&&peer.y<height(peer.x,peer.z)+1&&Math.hypot(peer.x-S.x,peer.z-S.z)<5;}
+function hopOn(){audio();endBond(true);offer=null;emote='';air=false;pas=true;vehSafe=[S.x,S.z];yaw=peer.ry+Math.PI;sendT=9;chime();buttons();}
+function vehMove(dt,ix,iy){
+  if(pas){
+    if(!peer||!VEH[peer.mnt]||peer.pas){dismount(true);return;}
+    const b=buddy.root,h=b.rotation.y,[dz]=VSIT[peer.mnt][1],base=b.position.y-VSIT[peer.mnt][0][1];
+    S.x=b.position.x+Math.sin(h)*(dz-VSIT[peer.mnt][0][0]);S.z=b.position.z+Math.cos(h)*(dz-VSIT[peer.mnt][0][0]);y=base;vsp=peer.ms;vh=h;vehSpin+=peer.ms*dt*3;return;
+  }
+  const V=VEH[mnt],gas=held.a||keys.KeyW,brake=held.b||keys.KeyS,flying=mnt===3&&valt>.3;
+  if(gas)vsp+=V.acc*dt*(1-Math.max(0,vsp)/V.max);
+  if(brake)vsp-=V.acc*(flying?.8:2.2)*dt;
+  if(!gas&&!brake&&!flying)vsp-=Math.sign(vsp)*Math.min(Math.abs(vsp),3*dt);
+  vsp=Math.max(flying?13:0,Math.min(V.max,vsp));
+  vh-=ix*V.turn*dt*(mnt===3?1:Math.min(1,.25+Math.abs(vsp)/6));
+  vroll+=((mnt===1?.16:mnt===2?.4:flying?.55:0)*ix*Math.min(1,vsp/10)-vroll)*Math.min(1,dt*5);
+  let x=S.x+Math.sin(vh)*vsp*dt,z=S.z+Math.cos(vh)*vsp*dt;
+  if(mnt===3){
+    const stick=keys.ArrowUp?1:keys.ArrowDown?-1:Math.abs(iy)>.25?iy:0;
+    if(flying||vsp>13&&stick>0){valt=Math.min(62,valt+stick*11*dt);if(!flying&&valt<.35)valt=.35;}
+    if(valt<0)valt=0;
+    if(overWater(x,z)&&valt<2){if(flying)valt=2;else{vsp=0;x=S.x;z=S.z;}}
+    vpitch+=((flying?-stick*.25:0)-vpitch)*Math.min(1,dt*4);
+  }else if(overWater(x,z)){vsp=0;x=S.x;z=S.z;}
+  x=Math.max(-135,Math.min(1005,x));z=Math.max(-255,Math.min(255,z));
+  if(mnt!==3||valt<16){
+    const [rx,rz]=collide(x,z,mnt===3?1.6:.6);
+    if(rx!==x||rz!==z){if(flying)valt+=14*dt;else vsp*=.6;x=rx;z=rz;}
+  }
+  if(mnt!==3){const c=Math.cos(S.ch),s_=Math.sin(S.ch),lx=(x-S.cx)*c-(z-S.cz)*s_,lz=(x-S.cx)*s_+(z-S.cz)*c;if(Math.abs(lx)<1.2&&Math.abs(lz)<2.5){vsp=0;x=S.x;z=S.z;}}
+  S.x=x;S.z=z;y=Math.max(height(x,z),0)+valt;vehSpin+=vsp*dt*3;
+  if(valt===0&&vsp<2&&!overWater(x,z))vehSafe=[x,z];
+}
+/* the machines themselves: mine, and my partner's */
+function vehDraw(){
+  const mine=mnt,theirs=peer&&!peer.pas?peer.mnt:0;
+  [[0,mine],[1,theirs]].forEach(([who,type])=>{
+    const set=vehSets[who];for(const k in set)set[k].visible=false;
+    if(!type)return;
+    const g=set[type]||(set[type]=vehModel(type),scene.add(set[type]),set[type]);
+    if(who===0){g.visible=zone<0;g.position.set(S.x,y,S.z);g.rotation.set(vpitch,vh,vroll,'YXZ');}
+    else{const b=buddy.root,dy=VSIT[type][0][1],dz=VSIT[type][0][0],h=b.rotation.y;g.visible=b.visible;g.position.set(b.position.x-Math.sin(h)*dz,b.position.y-dy,b.position.z-Math.cos(h)*dz);g.rotation.set(0,h,0,'YXZ');}
+    const sp=who?peer.ms:vsp;g.userData.spin.forEach(w=>{w.rotation.x+=sp*.04;});
+    if(g.userData.prop)g.userData.prop.rotation.z+=(sp>.5||who===0?.35+sp*.03:0);
+  });
+}
 function tick(now){
   requestAnimationFrame(tick);
   const dt=Math.min((now-last)/1000,.05);last=now;time+=dt;U.time.value=time;
@@ -2785,6 +2929,7 @@ function tick(now){
       }
       S.x=S.cx;S.z=S.cz;
     }else if(riding){followCar(dt);S.x=S.cx;S.z=S.cz;}
+    else if(mnt||pas){vehMove(dt,ix,iy);}
     else if(ride){}
     else if(wheeling>=0){const c=cabins[wheeling];S.x=c.position.x+(isHost?-.45:.45);S.z=WH.z;}
     else{
@@ -2817,14 +2962,17 @@ function tick(now){
   const ground=height(S.x,S.z);
   if(driving||riding){
     sit(me,riding?1:0);y=ground;
+  }else if(mnt||pas){
+    const t=mnt||peer&&peer.mnt;if(t){placeOn(hero,t,pas?1:0,pas?buddy.root.position.x-Math.sin(vh)*VSIT[t][0][0]:S.x,y,pas?buddy.root.position.z-Math.cos(vh)*VSIT[t][0][0]:S.z,vh);hero.rotation.z=vroll;}
   }else{
     hero.rotation.set(0,hero.rotation.y,0,'YXZ');
     if(air){vy-=18*dt;y+=vy*dt;if(y<=ground){y=ground;air=false;vy=0;}}else y=ground;
     if(wheeling>=0){y=cabins[wheeling].position.y-1.6;vy=0;hero.rotation.y=0;}
     hero.position.set(S.x,y,S.z);
   }
-  const moving=m>.12&&!driving&&!riding&&wheeling<0;me.walk=walk;showHeld(me,heldCol);
-  if(!ride)pose(me,dt,{sitting:zone>=0&&zoneSeat(S.x,S.z),m:moving?m:0,run,emote:wheeling>=0?'sit':emote,air,seated:driving||riding,rider:riding});
+  const moving=m>.12&&!driving&&!riding&&wheeling<0&&!mnt&&!pas;me.walk=walk;showHeld(me,heldCol);
+  if(mnt||pas){const t=mnt||peer&&peer.mnt;if(t){pose(me,dt,{m:0,emote:'',p:vpose(t,pas)});me.shadow.visible=false;}}
+  else if(!ride)pose(me,dt,{sitting:zone>=0&&zoneSeat(S.x,S.z),m:moving?m:0,run,emote:wheeling>=0?'sit':emote,air,seated:driving||riding,rider:riding});
   /* shards */
   shards.forEach((s,i)=>{
     if(!s.visible)return;
@@ -2835,23 +2983,24 @@ function tick(now){
     }
   });
   const onW=wheeling>=0||nearWheel()&&Math.hypot(S.x-S.cx,S.z-S.cz)>4;
-  const nk=nearOther()?1-S.k:S.k,ut=wheeling>=0?'Get off':onW?'Ferris wheel':riding?'Get out':driving?'Exit car':peer&&peer.drive&&peer.k===nk?'Ride':nk===1&&S.body!==1?'Souji’s car':nk===1?'Drive my car':'Drive';if($('use').textContent!==tr(ut))$('use').textContent=tr(ut);
+  const nk=nearOther()?1-S.k:S.k,ut=mnt||pas?'Get off':canHop()?'Hop on':wheeling>=0?'Get off':onW?'Ferris wheel':riding?'Get out':driving?'Exit car':peer&&peer.drive&&peer.k===nk?'Ride':nk===1&&S.body!==1?'Souji’s car':nk===1?'Drive my car':'Drive';if($('use').textContent!==tr(ut))$('use').textContent=tr(ut);
   $('seat').style.display=playing&&(driving||riding)&&canSwitch()?'block':'none';
   const inside=camMode===3&&(driving||riding)&&playing;hero.visible=!inside;
   if(camMode===3&&!driving&&!riding)camMode=1;
-  $('use').style.display=playing&&!ride&&(onW||driving||riding||nearOther()||Math.hypot(S.x-S.cx,S.z-S.cz)<4)?'block':'none';
-  lastM=m;roomsUpdate(dt);districtsUpdate();navUpdate(dt);cityUpdate(dt);together(dt);bondStep(dt,m);bondUI();parkStep(dt);gameStep(dt);
+  $('use').style.display=playing&&!ride&&(mnt||pas||canHop()||onW||driving||riding||nearOther()||Math.hypot(S.x-S.cx,S.z-S.cz)<4)?'block':'none';
+  lastM=m;roomsUpdate(dt);vehDraw();districtsUpdate();navUpdate(dt);cityUpdate(dt);together(dt);bondStep(dt,m);bondUI();parkStep(dt);gameStep(dt);
   /* camera */
   lookT=Math.max(0,lookT-dt);
   if(!playing&&!hasSave){yaw+=dt*.06;}
   else if((driving||riding)&&lookT===0&&(Math.abs(speed)>1||camMode===3))yaw+=angDiff(S.ch+Math.PI,yaw)*Math.min(1,dt*2.5);
-  const dist=ride?[7,12,20][Math.min(2,camMode)]:wheeling>=0?[6,10,18][camMode]:(driving||riding?[5.6,8.5,14,0]:[3.2,5.2,9])[camMode];
+  else if((mnt||pas)&&lookT===0&&Math.abs(vsp)>1)yaw+=angDiff(vh+Math.PI,yaw)*Math.min(1,dt*2.5);
+  const vt=mnt||pas&&peer&&peer.mnt||0,dist=vt?VEH[vt].dist[Math.min(2,camMode)]:ride?[7,12,20][Math.min(2,camMode)]:wheeling>=0?[6,10,18][camMode]:(driving||riding?[5.6,8.5,14,0]:[3.2,5.2,9])[camMode];
   const k=snap?1:1-Math.exp(-10*dt);snap=false;
   const inRoom=zone>=0,big=inRoom&&ROOMS[zone].villa,rd=inRoom?(big?[5.2,7,9]:[6.2,7.8,10])[Math.min(2,camMode)]:dist,rp=inRoom?Math.max(.42,pitch):pitch;
   look.lerp(inRoom&&!big?want.set(S.x+(roomX(zone)-S.x)*.3,y+1,S.z+(roomZ(zone)-S.z)*.3):want.set(S.x,y+(big?1:1.5),S.z),k);
   want.set(look.x+Math.sin(yaw)*Math.cos(rp)*rd,look.y+Math.sin(rp)*rd,look.z+Math.cos(yaw)*Math.cos(rp)*rd);
   want.y=Math.max(want.y,height(want.x,want.z)+.5,.5);
-  camera.position.lerp(want,driving||riding?1:k);
+  camera.position.lerp(want,driving||riding||vt?1:k);
   if(inside){
     const turn=angDiff(yaw,S.ch+Math.PI),q=S.ch+turn;
     camera.position.set(SEAT[riding?1:0],concepts.some(q=>q.own===car&&q.model.visible)?1.36:1.5,-.36).applyMatrix4(chassis.matrixWorld);
@@ -2863,7 +3012,7 @@ function tick(now){
   cutaway();
   if(filming){label.visible=false;heart.visible=false;}
   [me,buddy].forEach(a=>{if(a.skirt.visible)a.skirt.scale.y=Math.abs(a.lL.rotation.x)>.8?.3:1;});
-  const base=camera.aspect<1?68:55,fov=base+(driving||riding?Math.min(10,Math.abs(speed)*.4):0)+(inside?6:0);
+  const base=camera.aspect<1?68:55,fov=base+(driving||riding?Math.min(10,Math.abs(speed)*.4):vt?Math.min(10,Math.abs(vsp)*.3):0)+(inside?6:0);
   if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix();}
   /* world */
   daylight();
@@ -2873,7 +3022,7 @@ function tick(now){
   spinConcept();refreshEnv();rrTick();villaStep(dt);hqExposure.value=1-U.night.value*.25;
   renderer.render(scene,camera);takeShot();
   swimUndo.forEach(([o,p,rx])=>{o.position.copy(p);o.rotation.x=rx;});swimUndo=[];
-  if(gain){const on=(driving||riding)&&playing;gain.gain.value=on?.035:0;osc.frequency.value=45+Math.abs(speed)*5;}
+  if(gain){const motor=mnt>1||pas,on=(driving||riding||motor)&&playing;gain.gain.value=on?.035:0;osc.frequency.value=45+Math.abs(motor?vsp:speed)*5;}
   mapT+=dt;if(playing&&mapT>.1){mapT=0;drawMap();}
   saveT+=dt;if(playing&&saveT>5){saveT=0;store();}
   frames++;
