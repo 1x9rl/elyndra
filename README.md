@@ -1,5 +1,10 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V8.3 — Gardens and ice skating
+- Empty lots in the city districts are now gardens (trees, flower beds, benches, some fountains).
+- Glacier Ice Rink: take skates and winter gear at the counter, glide with the stick, SPIN to twirl. The partner sees it. Gear is returned when you leave. This is ice skating only; there is no snow skiing yet.
+- Tested with simulations and headless Chrome (two pages for skating). Not tested on an iPhone; frame rate not measured.
+
 ## V8.2 — Playable sports
 - Football (dribble, KICK, goals, a computer keeper when alone), basketball (pick up, SHOOT, 2 and 3 points), tennis (HIT, computer opponent when alone), swimming pool. With two players the ball and score are shared.
 - Each arena is inside its building (use the map). Both phones need this version.
