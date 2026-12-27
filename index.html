@@ -1511,11 +1511,19 @@ function villaBuild(g,cx,cz,walls,room){
   const solid=(x,z,w,d)=>walls.push({x:cx+x,z:cz+z,w:w/2,d:d/2});
   const wm=lam(0xe9ddcb),trim=lam(0xb08d57),marble=lam(0xf7f4ef),tile=lam(0x7fc4cf),wood=lam(0x7a4f32),velvet=lam(0x8e1f45),steel=lam(0xc8ced4);
   const blk=(m,w,h,d,x,y,z)=>mesh(box(w,h,d),m,x,y,z,g,false);
-  const part=(x0,z0,x1,z1)=>{const w=Math.max(.24,x1-x0),d=Math.max(.24,z1-z0),x=(x0+x1)/2,z=(z0+z1)/2;blk(wm,w,1.5,d,x,.75,z);blk(trim,w+.04,.08,d+.04,x,1.54,z);solid(x,z,w,d);};
+  const clear=(m,o)=>{const q=m.clone();q.transparent=true;q.opacity=o;q.depthWrite=false;return q;},wmC=clear(wm,.13),trimC=clear(trim,.25),WH_=3.2;
+  room.screens=[];
+  const piece=(x0,z0,x1,z1,y0,y1)=>{const w=x1-x0,d=z1-z0,x=(x0+x1)/2,z=(z0+z1)/2;
+    room.screens.push({x0,x1,z0,z1,y1,a:blk(wm,w,y1-y0,d,x,(y0+y1)/2,z),b:blk(trim,w+.03,.09,d+.03,x,y1,z),wm,wmC,trim,trimC});};
+  const part=(x0,z0,x1,z1)=>{const along=x1-x0>z1-z0,len=along?x1-x0:z1-z0,n=Math.ceil(len/2.2);
+    for(let i=0;i<n;i++){const a=i/n*len,b=(i+1)/n*len;if(along)piece(x0+a,z0,x0+b,z1,0,WH_);else piece(x0,z0+a,x1,z0+b,0,WH_);}
+    solid((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0);};
   /* partitions with doorways */
   [[-17,-10.2],[-7.8,-1.7],[.7,9.3],[11.7,17]].forEach(([a,b])=>part(a,-1.12,b,-.88));
   [-5,4].forEach(x=>part(x-.12,-13,x+.12,-1));
   [-6,6].forEach(x=>{part(x-.12,-1,x+.12,3.8);part(x-.12,6.2,x+.12,13);});
+  [[-10.2,-7.8],[-1.7,.7],[9.3,11.7]].forEach(([a,b])=>{piece(a,-1.12,b,-.88,2.5,WH_);[a,b].forEach(x=>blk(trim,.12,2.5,.3,x,1.25,-1));});
+  [-6,6].forEach(x=>{piece(x-.12,3.8,x+.12,6.2,2.5,WH_);[3.8,6.2].forEach(z=>blk(trim,.3,2.5,.12,x,1.25,z));});
   /* a coloured floor for each room */
   [[-11,-7,12,12,0x8a5a4a],[-11.5,6,11,14,0xd9d4ca],[-.5,-7,9,12,0xbfdfe3],[10.5,-7,13,12,0xd8e6e8],[11.5,6,11,14,0x9bb38f]].forEach(([x,z,w,d,c])=>{const f=blk(lam(c),w-.3,.02,d-.3,x,.012,z);f.receiveShadow=true;});
   /* luxury bedroom: tall padded headboard, curtains, night stands, chandelier */
@@ -1683,6 +1691,7 @@ function goTo(x,z){closePanel();if(peer)x+=side();S.x=x;S.z=z;y=height(x,z);air=
   const f=$('fade');f.style.transition='none';f.style.opacity=1;requestAnimationFrame2(()=>{f.style.transition='opacity .6s';f.style.opacity=0;});}
 const requestAnimationFrame2=f=>setTimeout(f,60);
 function enter(i){thunk();if(!built[i])buildRoom(i);yaw=0;pitch=.6;goTo(roomX(i),roomZ(i)+ROOMS[i].d/2-1.4);hero.rotation.y=Math.PI;
+  if(ROOMS[i].villa)pitch=.85;
   if(i>4&&!S.seen.includes(i-5)){S.seen.push(i-5);count();store();toast('Discovered '+ROOMS[i].name);}else toast('Welcome to '+ROOMS[i].name);}
 function leave(){const d=DOORS.find(q=>q.zone===zone);thunk();pitch=.28;goTo(d.x,d.z);yaw=Math.atan2(S.x,S.z);}
 function findAct(){
@@ -1699,8 +1708,21 @@ const actNow=()=>canSleepNow()?{label:'Sleep together ♥',run:()=>invite('sleep
 $('act').onclick=()=>{audio();const a=actNow();if(a)a.run();};
 $('homeBtn').onclick=()=>{if(driving||riding||wheeling>=0){toast('Get out first');return;}leaveRide();const d=DOORS.find(q=>q.zone===0);goTo(d.x,d.z);yaw=Math.atan2(S.x,S.z);hasSave=true;show(null);};
 /* dollhouse view: a wall standing between the camera and the room is not drawn */
+/* walls that would hide you (or your partner) from the camera turn to glass */
+function screenCut(room){
+  const cx=roomX(zone),cz=roomZ(zone),c={x:camera.position.x-cx,y:camera.position.y,z:camera.position.z-cz};
+  const who=[hero];if(peer&&buddy.root.visible)who.push(buddy.root);
+  const rays=[];who.forEach(r=>[-1.3,0,1.3].forEach(o=>rays.push({x:r.position.x-cx+o*Math.cos(yaw),y:1,z:r.position.z-cz-o*Math.sin(yaw)})));
+  room.screens.forEach(w=>{
+    const hide=rays.some(t=>{const dx=t.x-c.x,dz=t.z-c.z;let a=0,b=1;
+      for(const [o,d,lo,hi] of [[c.x,dx,w.x0,w.x1],[c.z,dz,w.z0,w.z1]]){if(Math.abs(d)<1e-6){if(o<lo||o>hi)return false;continue;}let p=(lo-o)/d,q=(hi-o)/d;if(p>q)[p,q]=[q,p];a=Math.max(a,p);b=Math.min(b,q);if(a>b)return false;}
+      return Math.min(c.y+(t.y-c.y)*a,c.y+(t.y-c.y)*b)<w.y1;});
+    w.a.material=hide?w.wmC:w.wm;w.b.material=hide?w.trimC:w.trim;
+  });
+}
 function cutaway(){
   if(zone<0||!built[zone])return;
+  if(built[zone].screens)screenCut(built[zone]);
   const R=ROOMS[zone],x=camera.position.x-roomX(zone),z=camera.position.z-roomZ(zone),m=.5;
   [z<-R.d/2+m,z>R.d/2-m,x<-R.w/2+m,x>R.w/2-m].forEach((hide,s)=>built[zone].cut[s].forEach(o=>o.visible=!hide));
 }
@@ -1713,6 +1735,10 @@ function roomsUpdate(dt){
   lamp.intensity=zone<0?0:zone===0&&!shared('lamp')?.08:.75;
   if(zone>=0&&built[zone]&&built[zone].tv){const on=shared('tv'),tv=built[zone].tv;if(on)tv.color.setHSL((time*.07)%1,.6,.45+Math.sin(time*6)*.07);else tv.color.set(0x0a0d12);}
   if((zone===0||zone>0&&ROOMS[zone].music)&&shared('music')&&ac&&playing){musicT-=dt;if(musicT<=0){musicT=.42;const f=[392,494,587,494,440,523,659,523,349,440,523,440][note++%12],o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.65);}}
+  if(playing&&!driving&&!riding&&!ride&&!bond&&!panel&&wheeling<0){
+    if(zone<0&&Math.abs(S.x-VILLA.x)<1.8&&S.z>-64.9&&S.z<-62)enter(DOORS.find(d=>d.label==='ENTER — Souji Villa').zone);
+    else if(zone>=0&&ROOMS[zone].villa&&Math.abs(S.x-roomX(zone))<.9&&S.z-roomZ(zone)>ROOMS[zone].d/2-.55){leave();yaw=0;}
+  }
   const a=playing?actNow():null;$('act').style.display=a?'block':'none';if(a&&$('act').textContent!==tr(a.label))$('act').textContent=tr(a.label);
 }
 
@@ -1811,7 +1837,7 @@ function mapAct(a){
   else if(t==='car'){callCar();}
   else if(t==='villa'){
     if(driving||riding||ride||wheeling>=0){toast('Get out first');return;}
-    closeMap();endBond(true);enter(5+BUILDINGS.findIndex(b=>b.name==='Souji Villa'));}
+    closeMap();endBond(true);if(zone>=0)$('c4').style.display='none';yaw=Math.PI;pitch=.22;goTo(VILLA.x,VILLA.z-17);hero.rotation.y=0;}
   else if(t==='stop'){setShared('dest',0);drawWorld();}
   else if(t==='in'){view.k=Math.min(4,view.k*1.6);drawWorld();}
   else if(t==='out'){view.k=Math.max(.3,view.k/1.6);drawWorld();}
@@ -2452,7 +2478,8 @@ let rrTick=()=>{};
   [-9,-6,6,9].forEach(o=>{win(vx+o,3.9,1.7,2.5,f);win(vx+o,7.9,1.7,2.3,f);});
   [-1,1].forEach(s=>[-2.2,2.2].forEach(o=>{win(vx+s*11,3.9,1.6,2.4,vz+o,s);win(vx+s*11,7.9,1.6,2.2,vz+o,s);}));
   [-2.2,0,2.2].forEach(o=>win(vx+o,7.6,1.6,2.9,f));
-  blk(MT.wood,3,3.6,.16,vx,4.3,f-.06,2.5);blk(MT.iron,.05,3.5,.05,vx,4.3,f-.16);[-.25,.25].forEach(o=>put(ball(.09),MT.gold,vx+o,4.1,f-.2));[-1.65,1.65].forEach(o=>blk(MT.trim,.3,3.9,.3,vx+o,4.45,f-.1));blk(MT.trim,3.9,.35,.45,vx,6.45,f-.12);
+  blk(MT.iron,3,3.6,.04,vx,4.3,f-.02);
+  const leaves=[-1,1].map(s=>{const h=new T.Group();h.position.set(vx+s*1.5,4.3,f-.12);RR.add(h);mesh(tbox(1.48,3.56,.1,2.5),MT.wood,-s*.75,0,0,h);mesh(ball(.09),MT.gold,-s*1.3,-.2,-.1,h,false);h.userData.s=s;return h;});[-1.65,1.65].forEach(o=>blk(MT.trim,.3,3.9,.3,vx+o,4.45,f-.1));blk(MT.trim,3.9,.35,.45,vx,6.45,f-.12);
   [-4.6,-2.5,2.5,4.6].forEach(o=>{const x=vx+o,z=f-2.6;put(new T.CylinderGeometry(.24,.3,3.7,20),MT.trim,x,4.45,z);blk(MT.trim,.75,.22,.75,x,6.36,z);blk(MT.trim,.75,.25,.75,x,2.62,z);solids.push({x,z,r:.38});});
   blk(MT.trim,10.6,.32,3.2,vx,6.6,f-1.5);
   for(let i=0;i<=30;i++)put(new T.CylinderGeometry(.05,.08,.85,8),MT.trim,vx-5.1+i*.34,7.2,f-2.95);
@@ -2536,7 +2563,7 @@ let rrTick=()=>{};
   {let px,py;for(let i=0;i<=16;i++){const u=i/16,x=947+u*42,y=1.9+Math.sin(u*Math.PI)*3.6;[-104.4,-101.6].forEach(z=>{blk(MT.trim,.14,.85,.14,x,y+.45,z);if(i)put(tbox(Math.hypot(x-px,y-py),.1,.12),MT.wood,(x+px)/2,(y+py)/2+.82,z,0,0,Math.atan2(y-py,x-px));});px=x;py=y;}}
   bag.forEach((list,m)=>{const o=new T.Mesh(join(list),m);o.receiveShadow=true;o.castShadow=![MT.lawn,MT.road,MT.line,MT.paving,MT.curb,MT.lamp].includes(m);RR.add(o);});
   sign('Souji Villa',3.2,RR,vx,6.62,f-3.13,Math.PI);
-  rrTick=()=>{if(!roseG.visible)return;const t=(performance.now()/1000)%1000,n=U.night.value;wind.value=t;    MT.glass.emissiveIntensity=Math.max(0,n-.25)*1.1;MT.lamp.emissiveIntensity=.2+n*1.6;grass.visible=level()!=='low';};
+  rrTick=()=>{if(!roseG.visible)return;const t=(performance.now()/1000)%1000,n=U.night.value;wind.value=t;const near=Math.hypot(S.x-vx,S.z-(f-4))<7;leaves.forEach(h=>h.rotation.y+=((near?-1.9*h.userData.s:0)-h.rotation.y)*.08);    MT.glass.emissiveIntensity=Math.max(0,n-.25)*1.1;MT.lamp.emissiveIntensity=.2+n*1.6;grass.visible=level()!=='low';};
 }
 /* ----- carnival booths ----- */
 function booth(name,x,z,color,label,run){
@@ -2697,8 +2724,8 @@ function tick(now){
   else if((driving||riding)&&lookT===0&&(Math.abs(speed)>1||camMode===3))yaw+=angDiff(S.ch+Math.PI,yaw)*Math.min(1,dt*2.5);
   const dist=ride?[7,12,20][Math.min(2,camMode)]:wheeling>=0?[6,10,18][camMode]:(driving||riding?[5.6,8.5,14,0]:[3.2,5.2,9])[camMode];
   const k=snap?1:1-Math.exp(-10*dt);snap=false;
-  const inRoom=zone>=0,rd=inRoom?[6.2,7.8,10][Math.min(2,camMode)]:dist,rp=inRoom?Math.max(.42,pitch):pitch;
-  look.lerp(inRoom?want.set(S.x+(roomX(zone)-S.x)*.3,y+1,S.z+(roomZ(zone)-S.z)*.3):want.set(S.x,y+1.5,S.z),k);
+  const inRoom=zone>=0,big=inRoom&&ROOMS[zone].villa,rd=inRoom?(big?[5.2,7,9]:[6.2,7.8,10])[Math.min(2,camMode)]:dist,rp=inRoom?Math.max(.42,pitch):pitch;
+  look.lerp(inRoom&&!big?want.set(S.x+(roomX(zone)-S.x)*.3,y+1,S.z+(roomZ(zone)-S.z)*.3):want.set(S.x,y+(big?1:1.5),S.z),k);
   want.set(look.x+Math.sin(yaw)*Math.cos(rp)*rd,look.y+Math.sin(rp)*rd,look.z+Math.cos(yaw)*Math.cos(rp)*rd);
   want.y=Math.max(want.y,height(want.x,want.z)+.5,.5);
   camera.position.lerp(want,driving||riding?1:k);
