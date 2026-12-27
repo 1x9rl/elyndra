@@ -1,5 +1,12 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V8.6 — Smooth partner, closeness, picture finish
+- Stutter: the partner is now replayed a fraction of a second behind between two known positions (car, motorbike, bicycle, plane, walking). The passenger is placed without the one-frame lag. Swimming no longer flickers, and the sports pool no longer overrides the swim pose.
+- New interactions in the Together menu (both must accept): Kiss, Cheek kiss, Neck kiss, Stroke hair, Sweet words. Close camera, lips aligned to each body's height.
+- Villa bedroom: fireplace, candles and warm light during shared moments.
+- Picture finish (was V8.5): soft glow, colour grade, textured roads and facades, mountains. Turns itself off on automatic quality if the frame rate drops.
+- Tested with two-player simulations and headless Chrome. Not tested on an iPhone; the stutter fix has not been tried over a real mobile network. Both phones need this version.
+
 ## V8.4 — Realistic parks, two-seat bicycle
 - Parks rebuilt: trees made from leaf photographs, bark texture, grass tufts, flower beds, gravel paths, benches, lamps, fountains. District street trees use the same models.
 - The bicycle is a tandem: the partner stands next to it while it is stopped and presses Hop on (same as the motorbike). Both phones need this version.
