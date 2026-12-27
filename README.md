@@ -1,5 +1,10 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V8.2 — Playable sports
+- Football (dribble, KICK, goals, a computer keeper when alone), basketball (pick up, SHOOT, 2 and 3 points), tennis (HIT, computer opponent when alone), swimming pool. With two players the ball and score are shared.
+- Each arena is inside its building (use the map). Both phones need this version.
+- Tested with simulations and two headless Chrome pages. Not tested on an iPhone.
+
 ## V8.1 — Bicycle, motorbike and plane
 - The 🚲 button calls a bicycle, motorbike or plane to where you stand (outdoors, on land).
 - GAS and BRAKE, steer with the stick. Plane: build up speed, push the stick up to take off, pull down to descend and land. It cannot land on water.
