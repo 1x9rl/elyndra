@@ -1689,7 +1689,7 @@ function findAct(){
   if(ride)return panel?null:{label:'Get off',run:leaveRide};
   if(driving||riding||wheeling>=0||panel||bond&&!(bond.k==='hold'&&bond.lead))return null;
   if(zone<0){const o=outSpots.find(q=>Math.hypot(S.x-q.x,S.z-q.z)<1.6&&!(q.bench&&emote==='sit'));if(o)return{label:o.label,run:()=>o.run()};
-    const ri=RIDES.findIndex(r=>Math.hypot(S.x-r.x,S.z-r.z)<2.2);if(ri>=0)return{label:'Ride: '+RIDES[ri].name,run:()=>boardRide(ri)};const d=DOORS.find(q=>Math.hypot(S.x-q.x,S.z-q.z)<2.6);return d?{label:d.label,run:()=>enter(d.zone)}:null;}
+    const ri=RIDES.findIndex(r=>Math.hypot(S.x-r.x,S.z-r.z)<2.2);if(ri>=0)return{label:'Ride: '+RIDES[ri].name,run:()=>boardRide(ri)};const d=DOORS.find(q=>Math.hypot(S.x-q.x,S.z-q.z)<(q.label==='ENTER — Souji Villa'?5:2.6));return d?{label:d.label,run:()=>enter(d.zone)}:null;}
   const R=ROOMS[zone],x=S.x-roomX(zone),z=S.z-roomZ(zone);
   if(Math.hypot(x,z-(R.d/2-.6))<1.3)return{label:'EXIT',run:leave};
   let best=null,dist=1.5;R.spots.forEach(o=>{const d=Math.hypot(x-o.x,z-o.z);if(d<dist&&!(o.seat&&emote==='sit'&&d<.2)){dist=d;best=o;}});
@@ -1810,8 +1810,8 @@ function mapAct(a){
   else if(t==='enter'&&picked>=0&&zone<0&&hereDist(DOORS[picked])<9){closeMap();enter(DOORS[picked].zone);}
   else if(t==='car'){callCar();}
   else if(t==='villa'){
-    if(driving||riding||ride){toast('Get out first');return;}
-    closeMap();yaw=Math.PI;pitch=.22;goTo(VILLA.x,VILLA.z-18);hero.rotation.y=0;}
+    if(driving||riding||ride||wheeling>=0){toast('Get out first');return;}
+    closeMap();endBond(true);enter(5+BUILDINGS.findIndex(b=>b.name==='Souji Villa'));}
   else if(t==='stop'){setShared('dest',0);drawWorld();}
   else if(t==='in'){view.k=Math.min(4,view.k*1.6);drawWorld();}
   else if(t==='out'){view.k=Math.max(.3,view.k/1.6);drawWorld();}

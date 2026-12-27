@@ -1,6 +1,7 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
 ## V7.6 — Souji Villa is a second home
+- The map button "Souji Villa" now takes you straight inside; the Enter button also appears from farther away.
 - Enter at the villa gate: bedroom, kitchen and dining, living room with a game console (plays Four in a Row), bathroom with a large bath, indoor pool, massage room.
 - A light switch per room, shared by both phones.
 - Two new couple actions (invite and accept): Cuddle in bed (turns the bedroom light off) and Give a massage.
