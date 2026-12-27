@@ -1,5 +1,13 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V8.0 — Fewer buildings, real contents
+- The world keeps the essential places (45 district buildings plus the romantic district); the rest were removed. Backup: git tag `backup-v7.7`.
+- All 77 foods, drinks and gifts have their own shape in your hand and on shop stands.
+- Hospital, police station, fire station, bank, school and city hall have matching furnishings and one or two actions.
+- Both phones must load this version (building numbering changed).
+- Still to do: bicycles, motorcycles, aircraft, playable football and courts, skating with gear, realism pass on the remaining interiors and exteriors.
+- Tested with simulations and desktop headless Chrome. Not tested on an iPhone.
+
 ## V7.6 — Souji Villa is a second home
 - The map button takes you to the gate; walk into the front door (it swings open) to go in.
 - Indoor walls are full height; walls between the camera and a player turn see-through.
