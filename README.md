@@ -1,5 +1,8 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V8.7 — The kiss
+- Slow approach, eyes close, soft presses, arms around each other, close face camera. Uses the avatars' lip and eyelid bones. Checked in headless Chrome with one body pairing only; not on an iPhone.
+
 ## V8.6 — Smooth partner, closeness, picture finish
 - Stutter: the partner is now replayed a fraction of a second behind between two known positions (car, motorbike, bicycle, plane, walking). The passenger is placed without the one-frame lag. Swimming no longer flickers, and the sports pool no longer overrides the swim pose.
 - New interactions in the Together menu (both must accept): Kiss, Cheek kiss, Neck kiss, Stroke hair, Sweet words. Close camera, lips aligned to each body's height.

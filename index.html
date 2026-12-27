@@ -2218,6 +2218,7 @@ function realPose(av,dt,st){
   else if(!special&&st.m>.12){clip=st.run?'run':'walk';rate=Math.max(.75,Math.min(1.6,(st.run?RUN_MS:WALK_MS)*st.m/M.speed[clip])); /* the clip follows the button, and its pace follows the ground speed */}
   if(clip!==M.cur){const next=M.acts[clip];next.reset().setEffectiveWeight(1).play();if(M.cur)M.acts[M.cur].crossFadeTo(next,.22,false);M.cur=clip;}
   M.saved.forEach((q,b)=>b.quaternion.copy(q));M.saved.clear();
+  if(M.moved){M.moved.forEach((p,b)=>b.position.copy(p));M.moved.clear();}
   M.acts[clip].timeScale=rate;M.mixer.update(dt);
   M.group.position.copy(av.body.position);
   /* the captured clips already lean and sway; adding the old figure's lean on top made people walk hunched */
@@ -2275,7 +2276,7 @@ function puppet(av,dt,st){
    One player invites, the other accepts. The inviter is the "leader": both phones place both
    bodies from the leader's position, so the two screens always agree. */
 const KINDS={hold:{name:'Hold hands',ask:'wants to hold hands'},hug:{name:'Hug',ask:'wants a hug'},kiss:{name:'Forehead kiss',ask:'wants to kiss your forehead',end:5},
-  lips:{name:'Kiss',ask:'wants to kiss you',end:6.5},cheek:{name:'Cheek kiss',ask:'wants to kiss your cheek',end:5},neck:{name:'Neck kiss',ask:'wants to kiss your neck',end:5},
+  lips:{name:'Kiss',ask:'wants to kiss you',end:9.5},cheek:{name:'Cheek kiss',ask:'wants to kiss your cheek',end:5},neck:{name:'Neck kiss',ask:'wants to kiss your neck',end:5},
   stroke:{name:'Stroke hair',ask:'wants to stroke your hair',end:9},flirt:{name:'Sweet words',ask:'wants to tell you something sweet',end:14},
   dance:{name:'Dance together',ask:'invites you to dance'},sit:{name:'Sit together',ask:'wants you to sit close'},selfie:{name:'Selfie',ask:'wants a selfie together',end:4},
   sleep:{name:'Sleep together',ask:'wants to sleep beside you'},gift:{name:'Give a gift',ask:'has a gift for you',end:3.5},
@@ -2348,7 +2349,7 @@ function bondPose(k,lead,t,m,onBench){
   if(k==='hold')return lead?{bz:.2,bx:-.04,be:0}:{az:-.2,ax:-.04,ae:0};
   if(k==='hug')return{ax:-1.38,bx:-1.38,az:.34,bz:-.34,ae:-.75,be:-.75,lean:.09,nod:.12,tilt:.24,hy:.91,sway:Math.sin(t*1.3)*.035};
   if(k==='kiss')return lead?{ax:-1.15,bx:-1.15,az:.1,bz:-.1,ae:-.55,be:-.55,lean:.07,nod:t>1&&t<3.6?.36:.1,hy:.94}:{ax:-.5,bx:-.5,az:.2,bz:-.2,ae:-.9,be:-.9,nod:.2,hy:.9};
-  if(k==='lips')return lead?{ax:-1.05,bx:-1.05,az:.22,bz:-.22,ae:-.8,be:-.8,lean:.06,nod:.04,tilt:.24,hy:.92}:{ax:-1.15,bx:-1.15,az:.26,bz:-.26,ae:-.8,be:-.8,lean:.06,nod:-.08,tilt:.24,hy:.92};
+  if(k==='lips')return lead?{ax:-1.05,bx:-1.05,az:.22,bz:-.22,ae:-.8,be:-.8,lean:.06,nod:.04,tilt:.34,hy:.92}:{ax:-1.15,bx:-1.15,az:.26,bz:-.26,ae:-.8,be:-.8,lean:.06,nod:-.08,tilt:.34,hy:.92};
   if(k==='cheek')return lead?{ax:-.9,bx:-.9,az:.05,bz:-.05,ae:-.7,be:-.7,lean:.08,nod:.06,tilt:.16,hy:.92}:{ax:-.35,bx:-.35,ae:-.5,be:-.5,tilt:-.22,nod:.08,hy:.91};
   if(k==='neck')return lead?{ax:-1.2,bx:-1.2,az:.3,bz:-.3,ae:-.75,be:-.75,lean:.09,nod:.22,tilt:.3,hy:.91}:{ax:-1.3,bx:-1.3,az:.3,bz:-.3,ae:-.9,be:-.9,tilt:-.38,nod:-.12,hy:.91,sway:Math.sin(t*1.1)*.025};
   if(k==='stroke')return lead?{ax:-.9,az:.12,ae:-.9,bx:-1.8,be:-.8,nod:.12,tilt:.12,hy:.92}:{ax:-.55,bx:-.55,az:.14,bz:-.14,ae:-.9,be:-.9,nod:.16,tilt:-.2+Math.sin(t*1.2)*.04,hy:.91};
@@ -2477,26 +2478,51 @@ function reach(av,side,target,w){
   aim(M,n+'Forearm',n+'Hand',s.addScaledVector(dir,d).sub(e).normalize());
 }
 const ease=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+/* the avatars have real lip and eyelid bones: move one a few millimetres (restored at the next pose) */
+function nudge(M,name,dx,dy,dz){
+  const b=M.bones[name];if(!b)return;if(!M.moved)M.moved=new Map();if(!M.moved.has(b))M.moved.set(b,b.position.clone());
+  const v=b.getWorldPosition(new T.Vector3());v.x+=dx;v.y+=dy;v.z+=dz;b.position.copy(b.parent.worldToLocal(v));b.updateMatrixWorld(true);
+}
+function closeEyes(av,c){const M=av.real;if(!M)return;for(const q of ['L','R']){nudge(M,'Bip01_'+q+'EyeBlinkTop',0,-.0095*c,0);nudge(M,'Bip01_'+q+'EyeBlinkBottom',0,.002*c,0);}}
+function lipPoint(av,root,out){
+  const M=av.real,u=M&&M.bones.Bip01_MUpperLip,d=M&&M.bones.Bip01_MBottomLip;if(!u||!d)return facePoint(av,root,.11,.03,0,out);
+  root.updateMatrixWorld(true);u.getWorldPosition(out);return out.add(d.getWorldPosition(new T.Vector3())).multiplyScalar(.5);
+}
+/* the lip kiss: a slow approach, eyes closing, a few soft presses, arms around each other, then a gentle parting */
+function lipKiss(A,B,ra,rb,t,end){
+  const w=ease((t-.6)/1.9)*ease((end-t)/1.3),press=t>2.6&&t<end-1.3?Math.pow(Math.max(0,Math.sin((t-2.6)*2.1)),2):0;
+  const h=rb.rotation.y,fx=Math.sin(h),fz=Math.cos(h); /* B looks towards A */
+  lipPoint(A,ra,kp);lipPoint(B,rb,kq);kq.x+=fx*(-.012+.009*press);kq.z+=fz*(-.012+.009*press);
+  kr.copy(kq).sub(kp).multiplyScalar(w);kr.y=Math.max(-.22,Math.min(.18,kr.y));
+  ra.position.addScaledVector(kr,.5);rb.position.addScaledVector(kr,-.5);ra.updateMatrixWorld(true);rb.updateMatrixWorld(true);
+  const hold=ease((t-.4)/1.6)*ease((end-t)/.9);
+  const waist=(sd,out)=>{const b=B.real&&B.real.bones.Bip01_Spine1;if(!b)return facePoint(B,rb,0,-.5,sd,out);b.getWorldPosition(out);out.x+=Math.cos(h)*sd-fx*.1;out.z+=-Math.sin(h)*sd-fz*.1;return out;};
+  reach(A,'R',waist(.11,kq),hold);reach(A,'L',waist(-.11,kq),hold);
+  reach(B,'R',facePoint(A,ra,-.075,-.05,.075,kq),hold);reach(B,'L',facePoint(A,ra,-.075,-.07,-.075,kq),hold);
+  const shut=ease((t-1.2)/.8)*ease((end-t-.5)/.7);
+  [A,B].forEach(av=>{closeEyes(av,shut);const M=av.real;if(!M||w<.6)return;const ry=av===A?ra.rotation.y:h,sx=Math.cos(ry),sz=-Math.sin(ry),pk=.0035*(1-press*.5);
+    nudge(M,'Bip01_LMouthCorner',-sx*pk,0,-sz*pk);nudge(M,'Bip01_RMouthCorner',sx*pk,0,sz*pk);nudge(M,'Bip01_MBottomLip',0,-.0022*press,0);});
+}
 function closeTouch(k,lead,t){
   const A=lead?me:buddy,B=lead?buddy:me,ra=lead?hero:buddy.root,rb=lead?buddy.root:hero,end=KINDS[k].end;
   const w=ease((t-.5)/1.2)*ease((end-t)/.8);
+  if(k==='lips'){lipKiss(A,B,ra,rb,t,end);return;}
   if(k!=='stroke'){
     facePoint(A,ra,.125,.03,0,kp); /* the asker's lips */
-    if(k==='lips')facePoint(B,rb,.125,.03,0,kq);else if(k==='kiss')facePoint(B,rb,.125,.13,0,kq);else if(k==='cheek')facePoint(B,rb,.065,.05,.06,kq);else facePoint(B,rb,.075,-.055,.065,kq);
+    if(k==='kiss')facePoint(B,rb,.125,.13,0,kq);else if(k==='cheek')facePoint(B,rb,.065,.05,.06,kq);else facePoint(B,rb,.075,-.055,.065,kq);
     kr.copy(kq).sub(kp).multiplyScalar(w);kr.y=Math.max(-.2,Math.min(.16,kr.y));
-    if(k==='lips'){ra.position.addScaledVector(kr,.5);rb.position.addScaledVector(kr,-.5);}else ra.position.add(kr);
-    if(w>.7){A.lids.forEach(l=>l.scale.y=.08);if(k==='lips'||k==='neck')B.lids.forEach(l=>l.scale.y=.08);}
+    ra.position.add(kr);
+    closeEyes(A,w);if(k==='neck')closeEyes(B,w);
   }
   ra.updateMatrixWorld(true);rb.updateMatrixWorld(true);
-  if(k==='lips'){reach(A,'R',facePoint(B,rb,.04,0,.095,kq),w);}
-  if(k==='stroke'){const u=(t*.55)%1,down=ease(u/.75);reach(A,'R',facePoint(B,rb,.18-down*.17,.2-down*.2,.08+down*.03,kq),ease((t-.3)/.8)*ease((end-t)/.8));if(t>1.5)B.lids.forEach(l=>l.scale.y=.12);}
+  if(k==='stroke'){const u=(t*.55)%1,down=ease(u/.75);reach(A,'R',facePoint(B,rb,.18-down*.17,.2-down*.2,.08+down*.03,kq),ease((t-.3)/.8)*ease((end-t)/.8));closeEyes(B,ease((t-1.2)/.8)*ease((end-t)/.8));}
 }
 /* camera for the moments that deserve their own shot */
 function bondCamera(){
   if(!bond||!peer)return false;
   if(CLOSE.includes(bond.k)||bond.k==='flirt'){
     const a=facePoint(me,hero,0,.04,0,kp),b=facePoint(buddy,buddy.root,0,.04,0,kq),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,cz=(a.z+b.z)/2;
-    const ry=bond.lead?bond.ry:peer.ry,swing=Math.sin(bond.t*.35)*.3,far=(bond.k==='flirt'?1.9:1.3)*(camera.aspect<1?1.12:1);
+    const ry=bond.lead?bond.ry:peer.ry,swing=Math.sin(bond.t*.35)*(bond.k==='lips'?.45:.3),far=(bond.k==='flirt'?1.9:bond.k==='lips'?1.3-.55*ease((bond.t-.5)/2.4):1.3)*(camera.aspect<1?1.12:1);
     let sd=bond.k==='stroke'||bond.k==='cheek'?-1:1;
     const at=q=>[cx+Math.sin(ry+q*Math.PI/2+swing)*far,cz+Math.cos(ry+q*Math.PI/2+swing)*far];
     let [x,z]=at(sd);
