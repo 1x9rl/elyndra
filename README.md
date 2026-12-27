@@ -1,5 +1,11 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V8.4 — Realistic parks, two-seat bicycle
+- Parks rebuilt: trees made from leaf photographs, bark texture, grass tufts, flower beds, gravel paths, benches, lamps, fountains. District street trees use the same models.
+- The bicycle is a tandem: the partner stands next to it while it is stopped and presses Hop on (same as the motorbike). Both phones need this version.
+- New assets in assets/garden: EZ-Tree leaf textures (MIT), ambientCG bark (CC0); see assets/garden/LICENSE.txt.
+- The parks cost more to draw (about 530k triangles in the measured park view). Checked in headless Chrome only; iPhone frame rate not measured. Quality "low" shortens the draw distance.
+
 ## V8.3 — Gardens and ice skating
 - Empty lots in the city districts are now gardens (trees, flower beds, benches, some fountains).
 - Glacier Ice Rink: take skates and winter gear at the counter, glide with the stick, SPIN to twirl. The partner sees it. Gear is returned when you leave. This is ice skating only; there is no snow skiing yet.
