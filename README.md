@@ -1,5 +1,12 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V9.1 — Steadier ride, fishing, treasure hunt, daily missions
+- Passenger motion now uses the driver's speed and heading. In a simulated bursty network the frame-to-frame speed change fell from about 2.5% to under 0.2%.
+- Fishing by the water (button appears near the shore). Scores of both players are shown.
+- Treasure hunt: five chests around town; each opens only when both players stand beside it.
+- Three couple missions a day (🎯 button), shared between the phones.
+- Tested with simulations and headless Chrome, not on iPhones.
+
 ## V9 — Games, people, Souji's car
 - Play: bowling (3D lanes in the bowling centre, swipe to throw, 5 frames), billiards (billiards hall and arcade), catch the hearts, and a couple quiz. The last three also open from the Together menu anywhere. Turns are shared between the two phones.
 - People inside places (staff, sitting, strolling, dancing, spectators) with detailed bodies; say hello to them. On low quality they stay simple or hidden.
