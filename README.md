@@ -1,5 +1,12 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V10 — Souji Train and jobs for two
+- Elevated train loop around the city with 4 stations (City, Souji, Funfair, Home side). Walk to a gold ring to board or to call the train.
+- Either player can drive (GAS / BRAKE or the stick) and either can take the controls. Horn, speed display, camera button changes the view.
+- Jobs (💼 button): medics, restaurant, police, fire crew, train drivers. The partner joins the shift automatically; either player can do any step. Orders and levels are saved on each phone.
+- Each job has a full uniform for both characters.
+- Tested: two-page headless browser (board, drive, take controls, get off, hospital order, uniforms, train station step) and the simulation suites (56 and 64 PASS). Not tested on a real iPhone. Full police and fire shifts were played to the end in the headless browser.
+
 ## V9.1 — Steadier ride, fishing, treasure hunt, daily missions
 - Passenger motion now uses the driver's speed and heading. In a simulated bursty network the frame-to-frame speed change fell from about 2.5% to under 0.2%.
 - Fishing by the water (button appears near the shore). Scores of both players are shown.
