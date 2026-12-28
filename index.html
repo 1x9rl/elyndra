@@ -1127,6 +1127,28 @@ function snapStep(dt){
   peer.x=mix(a.x,b.x);peer.y=Math.max(-6,mix(a.y,b.y));peer.z=mix(a.z,b.z);peer.ry=a.ry+angDiff(b.ry,a.ry)*u;
   const c=a.car,e=b.car;
   if(c&&e)carNow={x:mix(c.x,e.x),z:mix(c.z,e.z),h:c.h+angDiff(e.h,c.h)*u,v:mix(c.v,e.v),st:mix(c.st,e.st)};
+  if(peer.mnt&&!peer.pas)glideStep();else glide=null;
+}
+/* Vehicles: a phone network delivers in bursts. The partner's vehicle keeps its own speed and turn,
+   and is corrected gently towards where it should be by now, so it never stops and jumps. */
+let glide=null;
+function glideStep(){
+  const now=performance.now()/1000,last=snaps[snaps.length-1];
+  let j=snaps.length-1;while(j>0&&last.t-snaps[j].t<.35)j--;
+  const ref=snaps[j],span=last.t-ref.t,age=Math.max(0,Math.min(.9,now-netOff-last.t));
+  const src=o=>[o.x,o.y,o.z,o.ry],p=src(last),q=src(ref);
+  const vel=span>.05?[(p[0]-q[0])/span,(p[1]-q[1])/span,(p[2]-q[2])/span,angDiff(p[3],q[3])/span]:[0,0,0,0];
+  if(Math.hypot(vel[0],vel[2])>60)vel.fill(0);
+  const goal=[p[0]+vel[0]*age,p[1]+vel[1]*age,p[2]+vel[2]*age,p[3]+vel[3]*age];
+  if(!glide||Math.hypot(goal[0]-glide.p[0],goal[2]-glide.p[2])>18){glide={p:goal.slice(),v:vel.slice(),at:now};}
+  const dt=Math.max(0,Math.min(.25,now-glide.at));glide.at=now;
+  const kv=1-Math.exp(-4*dt),kp=1-Math.exp(-2.2*dt);
+  for(let n=0;n<4;n++){
+    glide.v[n]+=(vel[n]-glide.v[n])*kv;glide.p[n]+=glide.v[n]*dt;
+    glide.p[n]+=(n===3?angDiff(goal[3],glide.p[3]):goal[n]-glide.p[n])*kp;
+  }
+  const g=glide.p;
+  peer.x=g[0];peer.y=Math.max(-6,g[1]);peer.z=g[2];peer.ry=g[3];
 }
 /* between two messages, keep the partner's car moving, then steer it gently onto the truth */
 function followCar(dt){
@@ -2171,7 +2193,8 @@ function setReal(av,id){
     group.updateMatrixWorld(true);
     const side=a=>{const b=bones['Bip01_'+a+'_UpperArm'];return b?group.worldToLocal(b.getWorldPosition(new T.Vector3())).x:0;};
     const L=side('R')<side('L')?'R':'L',R=L==='R'?'L':'R';
-    const M=av.models[id]={id,n,body:mats.body,group,model,mixer,acts,speed,bones,L,R,saved:new Map(),cur:''};
+    const bind={};{const inv=group.getWorldQuaternion(new T.Quaternion()).invert();for(const k in bones)bind[k]=inv.clone().multiply(bones[k].getWorldQuaternion(new T.Quaternion()));}
+    const M=av.models[id]={bind,id,n,body:mats.body,group,model,mixer,acts,speed,bones,L,R,saved:new Map(),cur:''};
     if(av.want===id)showReal(av,M);else group.visible=false;
   }).catch(e=>{console.warn('character load failed',e);av.want=-1;});
 }
@@ -3409,8 +3432,11 @@ function wearGear(i,av,on){
   const g=gearSets[i]||(gearSets[i]=gearSet()),M=av.real,b=M&&M.bones,h=av.root.rotation.y,fx=Math.sin(h),fz=Math.cos(h);
   [g.hat,g.scarf,...g.gloves,...g.skates].forEach(q=>q.visible=false);if(!b||!av.root.visible)return;
   av.root.updateMatrixWorld(true);
-  const at=(q,n,dy,f,v)=>{const o=b['Bip01_'+n];if(!o)return;o.getWorldPosition(boneAt);q.visible=true;q.position.set(boneAt.x+fx*(f||0),boneAt.y+(dy||0),boneAt.z+fz*(f||0));q.rotation.set(0,h,0);};
-  at(g.hat,'Head',.13,.015);at(g.scarf,'Neck',.02,0);at(g.gloves[0],'L_Hand',-.04);at(g.gloves[1],'R_Hand',-.04);at(g.skates[0],'L_Foot');at(g.skates[1],'R_Foot');
+  const at=(q,n,dy,f)=>{const o=b['Bip01_'+n],bind=M.bind['Bip01_'+n];if(!o||!bind)return;
+    o.getWorldPosition(boneAt);const turn=o.getWorldQuaternion(new T.Quaternion()).multiply(bind.clone().invert());
+    boneAt2.set(0,dy||0,f||0).applyQuaternion(turn);q.visible=true;q.position.copy(boneAt).add(boneAt2);q.quaternion.copy(turn);};
+  at(g.hat,'Head',.138,.012);g.hat.scale.set(1.2,1.12,1.22);at(g.scarf,'Neck',.02,0);at(g.gloves[0],'L_Hand',0,0);at(g.gloves[1],'R_Hand',0,0);at(g.skates[0],'L_Foot',0,0);at(g.skates[1],'R_Foot',0,0);
+  ['L','R'].forEach((q,n)=>{const f=b['Bip01_'+q+'_Finger2'];if(f)g.gloves[n].position.lerp(f.getWorldPosition(boneAt2),.85);});
 }
 const skatePose=(v,t)=>{const q=Math.sin(t*4.2),k=Math.min(1,v/3);return{la:(-.25+q*.5)*k,lb:(-.25-q*.5)*k,ka:.45*k+Math.max(0,q)*.3,kb:.45*k+Math.max(0,-q)*.3,ax:-q*.55*k,bx:q*.55*k,az:-.55,bz:.55,ae:-.35,be:-.35,hy:.92-.08*k,lean:.3*k,sway:q*.09*k,nod:-.15*k,tilt:null};};
 const inRink=()=>zone>=0&&ROOMS[zone].sport==='rink'&&(()=>{const x=S.x-roomX(zone),z=S.z-roomZ(zone);return x>RINK.x0&&x<RINK.x1&&z>RINK.z0&&z<RINK.z1;})();
@@ -3428,10 +3454,10 @@ let skPrev=null,skV=0;
 function skateStep(dt){
   if(skating&&(zone<0||ROOMS[zone].sport!=='rink'))rentSkates();
   const on=skating&&zone>=0,theirs=!!peer&&peer.sk&&buddy.root.visible;
-  if(on){const v=Math.hypot(svx,svz);if(!bond&&!emote){pose(me,0,{m:0,emote:'',p:skatePose(v,time)});pose(me,dt,{m:0,emote:'',p:skatePose(v,time)});}
+  if(on){const v=Math.hypot(svx,svz);if(!bond&&!emote){me.swimming=true;pose(me,dt,{swim:true,m:0,emote:'',p:skatePose(v,time)});}
     const a=$('a'),lab=tr('SPIN');if(a.textContent!==lab)a.textContent=lab;}
   if(theirs){const b=buddy.root.position,v=skPrev&&dt>0?Math.hypot(b.x-skPrev.x,b.z-skPrev.z)/dt:0;skV=skV*.85+v*.15;skPrev={x:b.x,z:b.z};
-    if(!peer.pr&&!peer.emote)pose(buddy,dt,{m:0,emote:'',p:skatePose(skV,time+1)});if(buddy.real)dress(buddy.real,1);}
+    if(!peer.pr&&!peer.emote&&!bond){buddy.swimming=true;pose(buddy,dt,{swim:true,m:0,emote:'',p:skatePose(skV,time+1)});}if(buddy.real)dress(buddy.real,1);}
   wearGear(0,me,on);wearGear(1,buddy,theirs);
 }
 /* ---------- V8.5: CINEMATIC FINISH ----------
@@ -3554,7 +3580,7 @@ function tick(now){
   const inside=camMode===3&&(driving||riding)&&playing;hero.visible=!inside;
   if(camMode===3&&!driving&&!riding)camMode=1;
   $('use').style.display=playing&&!ride&&(mnt||pas||canHop()||onW||driving||riding||nearOther()||Math.hypot(S.x-S.cx,S.z-S.cz)<4)?'block':'none';
-  lastM=m;roomsUpdate(dt);vehDraw();sportStep(dt);skateStep(dt);gardensStep();districtsUpdate();navUpdate(dt);cityUpdate(dt);together(dt);bondStep(dt,m);bondUI();parkStep(dt);gameStep(dt);
+  lastM=m;roomsUpdate(dt);sportStep(dt);gardensStep();districtsUpdate();navUpdate(dt);cityUpdate(dt);together(dt);vehDraw();bondStep(dt,m);bondUI();parkStep(dt);gameStep(dt);
   /* camera */
   lookT=Math.max(0,lookT-dt);
   if(!playing&&!hasSave){yaw+=dt*.06;}
@@ -3563,7 +3589,7 @@ function tick(now){
   const vt=mnt||pas&&peer&&peer.mnt||0,dist=vt?VEH[vt].dist[Math.min(2,camMode)]:ride?[7,12,20][Math.min(2,camMode)]:wheeling>=0?[6,10,18][camMode]:(driving||riding?[5.6,8.5,14,0]:[3.2,5.2,9])[camMode];
   const k=snap?1:1-Math.exp(-10*dt);snap=false;
   const inRoom=zone>=0,big=inRoom&&(ROOMS[zone].villa||!!ROOMS[zone].sport),rd=inRoom?(big?[5.2,7,9]:[6.2,7.8,10])[Math.min(2,camMode)]:dist,rp=inRoom?Math.max(.42,pitch):pitch;
-  look.lerp(inRoom&&!big?want.set(S.x+(roomX(zone)-S.x)*.3,y+1,S.z+(roomZ(zone)-S.z)*.3):want.set(S.x,y+(big?1:1.5),S.z),k);
+  look.lerp(inRoom&&!big?want.set(S.x+(roomX(zone)-S.x)*.3,y+1,S.z+(roomZ(zone)-S.z)*.3):want.set(S.x,y+(big?1:1.5),S.z),vt?1:k);
   want.set(look.x+Math.sin(yaw)*Math.cos(rp)*rd,look.y+Math.sin(rp)*rd,look.z+Math.cos(yaw)*Math.cos(rp)*rd);
   want.y=Math.max(want.y,height(want.x,want.z)+.5,.5);
   camera.position.lerp(want,driving||riding||vt?1:k);
@@ -3585,7 +3611,7 @@ function tick(now){
   if(zone>=0){sun.intensity=.3;hemi.intensity=zone===0&&!shared('lamp')?.22:.6;hemi.color.set(0xfff2e0);}
   beam.rotation.y+=dt*.7;sky.position.copy(camera.position);sea.position.set(Math.round(camera.position.x/6)*6,0,Math.round(camera.position.z/6)*6);
   envTimer-=dt;if(envTimer<=0){envTimer=3;envCam.update(renderer,envScene);}
-  spinConcept();refreshEnv();rrTick();me.swimming=buddy.swimming=false;villaStep(dt);swimStep(dt);hqExposure.value=1-U.night.value*.25;
+  spinConcept();refreshEnv();rrTick();me.swimming=buddy.swimming=false;villaStep(dt);swimStep(dt);skateStep(dt);hqExposure.value=1-U.night.value*.25;
   draw();takeShot();
   swimUndo.forEach(([o,p,rx])=>{o.position.copy(p);o.rotation.x=rx;});swimUndo=[];
   if(gain){const motor=mnt>1||pas,on=(driving||riding||motor)&&playing;gain.gain.value=on?.035:0;osc.frequency.value=45+Math.abs(motor?vsp:speed)*5;}

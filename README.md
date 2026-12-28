@@ -1,5 +1,9 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V8.8 — Riding behind, skating clothes
+- Passenger on bicycle, motorbike and plane: the driver's vehicle now keeps its speed and is corrected gently, so late network messages no longer freeze and jump it. Tried with simulated bad network in headless Chrome; not on real phones.
+- Skating hat, scarf, gloves and skates follow the body's bones and are placed after the characters move.
+
 ## V8.7 — The kiss
 - Slow approach, eyes close, soft presses, arms around each other, close face camera. Uses the avatars' lip and eyelid bones. Checked in headless Chrome with one body pairing only; not on an iPhone.
 
