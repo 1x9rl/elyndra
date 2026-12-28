@@ -1,5 +1,13 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V11 — Souji Liner (سفينة سوجي)
+- A classic ocean liner: hull with portholes, four funnels, lifeboats, masts with lights, wooden decks, pool, basketball court, loungers, cafe tables, dessert stand, dance floor.
+- Six rooms: grand salon (couples dancing, buffet), cinema (three short animated films), captain suite, disco, fine restaurant, lounge.
+- Either player can take the helm and sail between five destinations. Captain uniforms for both. Fireworks, horn, dolphins, whale, dinner announcement. Passengers on board (at most 8 at a time, for phone performance).
+- Board with the 🚢 button. "See the ship from outside" plays a sweeping view.
+- Tested: two-page headless browser (boarding, helm sync, all rooms, pool, outside view) and the simulation suites (56 and 64 PASS). Not tested on a real iPhone, so frame rate there is unknown. Dolphins, whale and basketball were not checked visually.
+- DLSS is not possible: it is an NVIDIA graphics-card feature, not available in an iPhone browser.
+
 ## V10 — Souji Train and jobs for two
 - Elevated train loop around the city with 4 stations (City, Souji, Funfair, Home side). Walk to a gold ring to board or to call the train.
 - Either player can drive (GAS / BRAKE or the stick) and either can take the controls. Horn, speed display, camera button changes the view.
