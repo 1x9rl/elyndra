@@ -1,5 +1,11 @@
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
+## V9 — Games, people, Souji's car
+- Play: bowling (3D lanes in the bowling centre, swipe to throw, 5 frames), billiards (billiards hall and arcade), catch the hearts, and a couple quiz. The last three also open from the Together menu anywhere. Turns are shared between the two phones.
+- People inside places (staff, sitting, strolling, dancing, spectators) with detailed bodies; say hello to them. On low quality they stay simple or hidden.
+- Both players can drive either car.
+- Tested with simulations and two headless Chrome pages. Not tested on iPhones. Both phones need this version.
+
 ## V8.8 — Riding behind, skating clothes
 - Passenger on bicycle, motorbike and plane: the driver's vehicle now keeps its speed and is corrected gently, so late network messages no longer freeze and jump it. Tried with simulated bad network in headless Chrome; not on real phones.
 - Skating hat, scarf, gloves and skates follow the body's bones and are placed after the characters move.
