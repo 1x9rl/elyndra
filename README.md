@@ -1,3 +1,7 @@
+## V19: more natural swim and beach look
+- Smoother skin shading and slimmer natural limbs; the old clothes underneath are no longer drawn while these are worn. Summer shorts end at mid thigh. Sunglasses removed.
+- Tested in a desktop browser, not on an iPhone.
+
 ## V18: new swimwear and beach clothes
 - In water: swim trunks and bare chest for him, a one-piece sports swimsuit for her, worn automatically.
 - Beach clothes (🚢 menu): printed shirt, shorts and sunglasses for him; printed top, shorts and sun hat for her. Skin colour is matched to each character.
