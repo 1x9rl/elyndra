@@ -1,3 +1,8 @@
+## V17: real hands and work vehicles
+- Characters now hold Sanad (also when sitting), the fishing rod and the ship wheel.
+- Medics, restaurant, police and fire shifts have their own vehicle: during a shift your car becomes it; the jobs menu can bring it to you.
+- Tested in a two-page desktop browser, not on an iPhone.
+
 ## V16: Sanad
 - New 👶 button. Both players wish together and their son Sanad arrives. Carry him, crib, bottle, nappy (stays dressed), play, sleep, outfits; dad and mum each have their own actions. Needs slowly go down; he learns to smile and say baba and mama. Saved on both phones and synced.
 - Tested in a two-page desktop browser, not on an iPhone.

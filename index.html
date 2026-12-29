@@ -1105,7 +1105,7 @@ function receive(d){
   const was=same?(peer.drive?0:peer.ride?1:-1):-1,now_=n.drive?0:n.ride?1:-1;
   if(!same){toast(n.name+' is here ♥');status('Together ♥');buddy.root.position.set(n.x,n.y,n.z);setLabel(n.name);sendT=9;}
   else if(peer.name!==n.name)setLabel(n.name);
-  mgReceive(d.mg);coupleReceive(d.cp);n.tr=trainReceive(d.tr,d.id);jobReceive(d.jb);shipReceive(d.sh,d.id);babyReceive(d.bb,d.id);peerBeach=d.sw===1?1:0;peerFishing=d.mg&&d.mg.k==='fish'?1:0;
+  mgReceive(d.mg);coupleReceive(d.cp);n.tr=trainReceive(d.tr,d.id);jobReceive(d.jb);shipReceive(d.sh,d.id);babyReceive(d.bb,d.id);peerHelm=d.hm===1?1:0;peerBeach=d.sw===1?1:0;peerFishing=d.mg&&d.mg.k==='fish'?1:0;
   snapPush(n,num(d.ts,0,1e12,0),n.drive&&Array.isArray(d.car)?{x:num(d.car[0],-140,1010,0),z:num(d.car[1],-260,260,0),h:num(d.car[2],-1e4,1e4,0),v:num(d.car[3],-7,27,0),st:num(d.car[5],-.6,.6,0)}:null);
   peer=n;
   buddy.shirtM.color.set(SHIRTS[num(d.shirt,0,9,0)|0]);buddy.shoeM.color.set(SHOES[num(d.shoes,0,5,0)|0]);showHeld(buddy,num(d.h,0,0xffffff,0xffffff)|0);look2(buddy,num(d.hair,0,3,0)|0,d.acc===1?1:0,num(d.hat,0,6,0)|0,num(d.pants,0,7,0)|0,d.bd===1?1:0);
@@ -1282,7 +1282,7 @@ function together(dt){
   sendT+=dt;
   if(client&&sendT>(peer?.1:1)){
     sendT=0;
-    send({bb:babySend(),sw:beach,sh:shipSend(),jb:jobSend(),tr:trainSend(),cp:coupleSend(),mg:mgSend(),ts:Math.round(performance.now()),sk:skating?1:0,bl:sportNow()&&sb.zone===zone?[zone,+sb.x.toFixed(2),+sb.y.toFixed(2),+sb.z.toFixed(2),+sb.vx.toFixed(2),+sb.vy.toFixed(2),+sb.vz.toFixed(2),sb.n,sb.a,sb.b,sb.h,sb.last,sb.own?1:0]:0,mn:mnt,mp:pas,ms:vsp,v:8,ck:S.k,oc:[S.o[0],S.o[1],S.o[2],odrv],rd:ride?[ride.i,ride.seat]:0,gm:game_&&game_.kind!=='prize'?[game_.kind,game_.score]:0,of:offer&&{k:offer.k,n:offer.n,it:offer.it},pr:bond&&{n:bond.n},no:myNo,fc:feel,shoes:S.shoes,h:heldCol,w:S.w,hat:S.hat,pants:S.pants,q:++seq,drv,id:MY_ID,n:$('name').value.trim().slice(0,14),host:isHost,x:S.x,z:S.z,y,ry:mnt||pas?vh:bond&&bond.lead&&bond.k!=='hold'?bond.ry:hero.rotation.y,m:playing&&!driving&&!riding&&!mnt&&!pas&&!trn?lastM:0,run:held.b,air,drive:driving,ride:riding,e:wheeling>=0?'sit':emote,
+    send({hm:atHelm?1:0,bb:babySend(),sw:beach,sh:shipSend(),jb:jobSend(),tr:trainSend(),cp:coupleSend(),mg:mgSend(),ts:Math.round(performance.now()),sk:skating?1:0,bl:sportNow()&&sb.zone===zone?[zone,+sb.x.toFixed(2),+sb.y.toFixed(2),+sb.z.toFixed(2),+sb.vx.toFixed(2),+sb.vy.toFixed(2),+sb.vz.toFixed(2),sb.n,sb.a,sb.b,sb.h,sb.last,sb.own?1:0]:0,mn:mnt,mp:pas,ms:vsp,v:8,ck:S.k,oc:[S.o[0],S.o[1],S.o[2],odrv],rd:ride?[ride.i,ride.seat]:0,gm:game_&&game_.kind!=='prize'?[game_.kind,game_.score]:0,of:offer&&{k:offer.k,n:offer.n,it:offer.it},pr:bond&&{n:bond.n},no:myNo,fc:feel,shoes:S.shoes,h:heldCol,w:S.w,hat:S.hat,pants:S.pants,q:++seq,drv,id:MY_ID,n:$('name').value.trim().slice(0,14),host:isHost,x:S.x,z:S.z,y,ry:mnt||pas?vh:bond&&bond.lead&&bond.k!=='hold'?bond.ry:hero.rotation.y,m:playing&&!driving&&!riding&&!mnt&&!pas&&!trn?lastM:0,run:held.b,air,drive:driving,ride:riding,e:wheeling>=0?'sit':emote,
       av:S.av>=0?S.av:S.body===1?5:0,oc:S.oc,bd:S.body===1?1:0,hair:S.hair,acc:S.acc,shirt:S.shirt,time:S.time,got:S.got,car:[S.cx,S.cz,S.ch,driving?speed:0,S.paint,driving?steer:0,driving&&!!(held.b||keys.KeyS)]});
   }
 }
@@ -4257,7 +4257,7 @@ function jobMenu(){
   const e=$('jobp');let h='<div class="card"><h3>💼 '+L2('الشغل','Jobs')+'</h3>';
   if(!J.job){h+='<p>'+L2('اختار شغلة، وشريكك يصير وياك تلقائياً','Pick a job; your partner joins automatically')+'</p>';
     JOBS.forEach((j,i)=>{if(!j)return;const r=rank(i);h+='<button data-j="'+i+'">'+j.e+' '+L2(j.n,j.en)+'<small>'+r.t+' · '+L2('مستوى ','Lv ')+r.l+'</small></button>';});}
-  else{const j=JOBS[J.job];h+='<p>'+j.e+' '+L2(j.n,j.en)+'</p><button data-j="go">📍 '+L2('روح للشغل','Go to work')+'</button><button data-j="end">⏹ '+L2('أنهي الدوام','End shift')+'</button>';}
+  else{const j=JOBS[J.job];h+='<p>'+j.e+' '+L2(j.n,j.en)+'</p><button data-j="go">📍 '+L2('روح للشغل','Go to work')+'</button>'+(J.job<=4?'<button data-j="car">🚗 '+L2('جيب سيارة الشغل','Bring work vehicle')+'</button>':'')+'<button data-j="end">⏹ '+L2('أنهي الدوام','End shift')+'</button>';}
   e.innerHTML=h+'<button data-j="close">✕ '+L2('سد','Close')+'</button></div>';e.style.display='flex';
 }
 $('jobBtn').onclick=()=>{audio();if($('jobp').style.display==='flex'){$('jobp').style.display='none';return;}jobMenu();};
@@ -4267,6 +4267,7 @@ $('jobp').onclick=ev=>{
   const b=ev.target.closest('[data-j]');if(!b){if(ev.target===$('jobp'))$('jobp').style.display='none';return;}
   const v=b.dataset.j;$('jobp').style.display='none';
   if(v==='end'){shiftSet(0);toast(L2('خلص الدوام','Shift ended'));}
+  else if(v==='car')bringCar();
   else if(v==='go'){if(trn){toast(L2('انت بالقطار أصلاً','You are on the train'));return;}if(mnt||pas||driving||riding||ride||wheeling>=0){toast('Get off first');return;}
     if(J.job===5){const st=STATIONS.find(st=>Math.abs(twrap(TRN.s-st.s+TK.L/2)-TK.L/2)<9)||STATIONS[0];if(zone>=0)leave();goTo(st.gx,st.gz);}else enter(jobZone(J.job));}
   else if(+v){if(trn&&+v!==5)toast(L2('انزل من القطار وروح للشغل','Get off the train and go to work'));shiftStart(+v);setTimeout(jobMenu,0);}
@@ -4631,11 +4632,11 @@ function waterDir(x,z){const aboardShip=x<-1000;if(aboardShip)return z-SZ>0?0:Ma
   for(let r=3;r<=14;r+=2)for(let i=0;i<16;i++){const a=i/16*Math.PI*2;if(height(x+Math.sin(a)*r,z+Math.cos(a)*r)<-.45)return a;}return hero.rotation.y;}
 function drawRod(o,root,h,st,prog,ten,dt){
   const x=root.position.x,y=root.position.y,z=root.position.z,f=new T.Vector3(Math.sin(h),0,Math.cos(h)),rt=new T.Vector3(Math.cos(h),0,-Math.sin(h));
-  const hand=vA.set(x,y+1.05,z).addScaledVector(f,.35).addScaledVector(rt,-.12);
-  const tip=vB.set(x,y+2.45-(st==='reel'?ten*.5:0),z).addScaledVector(f,1.9).addScaledVector(rt,-.12);
+  const av=root===hero?me:buddy,hand=chestAt(av,vA).addScaledVector(f,.27);hand.y-=.2;
+  const tip=vB.set(x,hand.y+1.4-(st==='reel'?ten*.5:0),z).addScaledVector(f,1.9);
   vD.subVectors(tip,hand);const len=vD.length();vD.normalize();
   o.pole.position.copy(hand).addScaledVector(vD,len/2);o.pole.quaternion.setFromUnitVectors(UP,vD);o.pole.scale.set(1,len/2.4,1);
-  o.grip.position.copy(hand);o.grip.quaternion.copy(o.pole.quaternion);o.reel.position.copy(hand).addScaledVector(vD,.22);o.reel.quaternion.setFromUnitVectors(UP,rt);
+  o.grip.position.copy(hand).addScaledVector(vD,.12);o.grip.quaternion.copy(o.pole.quaternion);o.reel.position.copy(hand).addScaledVector(vD,.22);o.reel.quaternion.setFromUnitVectors(UP,rt);
   const dist=x<-1000?15:6,wy=.05,far=st==='reel'?dist-(dist-2.5)*prog*.6:dist;
   const b=o.bob.position.set(x,wy,z).addScaledVector(f,far);if(x<-1000){const need=halfW(x-SX)-Math.abs(z-SZ)+4;b.set(x,wy,z).addScaledVector(f,need);}
   if(st==='bite')b.y-=.14+Math.sin(time*30)*.08;else b.y+=Math.sin(time*2)*.04;
@@ -4646,15 +4647,16 @@ function drawRod(o,root,h,st,prog,ten,dt){
   if(o.catchT){o.catchT=Math.min(1,o.catchT+dt*.9);const t=o.catchT;o.fish.visible=true;o.fish.position.set(b.x,wy,b.z).lerp(tip,t);o.fish.position.y+=Math.sin(t*Math.PI)*2.2-(t===1?.55:0);o.fish.rotation.set(0,h-Math.PI/2,t<1?Math.sin(time*18)*.6:1.4);}
   else o.fish.visible=false;
   o.g.visible=true;
+  reach(av,[hA.copy(hand).addScaledVector(rt,-.07),hB.copy(hand).addScaledVector(vD,.24).addScaledVector(rt,.04)]);
 }
 function hideRod(o){o.g.visible=o.line.visible=o.bob.visible=o.ring.visible=o.fish.visible=false;o.catchT=0;}
 function fishWorld(dt){
   const mine=mgK==='fish'&&rod;$('mg').classList.toggle('fishing',!!mine);
   if(mine){if(!fishWorld.on){fishWorld.on=true;fishDir=waterDir(S.x,S.z);}emote='';hero.rotation.y=fishDir;drawRod(rods[0],hero,fishDir,rod.st,rod.prog,rod.ten,dt);
-    armsPose(me,false);}
+    }
   else{fishWorld.on=false;hideRod(rods[0]);}
   const theirs=peer&&peerFishing&&zone<0&&buddy.root.visible&&Math.hypot(peer.x-S.x,peer.z-S.z)<60;
-  if(theirs){const h=buddy.root.rotation.y,w=waterDir(buddy.root.position.x,buddy.root.position.z);buddy.root.rotation.y=w;drawRod(rods[1],buddy.root,w,'wait',0,.3,dt);armsPose(buddy,false);}
+  if(theirs){const h=buddy.root.rotation.y,w=waterDir(buddy.root.position.x,buddy.root.position.z);buddy.root.rotation.y=w;drawRod(rods[1],buddy.root,w,'wait',0,.3,dt);}
   else hideRod(rods[1]);
 }
 function fishCamera(){
@@ -4758,20 +4760,16 @@ function babyReceive(m,id){
   }
   if(!B.born&&myWish&&peerWish&&MY_ID>id)babyBorn();
 }
-/* arms forward with bent elbows: for cradling the baby and for holding a fishing rod */
-function armsPose(av,moving){
-  const q=moving?Math.sin(time*7):0,st={m:0,emote:'',p:{la:-q*.45,lb:q*.45,ka:moving?Math.max(0,Math.cos(time*7))*.6+.06:0,kb:moving?Math.max(0,-Math.cos(time*7))*.6+.06:0,ax:-.35,bx:-.35,az:.04,bz:-.04,ae:-1.35,be:-1.35,hy:.92,lean:0,sway:0,nod:.18,tilt:null}};
-  puppet(av,1,st);realPose(av,0,st);
-}
 function babyStep(dt){
   const show=B.born&&playing;let act=B.act&&BABY_ACTS[B.act]&&(Date.now()-B.actAt)/1000<BABY_ACTS[B.act].d?B.act:'';
   const mine=B.hold===myRole(),holder=B.hold<0?null:mine?hero:peer&&buddy.root.visible?buddy.root:null;
   baby.visible=!!(show&&(B.hold<0||holder)&&!(mine&&camMode===0));crib.visible=!!(show&&B.hold<0);
   if(!show)return;
   if(holder){
-    const h=holder.rotation.y;baby.position.set(holder.position.x+Math.sin(h)*.27,holder.position.y+1.02,holder.position.z+Math.cos(h)*.27);baby.rotation.set(0,h,0);
-    const moving=mine?!!(jx||jy||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD):!!peer&&peer.m>.12,av=mine?me:buddy;
-    if(!(mine?emote||bond||mgK:peer&&peer.emote)&&!av.swimming)armsPose(av,moving);
+    const h=holder.rotation.y,av=mine?me:buddy,f=hA.set(Math.sin(h),0,Math.cos(h)),r=hB.set(Math.cos(h),0,-Math.sin(h));
+    chestAt(av,baby.position).addScaledVector(f,(mine?emote:peer&&peer.emote)==='sit'?.4:.31);baby.position.y-=.22;baby.rotation.set(0,h,0);
+    const under=baby.position.clone().addScaledVector(r,.07).addScaledVector(f,.02),back=baby.position.clone().addScaledVector(r,-.14).addScaledVector(f,-.04);under.y+=.05;back.y+=.23;
+    reach(av,[back,under]);
   }else{crib.position.set(B.x,B.y,B.z);baby.position.set(B.x,B.y+.6,B.z);baby.rotation.set(0,0,0);}
   crib.visible=crib.visible&&Math.hypot(B.x-S.x,B.z-S.z)<90;if(B.hold<0)baby.visible=crib.visible;
   const v=babyNow(),low=NEEDS.find(k=>v[k]<20),asleep=act==='sleep'||act==='story'||act==='hum';
@@ -4786,6 +4784,86 @@ function babyStep(dt){
 }
 babyWear();
 $('babyBtn').onclick=()=>{audio();if($('jobp').style.display==='flex'){$('jobp').style.display='none';return;}babyMenu();};
+
+/* ---------- V17: REAL HANDS AND WORK VEHICLES ---------- */
+let peerHelm=0;
+const iS=new T.Vector3(),iE=new T.Vector3(),iH=new T.Vector3(),iN=new T.Vector3(),iP=new T.Vector3(),iF=new T.Vector3(),iR=new T.Vector3();
+/* two-bone reach: put both hands of a real character on two points in the world (works standing, walking or sitting) */
+function reach(av,targets){
+  const M=av.real;if(!M||av.swimming||!av.root.visible)return false;av.root.updateMatrixWorld(true);
+  const h=av.root.rotation.y;iF.set(Math.sin(h),0,Math.cos(h));iR.set(Math.cos(h),0,-Math.sin(h));
+  const arms=['L','R'].map(s=>({u:M.bones['Bip01_'+s+'_UpperArm'],f:M.bones['Bip01_'+s+'_Forearm'],h:M.bones['Bip01_'+s+'_Hand']}));
+  if(arms.some(a=>!a.u||!a.f||!a.h))return false;
+  arms.forEach(a=>a.side=a.u.getWorldPosition(iS).sub(av.root.position).dot(iR));
+  arms.sort((a,b)=>a.side-b.side); /* index 0 = the arm on the -right side */
+  arms.forEach((a,i)=>{
+    a.u.getWorldPosition(iS);a.f.getWorldPosition(iE);a.h.getWorldPosition(iH);
+    const l1=iS.distanceTo(iE),l2=iE.distanceTo(iH),T_=targets[i];
+    iN.subVectors(T_,iS);const d=Math.max(Math.abs(l1-l2)+.01,Math.min(iN.length(),l1+l2-.005));iN.normalize();
+    const c=Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))),sn=Math.sqrt(1-c*c);
+    iP.set(0,-1,0).addScaledVector(iR,i?.7:-.7);iP.addScaledVector(iN,-iP.dot(iN)).normalize();
+    iE.copy(iS).addScaledVector(iN,l1*c).addScaledVector(iP,l1*sn);
+    aim(M,a.u.name,a.f.name,iE.sub(iS).normalize());
+    a.u.updateMatrixWorld(true);a.f.getWorldPosition(iE);
+    aim(M,a.f.name,a.h.name,iH.copy(T_).sub(iE).normalize());
+  });
+  return true;
+}
+function chestAt(av,out){const b=av.real&&av.real.bones.Bip01_Spine1;if(!b){out.copy(av.root.position);out.y+=1.15;return out;}av.root.updateMatrixWorld(true);return b.getWorldPosition(out);}
+const hA=new T.Vector3(),hB=new T.Vector3(),wheelAt=new T.Vector3();
+function handsStep(){
+  [[me,hero,atHelm&&zone<0],[buddy,buddy.root,!!(peer&&peerHelm)&&zone<0]].forEach(([av,root,on])=>{
+    if(!on||!root.visible||Math.abs(root.position.x-SX-41.9)>3)return;
+    helmWheel.getWorldPosition(wheelAt);const turn=Math.sin(helmWheel.rotation.z*2)*.1;
+    reach(av,[hA.set(wheelAt.x-.04,wheelAt.y+.18+turn,wheelAt.z-.4),hB.set(wheelAt.x-.04,wheelAt.y+.18-turn,wheelAt.z+.4)]);
+  });
+}
+/* work vehicles: during a shift your car becomes the car of that job */
+const SKINS=[null,
+  {body:0xf4f7f8,trim:0xd0202e,sign:'إسعاف 🚑',lights:[0xff2030,0x2060ff]},
+  {body:0xf08a24,trim:0x7a3b12,sign:'مطعم سوجي 🍲'},
+  {body:0x17325f,trim:0xf4f7f8,sign:'الشرطة 👮',lights:[0xff2030,0x2060ff]},
+  {body:0xc8161d,trim:0xf2c14e,sign:'الإطفاء 🚒',lights:[0xff3010,0xffb000]}];
+const workSkins=[],flashA=new T.MeshBasicMaterial({color:0xff2030}),flashB=new T.MeshBasicMaterial({color:0x2060ff});
+function makeSkin(job){
+  const k=SKINS[job],g=new T.Group(),m=c=>new T.MeshPhongMaterial({color:new T.Color(c),shininess:70}),B_=m(k.body),C=m(k.trim),D=lam(0x17191e),G=m(0x9fd4ee);
+  const W=(w,h,d,mat,x,y,z)=>mesh(box(w,h,d),mat,x,y,z,g,false);
+  W(1.95,.18,4.6,D,0,.42,0);
+  [-1,1].forEach(s=>{W(.14,.55,4.4,B_,s*.95,.75,0);W(.16,.12,4.4,C,s*.96,.9,0);});
+  W(1.9,.5,1.25,B_,0,.75,1.65);W(1.7,.12,.8,C,0,1.05,1.75);
+  [-.62,.62].forEach(x=>{W(.36,.14,.05,headM,x,.75,2.3);W(.36,.12,.05,tailM,x,.8,-2.3);});
+  W(1.9,.14,.2,D,0,.5,2.32);W(1.9,.14,.2,D,0,.5,-2.3);
+  [-.85,.85].forEach(x=>W(.08,.85,.08,D,x,1.4,.86));W(1.8,.08,.08,D,0,1.82,.86);
+  if(job===3){W(1.9,.5,1.2,B_,0,.75,-1.65);[-.85,.85].forEach(x=>W(.09,.85,.09,D,x,1.4,-1.05));W(1.8,.09,.12,C,0,1.84,-1.05);}
+  else{const tall=job===4?1:1.45;W(1.95,tall,1.35,B_,0,.55+tall/2,-1.6);W(1.97,.16,1.37,C,0,1.1,-1.6);
+    if(job===4){[-.55,.55].forEach(x=>W(.09,.09,2.9,chromeM,x,1.78,-.9));for(let i=0;i<9;i++)W(1.1,.05,.06,chromeM,0,1.78,-2.25+i*.33);[-.99,.99].forEach(x=>mesh(new T.TorusGeometry(.26,.07,8,18),D,x,.95,-1.6,g,false).rotation.y=Math.PI/2);}
+    if(job===1)[-.99,.99].forEach(x=>{W(.02,.5,.16,C,x,1.6,-1.6);W(.02,.16,.5,C,x,1.6,-1.6);});
+    if(job===2){const dome=mesh(new T.SphereGeometry(.42,18,10,0,Math.PI*2,0,Math.PI/2),chromeM,0,2.08,-1.6,g,false);mesh(cyl(.5,.5,.06,24),C,0,2.05,-1.6,g,false);mesh(ball(.08),C,0,2.53,-1.6,g,false);}
+  }
+  [-1,1].forEach(s=>sign(k.sign,1.25,g,s*(job===3?1.04:1.0),job===3?.72:job===4?1.3:1.3+(job===1?-.45:0),-1.6,s*Math.PI/2));
+  if(k.lights){const top=job===3?1.95:job===4?1.95:2.08,z=job===3?-1.05:-1.05;W(.5,.14,.2,flashA,-.35,top,z);W(.5,.14,.2,flashB,.35,top,z);}
+  return g;
+}
+function workStep(){
+  const job=J.job>=1&&J.job<=4?J.job:0;
+  [car,car2].forEach((c,i)=>{
+    let w=workSkins[i];if(!w)w=workSkins[i]={job:0,g:null,hidden:[],made:{}};
+    if(w.job!==job){
+      if(w.g)w.g.visible=false;w.hidden.forEach(o=>o.visible=true);w.hidden=[];w.job=job;
+      if(job){if(!w.made[job]){w.made[job]=makeSkin(job);c.add(w.made[job]);}w.g=w.made[job];w.g.visible=true;}else{w.g=null;showConcept();}
+    }
+    if(job){const keepW=wheels.map(q=>i?twin(q.pivot):q.pivot);c.children.forEach(o=>{if(o!==w.g&&!keepW.includes(o)&&o.visible){o.visible=false;w.hidden.push(o);}});}
+  });
+  if(job&&SKINS[job].lights){const on=Math.floor(time*4)%2,L=SKINS[job].lights;flashA.color.setHex(on?L[0]:0x333333);flashB.color.setHex(on?0x333333:L[1]);}
+}
+function bringCar(){
+  if(zone>=0||aboard()||x_far())return toast(L2('اطلع برّه للشارع حتى تجي سيارتك','Go outside first'));
+  if(driving||riding)return;
+  for(const r of [4,6,9])for(let i=0;i<8;i++){const a=yaw+Math.PI+Math.PI/2+i*Math.PI/4,x=S.x+Math.sin(a)*r,z=S.z+Math.cos(a)*r,cl=collide(x,z,1.4);
+    if(height(x,z)>.3&&Math.hypot(cl[0]-x,cl[1]-z)<.05){S.cx=x;S.cz=z;drv++;sendT=9;speed=0;toast(L2('سيارة الشغل يمّك 🚗','Your work vehicle is here'));return;}}
+  toast(L2('روح لمكان أوسع','Find a more open spot'));
+}
+const x_far=()=>S.x<-84||S.x>2500;
 
 /* ---------- V9: PEOPLE ----------
    Six townspeople with the same detailed bodies as ours. Inside a place they sit, work, stroll and dance.
@@ -4930,7 +5008,7 @@ function tick(now){
   suspension(dt);
   trainStep(dt,playing?iy:0);
   if(atHelm&&(zone>=0||Math.hypot(S.x-SX-41.6,S.z)>2.5))atHelm=false;
-  if(atHelm){S.x=SX+41.55;S.z=SZ;hero.rotation.y=Math.PI/2;}
+  if(atHelm){S.x=SX+41.98;S.z=SZ;hero.rotation.y=Math.PI/2;}
   if(orc&&carNow&&peer&&peer.drive)Object.assign(orc,carNow);
   if(orc){const k=1-Math.exp(-(carNow?30:8)*dt),o=S.o,far=Math.hypot(orc.x-o[0],orc.z-o[1])>10;o[0]+=(orc.x-o[0])*(far?1:k);o[1]+=(orc.z-o[1])*(far?1:k);o[2]+=angDiff(orc.h,o[2])*(far?1:k);
     wheels.forEach(w=>{twin(w.spin).rotation.x+=orc.v*dt/.4;});}
@@ -5003,8 +5081,8 @@ function tick(now){
   if(zone>=0){sun.intensity=.2;hemi.intensity=zone===0&&!shared('lamp')?.2:.44;hemi.color.set(0xfff2e0);}
   beam.rotation.y+=dt*.7;sky.position.copy(camera.position);sea.position.set(Math.round(camera.position.x/6)*6,0,Math.round(camera.position.z/6)*6);
   envTimer-=dt;if(envTimer<=0){envTimer=3;envCam.update(renderer,envScene);}
-  spinConcept();refreshEnv();rrTick();me.swimming=buddy.swimming=false;villaStep(dt);shipStep(dt,playing?ix:0,playing?iy:0);swimStep(dt);skateStep(dt);shoreStep(dt);huntStep(dt);missionWatch(dt);mgStep(dt);fishWorld(dt);babyStep(dt);hqExposure.value=.8-U.night.value*.18;
-  shipCamera();fishCamera();shareShapes(dt);draw();takeShot();
+  spinConcept();refreshEnv();rrTick();me.swimming=buddy.swimming=false;villaStep(dt);shipStep(dt,playing?ix:0,playing?iy:0);swimStep(dt);skateStep(dt);shoreStep(dt);huntStep(dt);missionWatch(dt);mgStep(dt);fishWorld(dt);babyStep(dt);handsStep();hqExposure.value=.8-U.night.value*.18;
+  workStep();shipCamera();fishCamera();shareShapes(dt);draw();takeShot();
   swimUndo.forEach(([o,p,rx])=>{o.position.copy(p);o.rotation.x=rx;});swimUndo=[];
   if(gain){const motor=mnt>1||pas,on=(driving||riding||motor)&&playing;gain.gain.value=on?.035:0;osc.frequency.value=45+Math.abs(motor?vsp:speed)*5;}
   mapT+=dt;if(playing&&mapT>.1){mapT=0;drawMap();}
