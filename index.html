@@ -659,10 +659,12 @@ function hq(m,env){
     'vec3 hx=gl_FragColor.rgb*hqExp;hx=clamp((hx*(2.51*hx+.03))/(hx*(2.43*hx+.59)+.14),0.,1.);gl_FragColor.rgb=pow(hx,vec3(1./2.2));');};
   m.customProgramCacheKey=()=>'hq';HQ.push(m);if(hqEnv){m.envMap=hqEnv.texture;m.needsUpdate=true;}return m;
 }
-let hqEnv=null,hqKey='',pmrem=null;
+let hqEnv=null,hqKey='',hqAt=0,pmrem=null;
 function refreshEnv(){
   const key=[U.top.value.getHexString(),U.hor.value.getHexString()].join();
-  if(key===hqKey||!HQ.length)return;hqKey=key;
+  if(key===hqKey||!HQ.length)return;
+  /* the sky colour drifts all the time: rebuild the reflection rarely, unless the time of day jumps */
+  const now=performance.now();if(hqEnv&&envTimer>0&&now-hqAt<(LITE?90000:30000))return;hqAt=now;hqKey=key;
   const sc=new T.Scene(),dim=1-U.night.value*.6,flat=(hex,k)=>new T.MeshBasicMaterial({color:new T.Color(hex).multiplyScalar((k||1)*dim),side:T.DoubleSide});
   /* only built-in materials here: the filter stores RGBE, and a custom shader's alpha of 1 would read back as an enormous brightness */
   const dg=new T.SphereGeometry(500,32,24),P=dg.attributes.position,col=[],top=U.top.value,hor=U.hor.value,c=new T.Color();
@@ -675,6 +677,7 @@ function refreshEnv(){
   if(!pmrem)pmrem=new T.PMREMGenerator(renderer);
   const next=pmrem.fromScene(sc,0,1,900),old=hqEnv;hqEnv=next;
   HQ.forEach(m=>{if(!m.envMap)m.needsUpdate=true;m.envMap=next.texture;});if(old)old.dispose();
+  sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});
 }
 const concepts=[];
 function showConcept(){
@@ -4710,6 +4713,14 @@ function folkNear(){
    The frame is drawn to an off-screen picture, bright parts are blurred into a soft glow,
    then colour, contrast and a light vignette are applied. Skipped on low quality. */
 let post=null,noPost=false,slowPost=0;const bufSize=new T.Vector2();
+/* thousands of identical boxes, balls and poles each had their own GPU buffers; share one per shape */
+const SHAPES=new Map();let shareT=0;
+function shareShapes(dt){
+  shareT-=dt;if(shareT>0)return;shareT=1.5;
+  scene.traverse(o=>{const g=o.geometry;if(!g||!o.isMesh||o.isSkinnedMesh||g.userData.shared||!/^(Box|Sphere|Cylinder|Cone|Torus)(Buffer)?Geometry$/.test(g.type))return;
+    let k=g.type+JSON.stringify(g.parameters)+g.groups.length,h=0;const a=g.attributes.position.array;for(let i=0;i<a.length;i++)h=h*31+Math.round(a[i]*1000)|0;k+=':'+a.length+':'+h;
+    const same=SHAPES.get(k);if(!same){g.userData.shared=true;SHAPES.set(k,g);}else if(same!==g){o.geometry=same;g.dispose();}});
+}
 function draw(){
   if(LITE||level()==='low'||noPost&&S.quality==='auto'||!renderer.capabilities||renderer.capabilities.isWebGL2!==true){renderer.render(scene,camera);return;}
   renderer.getDrawingBufferSize(bufSize);
@@ -4867,7 +4878,7 @@ function tick(now){
   beam.rotation.y+=dt*.7;sky.position.copy(camera.position);sea.position.set(Math.round(camera.position.x/6)*6,0,Math.round(camera.position.z/6)*6);
   envTimer-=dt;if(envTimer<=0){envTimer=3;envCam.update(renderer,envScene);}
   spinConcept();refreshEnv();rrTick();me.swimming=buddy.swimming=false;villaStep(dt);shipStep(dt,playing?ix:0,playing?iy:0);swimStep(dt);skateStep(dt);shoreStep(dt);huntStep(dt);missionWatch(dt);mgStep(dt);fishWorld(dt);hqExposure.value=.8-U.night.value*.18;
-  shipCamera();fishCamera();draw();takeShot();
+  shipCamera();fishCamera();shareShapes(dt);draw();takeShot();
   swimUndo.forEach(([o,p,rx])=>{o.position.copy(p);o.rotation.x=rx;});swimUndo=[];
   if(gain){const motor=mnt>1||pas,on=(driving||riding||motor)&&playing;gain.gain.value=on?.035:0;osc.frequency.value=45+Math.abs(motor?vsp:speed)*5;}
   mapT+=dt;if(playing&&mapT>.1){mapT=0;drawMap();}

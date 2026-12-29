@@ -1,3 +1,6 @@
+## V15: fixed the leak that closed the game
+- The sky reflection was rebuilt again and again and the old copies were never freed; they are now freed and rebuilt rarely. Identical shapes now share memory. In a desktop-browser soak test the GPU geometry count used to climb past 7700; it now stays near 730. Not tested on a physical iPhone.
+
 ## V12.2: light mode for iPhone 11 and similar
 - Turns on by itself on small 2x iPhones (11, XR, SE) and on any phone that had to be auto-rejoined twice: textures at half size or less, no shadows, bloom or antialiasing, lower resolution, fewer people. Texture memory in a desktop-browser measurement fell from about 289 MB to 98 MB. Not tested on a physical iPhone.
 
