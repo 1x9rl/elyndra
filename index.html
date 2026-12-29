@@ -4120,7 +4120,7 @@ function jobAct(){
 }
 /* --- uniforms: hats and gear that follow the bones, so every character can wear them --- */
 const uniSets={};
-function uniSet(job){
+function uniSet(job,female){
   const std=(c,r,m)=>hq(new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:r,metalness:m||0}),1);
   const white=std(0xf7f7f4,.6),red=std(0xd0202e,.5),navy=std(0x17264a,.7),gold=std(0xf2c14e,.25,.85),dark=std(0x14151a,.45,.3),lime=std(0xd9f03a,.5),green=std(0x2f9e9a,.7);
   const g={list:[]};const grp=n=>{const q=new T.Group();scene.add(q);g[n]=q;g.list.push(q);return q;};const add=(p,geo,m,x,y,z)=>mesh(geo,m,x,y,z,p,false);
@@ -4137,9 +4137,11 @@ function uniSet(job){
     const belt=add(hip,new T.TorusGeometry(.158,.024,8,28),dark,0,.07,0);belt.rotation.x=Math.PI/2;belt.scale.y=.78;add(hip,box(.06,.09,.045),dark,.13,.04,.1);}
   if(job===4){dome(red,.135).scale.y=.95;add(hat,new T.TorusGeometry(.135,.016,8,24),gold,0,.008,0).rotation.x=Math.PI/2;add(hat,box(.025,.05,.2),gold,0,.125,0);
     [-.06,.06].forEach(y=>{const r=add(chest,new T.TorusGeometry(.17,.016,8,30),lime,0,y,0);r.rotation.x=Math.PI/2;r.scale.y=.8;});add(chest,cyl(.05,.05,.3,12),red,0,0,-.17);}
-  if(job!==3&&job!==7){const belt=add(hip,new T.TorusGeometry(.148,.02,8,28),job===2?red:dark,0,.085,0);belt.rotation.x=Math.PI/2;belt.scale.y=.8;}
+  if(job!==3&&job<7){const belt=add(hip,new T.TorusGeometry(.148,.02,8,28),job===2?red:dark,0,.085,0);belt.rotation.x=Math.PI/2;belt.scale.y=.8;}
   if(job===6){add(hat,new T.CylinderGeometry(.142,.112,.07,24),white,0,.035,0);add(hat,new T.CylinderGeometry(.115,.115,.03,24),navy,0,-.004,0);const v=add(hat,new T.CylinderGeometry(.088,.088,.012,20,1,false,-Math.PI/2,Math.PI),dark,0,-.014,.088);v.scale.z=.85;add(hat,new T.SphereGeometry(.028,12,8),gold,0,.02,.128);add(hat,new T.TorusGeometry(.117,.006,6,28),gold,0,.012,0).rotation.x=Math.PI/2;
     [-.155,.155].forEach(x=>{add(chest,box(.09,.022,.07),gold,x,.135,.0);});[.04,-.04,-.12].forEach(y=>add(chest,new T.SphereGeometry(.014,8,6),gold,0,y,.14));add(chest,box(.07,.03,.008),gold,.075,.06,.137);add(neck,box(.035,.15,.01),navy,0,-.11,.125);}
+  if(job===8){if(female){const straw=std(0xe6c27a,.85);add(hat,new T.CylinderGeometry(.25,.26,.012,28),straw,0,-.012,0);dome(straw,.125).scale.y=.8;add(hat,new T.CylinderGeometry(.127,.127,.028,24),red,0,.004,0);}
+    else{[-.036,.036].forEach(x=>add(hat,box(.056,.03,.008),dark,x,-.07,.104));add(hat,box(.022,.006,.008),dark,0,-.065,.106);}}
   if(job===5){cap(navy,gold);add(neck,box(.035,.16,.01),red,0,-.11,.125);add(chest,box(.06,.022,.008),gold,.075,.05,.138);}
   return g;
 }
@@ -4147,7 +4149,7 @@ function wearUni(key,av,job){
   let g=uniSets[key];
   if(g&&g.job!==job){g.list.forEach(q=>scene.remove(q));g=uniSets[key]=null;}
   if(!job)return;
-  if(!g){g=uniSets[key]=uniSet(job);g.job=job;}
+  if(!g){g=uniSets[key]=uniSet(job,/^f/.test(av.real&&av.real.n||''));g.job=job;}
   g.list.forEach(q=>q.visible=false);const M=av.real,b=M&&M.bones;if(!b||!av.root.visible||av.swimming)return;
   av.root.updateMatrixWorld(true);
   const at=(q,n,dy,f)=>{const o=b['Bip01_'+n],bind=M.bind['Bip01_'+n];if(!o||!bind)return;
@@ -4157,35 +4159,68 @@ function wearUni(key,av,job){
 }
 /* a full uniform is cut from the character's own body mesh, so it bends with every move on every character */
 const UNI=[null,[0xf4f7f8,0x2f8f8b,0x2fa39c,0x23706d],[0xf5f2ec,0x24262c,0xf5f2ec,0x24262c],[0x2c4374,0x131b31,0x2c4374,0x131b31],[0xc0702a,0x4a3322,0xc0702a,0x4a3322],[0x2f4a80,0x1c2030,0x2f4a80,0x1c2030],[0xfbfaf6,0x14204a,0xfbfaf6,0x14204a],[0x1f7a8c,0xe4572e,0xd6336c,0x1d3557]];
-/* beach wear: one overlay on the body; hems are decided per pixel so the edges are straight */
-function swimCloth(M,o,female,c,out){
+/* swimwear and beach clothes: one overlay on the body; hems are decided per pixel so the edges are straight */
+function skinTone(M,o,female){
+  const fallback=new T.Color(female?0xc9a08c:0xb08a76);
+  try{const img=M.body.map&&M.body.map.image,uv=o.geometry.attributes.uv,si=o.geometry.attributes.skinIndex,sw=o.geometry.attributes.skinWeight;if(!img||!uv)return fallback;
+    const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(img,0,0,256,256);const px=g.getImageData(0,0,256,256).data,found=[];
+    for(let i=0;i<uv.count;i++){if(sw.getX(i)<.7||!/Hand|Finger/.test(o.skeleton.bones[si.getX(i)].name))continue;
+      const u=((uv.getX(i)%1)+1)%1,v0=((uv.getY(i)%1)+1)%1,v=M.body.map.flipY?1-v0:v0,k=((v*255|0)*256+(u*255|0))*4;if(px[k]>60&&px[k]>px[k+2])found.push([px[k],px[k+1],px[k+2]]);}
+    if(found.length<8)return fallback;found.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);const m=found[found.length*.55|0];return new T.Color(m[0]/255,m[1]/255,m[2]/255);
+  }catch(e){return fallback;}
+}
+function swimCloth(M,o,female,job,out){
   const geo=o.geometry,pos=geo.attributes.position,nor=geo.attributes.normal,si=geo.attributes.skinIndex,sw=geo.attributes.skinWeight,sk=o.skeleton,n=pos.count;
   const inv=new T.Matrix4().copy(o.bindMatrix).invert();
   const at=name=>{const i=sk.bones.findIndex(b=>b.name==='Bip01_'+name);if(i<0)return null;return new T.Vector3().setFromMatrixPosition(new T.Matrix4().copy(sk.boneInverses[i]).invert()).applyMatrix4(inv);};
-  const pelvis=at('Pelvis'),knee=at('L_Calf'),head=at('Head'),arm=['L','R'].map(s=>({s:at(s+'_UpperArm'),e:at(s+'_Forearm'),h:at(s+'_Hand')}));
-  if(!pelvis||!knee||!head||!arm[0].e||!arm[1].e||!arm[0].h||!arm[1].h)return;
+  const pelvis=at('Pelvis'),knee=at('L_Calf'),head=at('Head'),neck=at('Neck'),foot=at('L_Foot'),arm=['L','R'].map(s=>({s:at(s+'_UpperArm'),e:at(s+'_Forearm'),h:at(s+'_Hand'),toe:at(s+'_Toe0')}));
+  if(!pelvis||!knee||!head||!neck||!foot||!arm[0].e||!arm[1].e||!arm[0].h||!arm[1].h)return;
   const up=new T.Vector3().subVectors(head,pelvis).normalize(),hOf=v=>v.dot(up),P=hOf(pelvis),K=hOf(knee),leg=P-K;
-  const attr=new Float32Array(n*4),lift=new Float32Array(n*3),v=new T.Vector3();
+  const right=new T.Vector3().subVectors(arm[0].s,arm[1].s).normalize(),front=new T.Vector3().crossVectors(right,up).normalize();
+  if(arm[0].toe&&new T.Vector3().subVectors(arm[0].toe,foot).dot(front)<0)front.negate();
+  const attr=new Float32Array(n*4),more=new Float32Array(n*2),spot=new Float32Array(n*3),lift=new Float32Array(n*3),v=new T.Vector3(),d=new T.Vector3();
   geo.computeBoundingBox();const bb=geo.boundingBox,push=Math.max(bb.max.x-bb.min.x,bb.max.y-bb.min.y,bb.max.z-bb.min.z)*.0045;
   for(let i=0;i<n;i++){
     let cover=0,armW=0,side=0,tot=0;
     ['getX','getY','getZ','getW'].forEach(g=>{const w=sw[g](i);if(!w)return;tot+=w;const nm=sk.bones[si[g](i)].name;
-      if(/Spine|Clavicle|Pelvis|Thigh|Calf/.test(nm))cover+=w;else if(/UpperArm|Forearm|ForeTwist|UpArmTwist/.test(nm)){cover+=w;armW+=w;side+=/_L_| L /.test(nm)?w:-w;}});
+      if(/Spine|Clavicle|Pelvis|Thigh|Calf|Neck|Foot|Toe/.test(nm))cover+=w;else if(/UpperArm|Forearm|ForeTwist|UpArmTwist/.test(nm)){cover+=w;armW+=w;side+=/_L_| L /.test(nm)?w:-w;}});
     v.set(pos.getX(i),pos.getY(i),pos.getZ(i));
     const a=arm[side>=0?0:1],dir=a.h.clone().sub(a.s).normalize();
-    attr[i*4]=cover/(tot||1);attr[i*4+1]=armW/(tot||1);attr[i*4+2]=v.clone().sub(a.e).dot(dir)/leg+.08;attr[i*4+3]=(hOf(v)-K)/leg;
+    attr[i*4]=cover/(tot||1);attr[i*4+1]=armW/(tot||1);attr[i*4+2]=v.clone().sub(a.e).dot(dir)/leg;attr[i*4+3]=(hOf(v)-K)/leg;
+    d.subVectors(v,pelvis);more[i*2]=d.dot(right)/leg;more[i*2+1]=d.dot(front)/leg;
+    spot.set([v.x/leg,v.y/leg,v.z/leg],i*3);
     lift[i*3]=v.x+nor.getX(i)*push;lift[i*3+1]=v.y+nor.getY(i)*push;lift[i*3+2]=v.z+nor.getZ(i)*push;
   }
-  const g2=new T.BufferGeometry();g2.setAttribute('position',new T.BufferAttribute(lift,3));g2.setAttribute('cl',new T.BufferAttribute(attr,4));
+  const g2=new T.BufferGeometry();g2.setAttribute('position',new T.BufferAttribute(lift,3));g2.setAttribute('cl',new T.BufferAttribute(attr,4));g2.setAttribute('cm',new T.BufferAttribute(more,2));g2.setAttribute('cp',new T.BufferAttribute(spot,3));
   ['normal','uv','skinIndex','skinWeight'].forEach(k=>geo.attributes[k]&&g2.setAttribute(k,geo.attributes[k]));g2.setIndex(geo.index);
-  const col=h=>new T.Color(h).convertSRGBToLinear();
-  const mat=new T.MeshStandardMaterial({color:0xffffff,normalMap:M.body.normalMap,roughness:.8,skinning:true,side:T.DoubleSide});
-  mat.onBeforeCompile=s=>{
-    s.uniforms.cTop={value:col(c[female?2:0])};s.uniforms.cShort={value:col(c[female?3:1])};s.uniforms.cSkin={value:col(female?0xc4a091:0xab8674)};
-    s.vertexShader='attribute vec4 cl;varying vec4 vCl;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCl=cl;');
-    s.fragmentShader='uniform vec3 cTop,cShort,cSkin;varying vec4 vCl;\n'+s.fragmentShader.replace('#include <color_fragment>',
-      '#include <color_fragment>\nif(vCl.x<.5)discard;diffuseColor.rgb=vCl.y>.5?(vCl.z>0.?cSkin:cTop):(vCl.w>1.06?cTop:vCl.w>.12?cShort:cSkin);');
+  const col=h=>new T.Color(h).convertSRGBToLinear(),beachSet=job===8;
+  /* main colour, shorts colour, pattern colour */
+  const look=beachSet?(female?[0xf2668b,0xf6efe2,0xfff3b0]:[0x1f8fa8,0xd8c29a,0xfdf6e3]):(female?[0x0f7c8c,0x0f7c8c,0x0f7c8c]:[0x14539a,0x14539a,0x7fd0f0]);
+  const mat=hq(new T.MeshStandardMaterial({color:0xffffff,roughness:.72,skinning:true,side:T.DoubleSide}),.45);
+  const glow=M.body.emissive?M.body.emissive.r*(M.body.emissiveIntensity===undefined?1:M.body.emissiveIntensity):.1,base=mat.onBeforeCompile;
+  mat.onBeforeCompile=s=>{base(s);
+    Object.assign(s.uniforms,{cMain:{value:col(look[0])},cShort:{value:col(look[1])},cPat:{value:col(look[2])},cSkin:{value:skinTone(M,o,female).convertSRGBToLinear()},
+      uFem:{value:female?1:0},uBeach:{value:beachSet?1:0},uNeck:{value:(hOf(neck)-K)/leg},uFoot:{value:(hOf(foot)-K)/leg},uGlow:{value:glow}});
+    s.vertexShader='attribute vec4 cl;attribute vec2 cm;attribute vec3 cp;varying vec4 vCl;varying vec2 vCm;varying vec3 vCp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCl=cl;vCm=cm;vCp=cp;');
+    s.fragmentShader='uniform vec3 cMain,cShort,cPat,cSkin;uniform float uFem,uBeach,uNeck,uFoot,uGlow;varying vec4 vCl;varying vec2 vCm;varying vec3 vCp;\n'+s.fragmentShader
+      .replace('#include <color_fragment>',`#include <color_fragment>
+if(vCl.x<.5)discard;
+{float h=vCl.w,lat=abs(vCm.x),arm=step(.5,vCl.y),flower=step(.22,sin(vCp.x*34.)*sin(vCp.y*34.+1.3)*sin(vCp.z*34.+2.1));vec3 c=cSkin;
+if(uBeach>.5){
+  if(arm>.5){if(vCl.z<(uFem>.5?-.45:-.2))c=mix(cMain,cPat,flower);}
+  else if(h>1.08){c=mix(cMain,cPat,flower);if(uFem<.5&&vCm.y>0.&&lat<(h-uNeck+.55)*.22)c=cSkin;if(h>uNeck-.04)c=cSkin;}
+  else if(h>.22)c=cShort;
+}else if(uFem>.5){
+  if(arm<.5){float top=uNeck-.36;if(h>.58&&h<top)c=cMain;if(h>=top&&h<uNeck-.06&&abs(lat-.25)<.05)c=cMain;}
+}else{
+  if(arm<.5&&h>.22&&h<1.08){c=mix(cShort,cPat,step(.36,sin(vCp.x*26.)*sin(vCp.y*26.)*sin(vCp.z*26.)));if(h>1.01)c=cPat;}
+  else if(arm<.5&&vCm.y>0.){float pec=smoothstep(.035,0.,abs(h-(uNeck-.62)-lat*lat*.5))*step(lat,.42),mid=smoothstep(.022,0.,lat)*step(h,uNeck-.6)*step(1.25,h),nav=step(length(vec2(lat,h-1.27)),.025);c*=1.-.16*pec-.08*mid-.35*nav;}
+}
+if(h<uFoot-.14)c=vec3(.09,.05,.03);
+diffuseColor.rgb=c;}`)
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uGlow;');
   };
+  mat.customProgramCacheKey=()=>'beachwear';
   const m=new T.SkinnedMesh(g2,mat);m.userData.uni=true;m.frustumCulled=false;m.castShadow=false;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);o.parent.add(m);m.bind(sk,o.bindMatrix);out.push(m);
 }
 function uniCloth(M,job){
@@ -4197,7 +4232,7 @@ function uniCloth(M,job){
     src.forEach(o=>{
       const geo=o.geometry,pos=geo.attributes.position,nor=geo.attributes.normal,si=geo.attributes.skinIndex,sw=geo.attributes.skinWeight,bones=o.skeleton.bones;
       if(!si||!sw||!nor)return;
-      if(job===7){swimCloth(M,o,female,c,out);return;}
+      if(job>=7){swimCloth(M,o,female,job,out);return;}
       const kind=bones.map(b=>/Spine|Clavicle|UpperArm|Forearm/.test(b.name)?1:/Pelvis|Thigh|Calf/.test(b.name)?2:0),n=pos.count,reg=new Uint8Array(n),lift=new Float32Array(n*3);
       geo.computeBoundingBox();const bb=geo.boundingBox,push=Math.max(bb.max.x-bb.min.x,bb.max.y-bb.min.y,bb.max.z-bb.min.z)*.0045;
       for(let i=0;i<n;i++){
@@ -4241,7 +4276,7 @@ function jobStep(dt){
     else{jobBusy.t+=dt;if(t.step.station===undefined&&!emote)emote='hold';if(jobBusy.t>2){const k=jobBusy.k;jobBusy=null;if(emote==='hold')emote='';jobAdvance(k);}}}
   else if(J.job===5&&trn&&Math.abs(TRN.v)<.5){const t=list.find(t=>t&&stationAt()===STATIONS[t.step.station]);if(t)jobBusy={k:t.k,n:t.n,st:t.st,t:0};}
   if(jobNow!==J.job)jobDress();
-  const mine=beach||me.swimming?7:J.job||(shipCap&&aboard()?6:0),yours=peer?(peerBeach||buddy.swimming?7:J.job||(peerCap?6:0)):0;wearUni('me',me,mine);wearUni('bud',buddy,yours);
+  const mine=me.swimming?7:beach?8:J.job||(shipCap&&aboard()?6:0),yours=peer?(buddy.swimming?7:peerBeach?8:J.job||(peerCap?6:0)):0;wearUni('me',me,mine);wearUni('bud',buddy,yours);
   [me,buddy].forEach(a=>{for(const k in a.models||{}){const M=a.models[k];uniCloth(M,M===a.real?(a===me?mine:yours):0);}});
   jobHudT+=dt;if(jobHudT<.25)return;jobHudT=0;const el=$('jobpill');el.style.display=J.job&&playing&&!mgK?'block':'none';if(!J.job)return;
   const j=JOBS[J.job],done=(J.o[0][0]+J.o[1][0]-1)/2;
@@ -4488,8 +4523,8 @@ function helmTake(){atHelm=true;emote='';SHIP.n++;SHIP.own=MY_ID;shipCap=1;camMo
 function helmLeave(){atHelm=false;sendT=9;buttons();}
 function shipMenu(){
   const e=$('jobp'),b=(k,t)=>'<button data-s="'+k+'">'+t+'</button>';let h='<div class="card"><h3>🚢 '+L2('سفينة سوجي','Souji Liner')+'</h3>';
-  if(!aboard())h+=b('port0',L2('روح للميناء ⚓','Go to the harbour ⚓'))+b('beach',beach?L2('البس ملابسك العادية','Normal clothes'):L2('البس ملابس البحر 🩳','Beach clothes 🩳'));
-  else{h+=b('beach',beach?L2('البس ملابسك العادية','Normal clothes'):L2('البس ملابس البحر 🩳','Beach clothes 🩳'))+b('cine',L2('شوف السفينة من برّه 🎥','See the ship from outside 🎥'))+b('cap',shipCap?L2('انزع ملابس القبطان','Take off captain uniform'):L2('البس ملابس القبطان 🧑‍✈️','Wear captain uniform'))+b('fw',L2('ألعاب نارية 🎆','Fireworks 🎆'))+b('horn',L2('صافرة السفينة 📯','Ship horn'))+b('port','🧭 '+L2('الوجهة: '+PORTS[shipPort].n,'Destination: '+PORTS[shipPort].en))+b('helm',L2('روح للدفة ⚓','Go to the helm'))+b('leave',L2('ارجع للمدينة','Back to shore'));}
+  if(!aboard())h+=b('port0',L2('روح للميناء ⚓','Go to the harbour ⚓'))+b('beach',beach?L2('البس ملابسك العادية','Normal clothes'):L2('البس ملابس الشاطئ 🏖️','Beach clothes 🩳'));
+  else{h+=b('beach',beach?L2('البس ملابسك العادية','Normal clothes'):L2('البس ملابس الشاطئ 🏖️','Beach clothes 🩳'))+b('cine',L2('شوف السفينة من برّه 🎥','See the ship from outside 🎥'))+b('cap',shipCap?L2('انزع ملابس القبطان','Take off captain uniform'):L2('البس ملابس القبطان 🧑‍✈️','Wear captain uniform'))+b('fw',L2('ألعاب نارية 🎆','Fireworks 🎆'))+b('horn',L2('صافرة السفينة 📯','Ship horn'))+b('port','🧭 '+L2('الوجهة: '+PORTS[shipPort].n,'Destination: '+PORTS[shipPort].en))+b('helm',L2('روح للدفة ⚓','Go to the helm'))+b('leave',L2('ارجع للمدينة','Back to shore'));}
   e.innerHTML=h+b('x','✕ '+L2('سد','Close'))+'</div>';e.style.display='flex';
 }
 function shipClick(v){

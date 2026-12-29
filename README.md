@@ -1,3 +1,8 @@
+## V18: new swimwear and beach clothes
+- In water: swim trunks and bare chest for him, a one-piece sports swimsuit for her, worn automatically.
+- Beach clothes (🚢 menu): printed shirt, shorts and sunglasses for him; printed top, shorts and sun hat for her. Skin colour is matched to each character.
+- Tested in a desktop browser, not on an iPhone.
+
 ## V17: real hands and work vehicles
 - Characters now hold Sanad (also when sitting), the fishing rod and the ship wheel.
 - Medics, restaurant, police and fire shifts have their own vehicle: during a shift your car becomes it; the jobs menu can bring it to you.
