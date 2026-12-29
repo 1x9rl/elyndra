@@ -1,3 +1,6 @@
+## V12.2: light mode for iPhone 11 and similar
+- Turns on by itself on small 2x iPhones (11, XR, SE) and on any phone that had to be auto-rejoined twice: textures at half size or less, no shadows, bloom or antialiasing, lower resolution, fewer people. Texture memory in a desktop-browser measurement fell from about 289 MB to 98 MB. Not tested on a physical iPhone.
+
 ## V12.1: boarding fix
 - Walking to the top of the gangway now takes you aboard by itself; the pier and gangway have invisible rails so you cannot fall into the water; no fishing button on the pier. Tested in a desktop browser, not on an iPhone.
 

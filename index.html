@@ -251,7 +251,14 @@ function switchLanguage(){
 }
 
 let renderer;
-try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(e){fatal('3D graphics could not start on this device.');return;}
+/* light mode for phones with little memory (iPhone 11 / XR / SE size), or after the page was closed by itself */
+const LITE=(()=>{try{if(localStorage.getItem('elyndra-lite')==='1')return true;}catch(e){}
+  return /iPhone|iPad|iPod/.test(navigator.userAgent)&&(window.devicePixelRatio||1)<=2&&Math.max(screen.width,screen.height)<=896;})();
+if(LITE){const load=T.TextureLoader.prototype.load;T.TextureLoader.prototype.load=function(url,done,prog,fail){
+  return load.call(this,url,t=>{const i=t.image,cap=/_[bh]n\.|_m\./.test(url)?256:512,big=i&&Math.max(i.width,i.height);
+    if(big>cap){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*cap/big));c.height=Math.max(1,Math.round(i.height*cap/big));c.getContext('2d').drawImage(i,0,0,c.width,c.height);t.image=c;t.needsUpdate=true;}
+    if(done)done(t);},prog,fail);};}
+try{renderer=new T.WebGLRenderer({antialias:!LITE,powerPreference:'high-performance'});}catch(e){fatal('3D graphics could not start on this device.');return;}
 renderer.shadowMap.type=T.PCFSoftShadowMap;
 game.prepend(renderer.domElement);
 const scene=new T.Scene();scene.fog=new T.Fog(0x99bbdd,60,260);
@@ -779,14 +786,14 @@ function level(){return S.quality==='auto'?autoLevel:S.quality;}
 function quality(){
   const q=level(),dpr=window.devicePixelRatio||1,w=game.clientWidth||390,h=game.clientHeight||700;
   const pr=q==='low'?1:q==='medium'?Math.min(dpr,1.5):q==='high'?Math.min(dpr,1.8,1700/Math.max(w,h)):Math.min(dpr,2.4);
-  renderer.setPixelRatio(pr);renderer.setSize(w,h);
+  renderer.setPixelRatio(LITE?Math.min(pr,1.35):pr);renderer.setSize(w,h);
   camera.aspect=w/h;camera.fov=w<h?68:55;camera.updateProjectionMatrix();
-  const sh=q!=='low',size=q==='high'||q==='ultra'?2048:1024;
+  const sh=q!=='low'&&!LITE,size=q==='high'||q==='ultra'?2048:1024;
   camera.far=q==='low'?600:900;scene.fog.far=q==='low'?190:q==='medium'?260:q==='high'?340:430;camera.updateProjectionMatrix();
   if(sun.shadow.mapSize.x!==size&&sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
   sun.shadow.mapSize.set(size,size);
   if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}
-  sun.castShadow=sh;grass.visible=q!=='low';
+  sun.castShadow=sh;grass.visible=q!=='low'&&!LITE;if(LITE)scene.fog.far=Math.min(scene.fog.far,230);
 }
 addEventListener('resize',quality);
 
@@ -1308,7 +1315,7 @@ try{$('name').value=(localStorage.getItem('elyndra-name')||'').slice(0,14);}catc
 function fromLink(){const c=readCode(location.hash.includes('#w=')?location.hash:'');if(c){$('joinCode').value=c;toast('Invite found. Type a nickname, then Join.');}}
 addEventListener('hashchange',fromLink);setTimeout(fromLink,300);
 /* if the phone closed the page by itself, walk straight back into the same world */
-setTimeout(()=>{try{const l=JSON.parse(localStorage.getItem('elyndra-live'));if(l&&Date.now()-l.t<240000&&readCode(l.code)&&!playing&&$('name').value.trim()){enterWorld(l.code,!!l.host);show(null);toast(L2('رجعناكم للعبة ✅','Back in your world'));}}catch(e){}},1500);
+setTimeout(()=>{try{const l=JSON.parse(localStorage.getItem('elyndra-live'));if(l&&Date.now()-l.t<240000&&readCode(l.code)&&!playing&&$('name').value.trim()){try{const n=+localStorage.getItem('elyndra-crash')+1;localStorage.setItem('elyndra-crash',n);if(n>=2)localStorage.setItem('elyndra-lite','1');}catch(e){}enterWorld(l.code,!!l.host);show(null);toast(L2('رجعناكم للعبة ✅','Back in your world'));}}catch(e){}},1500);
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();store();setTimeout(()=>location.reload(),800);});
 /* iPhone pauses the connection when you leave Safari: reconnect on return */
 document.addEventListener&&document.addEventListener('visibilitychange',()=>{
@@ -2245,7 +2252,7 @@ function dress(M,oc){
   if(!oc){use(tex_('assets/'+M.n+'_b.jpg'));return;}
   const key=M.n+oc;
   (DRESSED[key]=DRESSED[key]||Promise.all([image_('assets/'+M.n+'_b.jpg'),image_('assets/'+M.n+'_m.png')]).then(([base,mask])=>{
-    const c=document.createElement('canvas'),N=1024;c.width=c.height=N;const g=c.getContext('2d');
+    const c=document.createElement('canvas'),N=LITE?512:1024;c.width=c.height=N;const g=c.getContext('2d');
     g.drawImage(mask,0,0,N,N);const m=g.getImageData(0,0,N,N).data;g.drawImage(base,0,0,N,N);const img=g.getImageData(0,0,N,N),d=img.data;
     let sum=0,n=0;for(let i=0;i<d.length;i+=4)if(m[i]>127){sum+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;n++;}
     const mean=sum/(n||1),rgb=[1,3,5].map(k=>parseInt(OUTFIT[oc].slice(k,k+2),16));
@@ -4546,7 +4553,7 @@ function shipStep(dt,ix,iy){
   showT=Math.max(0,showT-dt);
   dolphins.forEach((d,i)=>{d.visible=zone<0&&showK==='dolphin'&&showT>0;if(!d.visible)return;const a=time*1.7+i*1.4,y=Math.sin(a)*3-1;d.position.set(SX+12-i*7+Math.cos(a)*3,y,SZ+(halfW(0)+7+i%2*3));d.rotation.z=Math.cos(a)*.75;});
   whale.visible=zone<0&&showK==='whale'&&showT>0;if(whale.visible)whale.position.set(SX+30-(16-showT)*3,-3.4+Math.sin(Math.min(1,(16-showT)/16)*Math.PI)*3.4,SZ-34);
-  if(!cast)cast=[3,7,12,13,16,5].map(id=>{const a=makeAvatar(true);a.root.visible=false;setReal(a,id);return a;});
+  if(!cast)cast=(LITE?[3,7]:[3,7,12,13,16,5]).map(id=>{const a=makeAvatar(true);a.root.visible=false;setReal(a,id);return a;});
   const plan=castPlan();cast.forEach((a,i)=>{const q=plan[i];a.root.visible=!!q;if(!q)return;a.root.position.set(q.x,q.y,q.z);a.root.rotation.y=q.ry;if(a.shadow)a.shadow.visible=false;a.walk=(a.walk||i)+dt*7*(q.m||0);
     a.root.rotation.x=0;if(q.swim){swimAt(a.root,a,true,5.82);}else{a.swimming=false;pose(a,dt,{m:q.m||0,emote:q.e||'',sitting:q.e==='sit'});}});
   /* swimming in the deck pool */
@@ -4598,10 +4605,10 @@ function shoreStep(dt){
   moored.visible=out&&Math.hypot(S.x+130,S.z)<260;
   /* reaching the top of the gangway takes you aboard, no button needed */
   if(out&&S.x<-119&&S.x>-127&&Math.abs(S.z)<1.8&&y>2.5&&!trn&&!mnt&&!pas&&!driving&&!riding&&!ride&&wheeling<0){shipBoard();return;}
-  if(nearBeach&&!shore&&level()!=='low')shore=[2,9,14].map(id=>{const a=makeAvatar(true);a.root.visible=false;setReal(a,id);return a;});
+  if(nearBeach&&!shore&&level()!=='low')shore=(LITE?[3]:[2,9,14]).map(id=>{const a=makeAvatar(true);a.root.visible=false;setReal(a,id);return a;});
   if(shore)shore.forEach((a,i)=>{a.root.visible=nearBeach;if(!nearBeach)return;const base=Math.atan2(S.z,S.x),ang=Math.round(base/.7)*.7+(i-1)*.14+Math.sin(time*.12+i*2)*.08,rr=coastR(ang)+7+i*2.5,dir=Math.cos(time*.12+i*2)>0?1:-1;
     a.root.position.set(Math.cos(ang)*rr,0,Math.sin(ang)*rr);a.root.rotation.set(0,Math.atan2(-Math.sin(ang)*dir,Math.cos(ang)*dir),0);swimAt(a.root,a,i!==1,-.05);});
-  if(nearPort&&!strollers&&level()!=='low')strollers=[4,10,15,18].map(id=>{const a=makeAvatar(true);a.root.visible=false;setReal(a,id);return a;});
+  if(nearPort&&!strollers&&level()!=='low')strollers=(LITE?[3,7]:[4,10,15,18]).map(id=>{const a=makeAvatar(true);a.root.visible=false;setReal(a,id);return a;});
   if(strollers)strollers.forEach((a,i)=>{a.root.visible=nearPort;if(!nearPort)return;const x=-87-((time*1.15+i*9.5)%38),z=i%2?.7:-.7;
     a.root.position.set(x,Math.max(portHeight(x,0),1.2),x<PORT.gx?z*.6:z*2);a.root.rotation.set(0,-Math.PI/2,0);a.walk=(a.walk||i*2)+dt*5;pose(a,dt,{m:.45,emote:''});});
   if(out&&!bond)[[hero,me,true,!!(jx||jy||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD)],[buddy.root,buddy,!!peer&&buddy.root.visible&&!peer.drive&&!peer.ride&&!peer.mnt,!!(peer&&peer.m>.12)]].forEach(([root,av,on,moving])=>{
@@ -4674,8 +4681,8 @@ function folkStep(dt){
   if(!walkers.length)return false;
   if(!folk.length)folk=walkers.map((w,i)=>({w,i,plan:null,hello:0}));
   const inRoom=zone>=0,nearCity=!inRoom&&S.x>-200&&walkers.some(w=>Math.hypot(S.x-w.bx,S.z-w.bz)<90);
-  if((inRoom||nearCity)&&level()!=='low')folk.forEach(f=>{if(!f.w.a.want&&f.w.a.want!==0)setReal(f.w.a,FOLK_ID[f.i]);});
-  if(zone!==folkZone){folkZone=zone;const plan=inRoom?folkPlan(zone):[];folk.forEach((f,i)=>{f.plan=plan[i]||null;f.hello=0;f.w.a.root.rotation.set(0,0,0);});}
+  if((inRoom||nearCity)&&level()!=='low')folk.forEach(f=>{if(f.plan&&!f.w.a.want&&f.w.a.want!==0)setReal(f.w.a,FOLK_ID[f.i]);});
+  if(zone!==folkZone){folkZone=zone;const plan=inRoom?folkPlan(zone):[];folk.forEach((f,i)=>{f.plan=LITE&&i>1?null:plan[i]||null;f.hello=0;f.w.a.root.rotation.set(0,0,0);});}
   if(!inRoom)return false;
   const cx=roomX(zone),cz=roomZ(zone),now=Date.now()/1000%86400;
   folk.forEach(f=>{
@@ -4704,7 +4711,7 @@ function folkNear(){
    then colour, contrast and a light vignette are applied. Skipped on low quality. */
 let post=null,noPost=false,slowPost=0;const bufSize=new T.Vector2();
 function draw(){
-  if(level()==='low'||noPost&&S.quality==='auto'||!renderer.capabilities||renderer.capabilities.isWebGL2!==true){renderer.render(scene,camera);return;}
+  if(LITE||level()==='low'||noPost&&S.quality==='auto'||!renderer.capabilities||renderer.capabilities.isWebGL2!==true){renderer.render(scene,camera);return;}
   renderer.getDrawingBufferSize(bufSize);
   if(!post){
     const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
