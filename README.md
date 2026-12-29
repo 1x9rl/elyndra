@@ -1,3 +1,7 @@
+## V16: Sanad
+- New 👶 button. Both players wish together and their son Sanad arrives. Carry him, crib, bottle, nappy (stays dressed), play, sleep, outfits; dad and mum each have their own actions. Needs slowly go down; he learns to smile and say baba and mama. Saved on both phones and synced.
+- Tested in a two-page desktop browser, not on an iPhone.
+
 ## V15: fixed the leak that closed the game
 - The sky reflection was rebuilt again and again and the old copies were never freed; they are now freed and rebuilt rarely. Identical shapes now share memory. In a desktop-browser soak test the GPU geometry count used to climb past 7700; it now stays near 730. Not tested on a physical iPhone.
 

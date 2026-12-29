@@ -131,7 +131,7 @@ input.txt{width:100%;max-width:300px;box-sizing:border-box;font-size:16px;paddin
  <div id="photo"><img id="shot" alt=""><br><button id="shareBtn">Save / share</button><button id="delBtn">Delete</button><button id="photoClose">Close</button></div>
  <div class="hud pill" id="net">Solo</div>
  <div class="pill" id="toast"></div>
- <div class="hud" id="side"><button id="mapBtn">MAP</button><button id="vehBtn">🚲</button><button id="bagBtn">BAG</button><button id="phoneBtn">📷</button><button id="dayBtn">🎯</button><button id="jobBtn">💼</button><button id="shipBtn">🚢</button></div>
+ <div class="hud" id="side"><button id="mapBtn">MAP</button><button id="vehBtn">🚲</button><button id="bagBtn">BAG</button><button id="phoneBtn">📷</button><button id="dayBtn">🎯</button><button id="jobBtn">💼</button><button id="shipBtn">🚢</button><button id="babyBtn">👶</button></div>
  <div id="camBar"><button id="snapBtn" class="shutter">Capture</button><button id="selfieBtn">Selfie</button><button id="albumBtn">Album</button><button id="camOff">✕</button></div>
  <div id="album"></div>
  <div class="pill" id="dest"></div>
@@ -1105,7 +1105,7 @@ function receive(d){
   const was=same?(peer.drive?0:peer.ride?1:-1):-1,now_=n.drive?0:n.ride?1:-1;
   if(!same){toast(n.name+' is here ♥');status('Together ♥');buddy.root.position.set(n.x,n.y,n.z);setLabel(n.name);sendT=9;}
   else if(peer.name!==n.name)setLabel(n.name);
-  mgReceive(d.mg);coupleReceive(d.cp);n.tr=trainReceive(d.tr,d.id);jobReceive(d.jb);shipReceive(d.sh,d.id);peerBeach=d.sw===1?1:0;peerFishing=d.mg&&d.mg.k==='fish'?1:0;
+  mgReceive(d.mg);coupleReceive(d.cp);n.tr=trainReceive(d.tr,d.id);jobReceive(d.jb);shipReceive(d.sh,d.id);babyReceive(d.bb,d.id);peerBeach=d.sw===1?1:0;peerFishing=d.mg&&d.mg.k==='fish'?1:0;
   snapPush(n,num(d.ts,0,1e12,0),n.drive&&Array.isArray(d.car)?{x:num(d.car[0],-140,1010,0),z:num(d.car[1],-260,260,0),h:num(d.car[2],-1e4,1e4,0),v:num(d.car[3],-7,27,0),st:num(d.car[5],-.6,.6,0)}:null);
   peer=n;
   buddy.shirtM.color.set(SHIRTS[num(d.shirt,0,9,0)|0]);buddy.shoeM.color.set(SHOES[num(d.shoes,0,5,0)|0]);showHeld(buddy,num(d.h,0,0xffffff,0xffffff)|0);look2(buddy,num(d.hair,0,3,0)|0,d.acc===1?1:0,num(d.hat,0,6,0)|0,num(d.pants,0,7,0)|0,d.bd===1?1:0);
@@ -1282,7 +1282,7 @@ function together(dt){
   sendT+=dt;
   if(client&&sendT>(peer?.1:1)){
     sendT=0;
-    send({sw:beach,sh:shipSend(),jb:jobSend(),tr:trainSend(),cp:coupleSend(),mg:mgSend(),ts:Math.round(performance.now()),sk:skating?1:0,bl:sportNow()&&sb.zone===zone?[zone,+sb.x.toFixed(2),+sb.y.toFixed(2),+sb.z.toFixed(2),+sb.vx.toFixed(2),+sb.vy.toFixed(2),+sb.vz.toFixed(2),sb.n,sb.a,sb.b,sb.h,sb.last,sb.own?1:0]:0,mn:mnt,mp:pas,ms:vsp,v:8,ck:S.k,oc:[S.o[0],S.o[1],S.o[2],odrv],rd:ride?[ride.i,ride.seat]:0,gm:game_&&game_.kind!=='prize'?[game_.kind,game_.score]:0,of:offer&&{k:offer.k,n:offer.n,it:offer.it},pr:bond&&{n:bond.n},no:myNo,fc:feel,shoes:S.shoes,h:heldCol,w:S.w,hat:S.hat,pants:S.pants,q:++seq,drv,id:MY_ID,n:$('name').value.trim().slice(0,14),host:isHost,x:S.x,z:S.z,y,ry:mnt||pas?vh:bond&&bond.lead&&bond.k!=='hold'?bond.ry:hero.rotation.y,m:playing&&!driving&&!riding&&!mnt&&!pas&&!trn?lastM:0,run:held.b,air,drive:driving,ride:riding,e:wheeling>=0?'sit':emote,
+    send({bb:babySend(),sw:beach,sh:shipSend(),jb:jobSend(),tr:trainSend(),cp:coupleSend(),mg:mgSend(),ts:Math.round(performance.now()),sk:skating?1:0,bl:sportNow()&&sb.zone===zone?[zone,+sb.x.toFixed(2),+sb.y.toFixed(2),+sb.z.toFixed(2),+sb.vx.toFixed(2),+sb.vy.toFixed(2),+sb.vz.toFixed(2),sb.n,sb.a,sb.b,sb.h,sb.last,sb.own?1:0]:0,mn:mnt,mp:pas,ms:vsp,v:8,ck:S.k,oc:[S.o[0],S.o[1],S.o[2],odrv],rd:ride?[ride.i,ride.seat]:0,gm:game_&&game_.kind!=='prize'?[game_.kind,game_.score]:0,of:offer&&{k:offer.k,n:offer.n,it:offer.it},pr:bond&&{n:bond.n},no:myNo,fc:feel,shoes:S.shoes,h:heldCol,w:S.w,hat:S.hat,pants:S.pants,q:++seq,drv,id:MY_ID,n:$('name').value.trim().slice(0,14),host:isHost,x:S.x,z:S.z,y,ry:mnt||pas?vh:bond&&bond.lead&&bond.k!=='hold'?bond.ry:hero.rotation.y,m:playing&&!driving&&!riding&&!mnt&&!pas&&!trn?lastM:0,run:held.b,air,drive:driving,ride:riding,e:wheeling>=0?'sit':emote,
       av:S.av>=0?S.av:S.body===1?5:0,oc:S.oc,bd:S.body===1?1:0,hair:S.hair,acc:S.acc,shirt:S.shirt,time:S.time,got:S.got,car:[S.cx,S.cz,S.ch,driving?speed:0,S.paint,driving?steer:0,driving&&!!(held.b||keys.KeyS)]});
   }
 }
@@ -4263,6 +4263,7 @@ function jobMenu(){
 $('jobBtn').onclick=()=>{audio();if($('jobp').style.display==='flex'){$('jobp').style.display='none';return;}jobMenu();};
 $('jobp').onclick=ev=>{
   const sb=ev.target.closest('[data-s]');if(sb){$('jobp').style.display='none';shipClick(sb.dataset.s);return;}
+  const bb=ev.target.closest('[data-b]');if(bb){$('jobp').style.display='none';babyClick(bb.dataset.b);return;}
   const b=ev.target.closest('[data-j]');if(!b){if(ev.target===$('jobp'))$('jobp').style.display='none';return;}
   const v=b.dataset.j;$('jobp').style.display='none';
   if(v==='end'){shiftSet(0);toast(L2('خلص الدوام','Shift ended'));}
@@ -4650,16 +4651,141 @@ function hideRod(o){o.g.visible=o.line.visible=o.bob.visible=o.ring.visible=o.fi
 function fishWorld(dt){
   const mine=mgK==='fish'&&rod;$('mg').classList.toggle('fishing',!!mine);
   if(mine){if(!fishWorld.on){fishWorld.on=true;fishDir=waterDir(S.x,S.z);}emote='';hero.rotation.y=fishDir;drawRod(rods[0],hero,fishDir,rod.st,rod.prog,rod.ten,dt);
-    pose(me,0,{m:0,emote:'hold'});}
+    armsPose(me,false);}
   else{fishWorld.on=false;hideRod(rods[0]);}
   const theirs=peer&&peerFishing&&zone<0&&buddy.root.visible&&Math.hypot(peer.x-S.x,peer.z-S.z)<60;
-  if(theirs){const h=buddy.root.rotation.y,w=waterDir(buddy.root.position.x,buddy.root.position.z);buddy.root.rotation.y=w;drawRod(rods[1],buddy.root,w,'wait',0,.3,dt);pose(buddy,0,{m:0,emote:'hold'});}
+  if(theirs){const h=buddy.root.rotation.y,w=waterDir(buddy.root.position.x,buddy.root.position.z);buddy.root.rotation.y=w;drawRod(rods[1],buddy.root,w,'wait',0,.3,dt);armsPose(buddy,false);}
   else hideRod(rods[1]);
 }
 function fishCamera(){
   if(!(mgK==='fish'&&zone<0))return;const f=new T.Vector3(Math.sin(fishDir),0,Math.cos(fishDir)),r=new T.Vector3(Math.cos(fishDir),0,-Math.sin(fishDir)),p=hero.position;
   camera.position.set(p.x,p.y+2.9,p.z).addScaledVector(f,-4.6).addScaledVector(r,2.6);camera.lookAt(p.x+f.x*3.2,p.y+.5,p.z+f.z*3.2);
 }
+
+/* ---------- V16: SANAD ---------- */
+const NEEDS=['food','clean','fun','sleep'],RATE={food:1/7,clean:1/9,fun:1/6,sleep:1/10}; /* points per second */
+const B={born:0,n:0,hold:-1,zone:-1,x:0,y:0,z:0,fit:0,care:0,v:{food:100,clean:100,fun:100,sleep:100},at:Date.now(),act:'',actAt:0};
+let myWish=0,peerWish=0,babyT=0;
+try{const q=JSON.parse(localStorage.getItem('elyndra-sanad'));if(q&&q.born){Object.assign(B,q);B.at=Date.now();B.act='';}}catch(e){}
+const babySave=()=>{try{localStorage.setItem('elyndra-sanad',JSON.stringify(B));}catch(e){}};
+const myRole=()=>S.body===1?1:0; /* 0 dad, 1 mum */
+function babyNow(){const d=(Date.now()-B.at)/1000,o={};NEEDS.forEach(k=>o[k]=Math.max(0,B.v[k]-RATE[k]*.35*d));return o;}
+function babyChange(f){B.v=babyNow();B.at=Date.now();f();B.n++;babySave();sendT=9;}
+const FITS=[[0x8ecdf7,'أزرق','Blue'],[0xffd766,'أصفر','Yellow'],[0xf6efe6,'دبدوب','Teddy'],[0x27406e,'بحري','Navy']];
+const baby=new T.Group(),kid=new T.Group(),crib=new T.Group();scene.add(baby);scene.add(crib);baby.add(kid);baby.visible=crib.visible=false;
+const bm={skin:lam(0xf0c3a2),hair:lam(0x3a2418),suit:new T.MeshLambertMaterial({color:FITS[0][0]}),white:lam(0xf7f7f4),eye:lam(0x201510),mouth:lam(0xc0505a),blanket:lam(0x9fd3c7),wood:lam(0xb98a5a)};
+const bits={};
+(function(){
+  const M=(geo,m,x,y,z,p)=>mesh(geo,m,x,y,z,p||kid,false);
+  M(ball(.13),bm.suit,0,.14,0).scale.set(1,1.15,.85);M(ball(.11),bm.white,0,.07,0).scale.set(1.08,.8,.92);
+  const head=new T.Group();head.position.set(0,.37,.01);kid.add(head);bits.head=head;
+  M(ball(.125),bm.skin,0,0,0,head);M(ball(.127),bm.hair,0,.022,-.018,head).scale.set(1,.93,.96);M(ball(.03),bm.hair,.01,.14,.04,head);
+  bits.eyes=[-.042,.042].map(x=>M(ball(.014),bm.eye,x,.005,.118,head));[-.07,.07].forEach(x=>M(ball(.02),bm.mouth,x,-.035,.096,head).scale.set(1,.55,.3));
+  bits.mouth=M(ball(.018),bm.mouth,0,-.052,.112,head);M(ball(.014),bm.skin,0,-.02,.124,head);[-.122,.122].forEach(x=>M(ball(.026),bm.skin,x,0,0,head));
+  bits.ears=[-.085,.085].map(x=>M(ball(.042),bm.suit,x,.12,-.01,head));
+  bits.arms=[-1,1].map(s=>{const g=new T.Group();g.position.set(s*.11,.22,0);kid.add(g);M(cyl(.035,.03,.15,8),bm.suit,s*.035,-.06,0,g).rotation.z=s*.55;M(ball(.033),bm.skin,s*.08,-.135,0,g);return g;});
+  bits.legs=[-1,1].map(s=>{const g=new T.Group();g.position.set(s*.065,.05,.02);kid.add(g);M(cyl(.047,.04,.15,8),bm.suit,s*.015,-.025,.06,g).rotation.x=1.15;M(ball(.042),bm.white,s*.02,-.055,.14,g);return g;});
+  /* things that appear while you care for him */
+  bits.bottle=new T.Group();kid.add(bits.bottle);M(cyl(.032,.032,.1,10),bm.white,0,0,0,bits.bottle);M(cyl(.012,.02,.04,8),bm.mouth,0,.065,0,bits.bottle);bits.bottle.position.set(.02,.29,.2);bits.bottle.rotation.x=-2;
+  bits.blanket=M(ball(.15),bm.blanket,0,.12,.035);bits.blanket.scale.set(1.15,1.05,.75);
+  bits.toy=new T.Group();kid.add(bits.toy);M(ball(.055),lam(0xc98a52),0,0,0,bits.toy);M(ball(.04),lam(0xc98a52),0,.075,0,bits.toy);[-.028,.028].forEach(x=>M(ball(.016),lam(0xc98a52),x,.112,0,bits.toy));bits.toy.position.set(.17,.2,.14);
+  bits.diaper=M(box(.12,.035,.09),bm.white,.24,.03,.05);
+  const C=(geo,m,x,y,z)=>mesh(geo,m,x,y,z,crib,false);
+  C(box(.95,.08,.55),bm.wood,0,.42,0);C(box(.88,.09,.48),bm.white,0,.49,0);
+  [-.45,.45].forEach(x=>[-.25,.25].forEach(z=>C(cyl(.025,.025,.62,6),bm.wood,x,.31,z)));
+  [-.25,.25].forEach(z=>{C(box(.93,.035,.035),bm.wood,0,.7,z);for(let i=-3;i<=3;i++)C(cyl(.012,.012,.2,5),bm.wood,i*.13,.6,z);});
+  C(box(.14,.06,.34),bm.blanket,-.34,.56,0);
+  [0xff7a90,0xffd766,0x8ecdf7].forEach((c,i)=>C(ball(.04),lam(c),-.15+i*.15,.95+(i%2)*.06,0));C(cyl(.01,.01,.75,5),bm.wood,-.45,.75,0);C(box(.62,.012,.012),bm.wood,-.16,1.12,0);
+})();
+function babyWear(){const f=FITS[B.fit]||FITS[0];bm.suit.color.set(f[0]).convertSRGBToLinear();bits.ears.forEach(e=>e.visible=B.fit===2);}
+function babyBorn(){babyChange(()=>{B.born=1;B.hold=1;B.v={food:80,clean:100,fun:80,sleep:70};B.care=0;B.fit=0;});myWish=0;peerWish=0;babyWear();babyParty();}
+function babyParty(){$('jobp').style.display='none';chime();toast(L2('مبروك 🎉 إجا سند للدنيا! صرتوا ماما وبابا 👶','Congratulations! Sanad is here 👶'));}
+function babyWords(){return B.care>=20?L2('صار يگول «ماما» و«بابا» 🥹','Says mama and dada'):B.care>=12?L2('صار يگول «بابا» 🥹','Says dada'):B.care>=5?L2('صار يبتسملكم 😊','Smiles at you'):L2('بعده صغيرون','Newborn');}
+const BABY_ACTS={
+  milk:{d:6,need:'food',t:['رضّعيه 🍼','رضّعه 🍼'],say:'سند دا يرضع… بالعافية ماما 🤍'},
+  nappy:{d:5,need:'clean',t:['بدّلي حفاظته 🧷','بدّل حفاظته 🧷'],say:'صار نظيف وريحته حلوة ✨'},
+  play:{d:6,need:'fun',t:['العبي وياه 🧸','العب وياه 🧸'],say:'سند دا يضحك 😄'},
+  sleep:{d:8,need:'sleep',t:['نيّميه 🌙','نيّمه 🌙'],say:'ششش… سند نام 😴'},
+  fly:{d:5,need:'fun',dad:1,t:['','طيّره طيارة ✈️'],say:'بابا دا يطيّرني! 😆'},
+  story:{d:6,need:'sleep',dad:1,t:['','اقراله قصة 📖'],say:'كان يا ما كان… وسند يسمع 📖'},
+  hum:{d:6,need:'sleep',mum:1,t:['هدهديه وغنّيله 🎵',''],say:'ماما دتهدهده… 🎵'},
+  kiss:{d:3,need:'fun',t:['بوسيه من خده 😘','بوسه من خده 😘'],say:'بوسة لسند 🤍'}
+};
+function babyNear(){if(B.hold===myRole())return true;if(B.hold>=0)return!!peer&&Math.hypot(peer.x-S.x,peer.z-S.z)<3;return Math.hypot(B.x-S.x,B.z-S.z)<2.8;}
+function babyAct(k){
+  const a=BABY_ACTS[k];if(!a||!B.born)return;if(B.hold>=0&&B.hold!==myRole()){toast(L2('سند بحضن '+(myRole()?'بابا':'ماما')+'، خلّيه ينطيكياه أو يخليه بالمهد','Sanad is with your partner'));return;}
+  if(!babyNear()){toast(L2('روحوا يم سند أول 👶','Go to Sanad first'));return;}
+  babyChange(()=>{if(k==='milk'||k==='hum'||k==='fly'||k==='kiss')B.hold=myRole();else if(B.hold>=0)babyPlace();
+    B.act=k;B.actAt=Date.now();B.v[a.need]=Math.min(100,B.v[a.need]+(k==='kiss'?15:55));B.care++;});
+  toast(a.say);chime();
+}
+function babyPlace(){const h=hero.rotation.y;B.hold=-1;B.zone=zone;B.x=+(S.x+Math.sin(h)*.9).toFixed(2);B.z=+(S.z+Math.cos(h)*.9).toFixed(2);B.y=+y.toFixed(2);}
+function babyMenu(){
+  const e=$('jobp'),b=(k,t)=>'<button data-b="'+k+'">'+t+'</button>',r=myRole();let h='<div class="card"><h3>👶 '+L2('سند','Sanad')+'</h3>';
+  if(!B.born){
+    h+='<p>'+(myWish?(peer?L2('دنستنّى '+peer.name+' يتمنّى وياك 🤍','Waiting for your partner'):L2('لازم تكونون اثنينكم باللعبة','Both of you must be online')):peerWish&&peer?L2(peer.name+' يتمنّى طفل وياك… توافق؟ 🥹','Your partner wishes for a baby'):L2('من تتمنّون سوة، يجيكم ولد اسمه سند.','Wish together and Sanad arrives.'))+'</p>';
+    h+=b('wish',myWish?L2('ألغي الأمنية','Cancel wish'):L2('نتمنّى طفل 🤲🤍','Wish for a baby'));
+  }else{
+    const v=babyNow(),bar=(n,x)=>'<div style="display:flex;gap:6px;align-items:center;margin:3px 0;font-size:13px"><span style="width:56px">'+n+'</span><i style="flex:1;height:8px;border-radius:5px;background:#0b1022;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(x)+'%;background:'+(x<30?'#ff6b6b':'#5ddc9a')+'"></i></i></div>';
+    h+='<p>'+(r?L2('انتي الماما 🤱','You are mum'):L2('انت البابا 👨‍🍼','You are dad'))+' · '+babyWords()+'</p>'+bar('الأكل',v.food)+bar('النظافة',v.clean)+bar('اللعب',v.fun)+bar('النوم',v.sleep);
+    if(B.hold===r)h+=b('put',L2('خليه بالمهد 🛏️','Put in the crib'));else if(B.hold<0)h+=b('take',L2('شيله بحضنك 🤗','Pick him up'));else h+=b('ask',L2('انطيني سند 🤲','Give him to me'));
+    for(const k in BABY_ACTS){const a=BABY_ACTS[k];if(a.dad&&r||a.mum&&!r)continue;h+=b(k,a.t[r?0:1]);}
+    h+=b('fit',L2('غيّر ملابسه 👕 · ','Change outfit · ')+L2(FITS[B.fit][1],FITS[B.fit][2]))+b('here',L2('جيبوا سند ومهده هنا 📍','Bring Sanad here'));
+  }
+  e.innerHTML=h+b('x','✕ '+L2('سد','Close'))+'</div>';e.style.display='flex';
+}
+function babyClick(v){
+  if(v==='x')return;
+  if(v==='wish'){myWish=myWish?0:1;sendT=9;if(myWish&&peer&&peerWish)babyBorn();else babyMenu();return;}
+  if(!B.born)return;const r=myRole();
+  if(v==='take'){if(!babyNear()){toast(L2('روح يمّه أول 👶','Go to him first'));return;}babyChange(()=>{B.hold=r;B.act='';});}
+  else if(v==='put')babyChange(()=>{babyPlace();B.act='';});
+  else if(v==='ask'){if(!babyNear()){toast(L2('قرّب من '+(r?'بابا':'ماما')+' أول','Get closer'));return;}babyChange(()=>{B.hold=r;B.act='';});}
+  else if(v==='fit'){babyChange(()=>{B.fit=(B.fit+1)%FITS.length;});babyWear();babyMenu();}
+  else if(v==='here'){babyChange(()=>{babyPlace();B.act='';});toast(L2('سند ومهده صاروا يمّك 👶','Sanad is here'));}
+  else babyAct(v);
+}
+function babySend(){return{n:B.n,b:B.born,h:B.hold,zn:B.zone,x:B.x,y:B.y,z:B.z,f:B.fit,c:B.care,v:NEEDS.map(k=>Math.round(B.v[k])),age:Math.round((Date.now()-B.at)/1000),a:B.act,aa:B.act?Math.round((Date.now()-B.actAt)/1000):0,w:myWish};}
+function babyReceive(m,id){
+  if(!m){peerWish=0;return;}const w=m.w===1?1:0;
+  if(w&&!peerWish&&!B.born&&!myWish)toast(L2('شريكك يتمنّى طفل 🤍 دوس 👶','Your partner wishes for a baby'));peerWish=w;
+  const n=num(m.n,0,1e9,0)|0;
+  if(n>B.n||n===B.n&&n&&id>MY_ID&&JSON.stringify([m.h,m.x,m.z,m.c])!==JSON.stringify([B.hold,B.x,B.z,B.care])){
+    const was=B.born;B.n=n;B.born=m.b===1?1:0;B.hold=m.h===0||m.h===1?m.h:-1;B.zone=num(m.zn,-1,999,-1)|0;B.x=num(m.x,-3000,9000,0);B.y=num(m.y,-10,60,0);B.z=num(m.z,-3000,3000,0);
+    B.fit=num(m.f,0,3,0)|0;B.care=num(m.c,0,1e9,0)|0;if(fin(m.v,4))NEEDS.forEach((k,i)=>B.v[k]=Math.max(0,Math.min(100,m.v[i])));B.at=Date.now()-num(m.age,0,1e8,0)*1000;
+    const act=Object.prototype.hasOwnProperty.call(BABY_ACTS,m.a)?m.a:'';if(act){B.act=act;B.actAt=Date.now()-num(m.aa,0,99,0)*1000;}else B.act='';
+    babySave();babyWear();if(!was&&B.born){myWish=0;babyParty();}
+  }
+  if(!B.born&&myWish&&peerWish&&MY_ID>id)babyBorn();
+}
+/* arms forward with bent elbows: for cradling the baby and for holding a fishing rod */
+function armsPose(av,moving){
+  const q=moving?Math.sin(time*7):0,st={m:0,emote:'',p:{la:-q*.45,lb:q*.45,ka:moving?Math.max(0,Math.cos(time*7))*.6+.06:0,kb:moving?Math.max(0,-Math.cos(time*7))*.6+.06:0,ax:-.35,bx:-.35,az:.04,bz:-.04,ae:-1.35,be:-1.35,hy:.92,lean:0,sway:0,nod:.18,tilt:null}};
+  puppet(av,1,st);realPose(av,0,st);
+}
+function babyStep(dt){
+  const show=B.born&&playing;let act=B.act&&BABY_ACTS[B.act]&&(Date.now()-B.actAt)/1000<BABY_ACTS[B.act].d?B.act:'';
+  const mine=B.hold===myRole(),holder=B.hold<0?null:mine?hero:peer&&buddy.root.visible?buddy.root:null;
+  baby.visible=!!(show&&(B.hold<0||holder)&&!(mine&&camMode===0));crib.visible=!!(show&&B.hold<0);
+  if(!show)return;
+  if(holder){
+    const h=holder.rotation.y;baby.position.set(holder.position.x+Math.sin(h)*.27,holder.position.y+1.02,holder.position.z+Math.cos(h)*.27);baby.rotation.set(0,h,0);
+    const moving=mine?!!(jx||jy||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD):!!peer&&peer.m>.12,av=mine?me:buddy;
+    if(!(mine?emote||bond||mgK:peer&&peer.emote)&&!av.swimming)armsPose(av,moving);
+  }else{crib.position.set(B.x,B.y,B.z);baby.position.set(B.x,B.y+.6,B.z);baby.rotation.set(0,0,0);}
+  crib.visible=crib.visible&&Math.hypot(B.x-S.x,B.z-S.z)<90;if(B.hold<0)baby.visible=crib.visible;
+  const v=babyNow(),low=NEEDS.find(k=>v[k]<20),asleep=act==='sleep'||act==='story'||act==='hum';
+  kid.position.set(0,0,0);kid.rotation.set(holder?-.45:-1.35,0,0);if(!holder){kid.position.set(.12,0,0);kid.rotation.set(-Math.PI/2,0,Math.PI/2);}
+  const t=time;bits.arms.forEach((a,i)=>a.rotation.x=asleep?0:Math.sin(t*(low&&!act?11:3)+i*2)*(low&&!act?.8:.25));bits.legs.forEach((l,i)=>l.rotation.x=asleep?0:Math.sin(t*4+i*3.1)*.3);
+  bits.eyes.forEach(e=>e.scale.y=asleep||low&&!act?.15:Math.sin(t*1.3)>.985?.15:1);bits.mouth.scale.set(1,low&&!act?1.3+Math.sin(t*12)*.4:act==='play'||act==='fly'||act==='kiss'?.9:.45,.5);
+  bits.head.rotation.z=act==='play'?Math.sin(t*6)*.2:Math.sin(t*.8)*.05;
+  bits.bottle.visible=act==='milk';bits.blanket.visible=asleep||act==='milk'||act==='nappy';bits.toy.visible=act==='play';bits.diaper.visible=act==='nappy';
+  if(act==='play')bits.toy.position.y=.2+Math.abs(Math.sin(t*5))*.1;
+  if(act==='fly'&&holder){baby.position.y+=.55+Math.sin(t*3)*.18;kid.rotation.set(1.25,0,Math.sin(t*2)*.25);}
+  babyT-=dt;if(babyT<=0){babyT=25;if(low&&!act&&babyNear())toast(L2('سند دا يبچي 😢 '+({food:'جوعان',clean:'يريد تبديل',fun:'ضايج يريد يلعب',sleep:'نعسان'})[low],'Sanad is crying'));}
+}
+babyWear();
+$('babyBtn').onclick=()=>{audio();if($('jobp').style.display==='flex'){$('jobp').style.display='none';return;}babyMenu();};
 
 /* ---------- V9: PEOPLE ----------
    Six townspeople with the same detailed bodies as ours. Inside a place they sit, work, stroll and dance.
@@ -4877,7 +5003,7 @@ function tick(now){
   if(zone>=0){sun.intensity=.2;hemi.intensity=zone===0&&!shared('lamp')?.2:.44;hemi.color.set(0xfff2e0);}
   beam.rotation.y+=dt*.7;sky.position.copy(camera.position);sea.position.set(Math.round(camera.position.x/6)*6,0,Math.round(camera.position.z/6)*6);
   envTimer-=dt;if(envTimer<=0){envTimer=3;envCam.update(renderer,envScene);}
-  spinConcept();refreshEnv();rrTick();me.swimming=buddy.swimming=false;villaStep(dt);shipStep(dt,playing?ix:0,playing?iy:0);swimStep(dt);skateStep(dt);shoreStep(dt);huntStep(dt);missionWatch(dt);mgStep(dt);fishWorld(dt);hqExposure.value=.8-U.night.value*.18;
+  spinConcept();refreshEnv();rrTick();me.swimming=buddy.swimming=false;villaStep(dt);shipStep(dt,playing?ix:0,playing?iy:0);swimStep(dt);skateStep(dt);shoreStep(dt);huntStep(dt);missionWatch(dt);mgStep(dt);fishWorld(dt);babyStep(dt);hqExposure.value=.8-U.night.value*.18;
   shipCamera();fishCamera();shareShapes(dt);draw();takeShot();
   swimUndo.forEach(([o,p,rx])=>{o.position.copy(p);o.rotation.x=rx;});swimUndo=[];
   if(gain){const motor=mnt>1||pas,on=(driving||riding||motor)&&playing;gain.gain.value=on?.035:0;osc.frequency.value=45+Math.abs(motor?vsp:speed)*5;}
