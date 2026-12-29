@@ -1981,7 +1981,7 @@ function findAct(){
   if(ride)return panel?null:{label:'Get off',run:leaveRide};
   if(driving||riding||wheeling>=0||panel||bond&&!(bond.k==='hold'&&bond.lead))return null;
   if(zone<0){const tc=trainAct();if(tc)return tc;const o=outSpots.find(q=>Math.hypot(S.x-q.x,S.z-q.z)<1.6&&!(q.bench&&emote==='sit'));if(o)return{label:o.label,run:()=>o.run()};
-    const ri=RIDES.findIndex(r=>Math.hypot(S.x-r.x,S.z-r.z)<2.2);if(ri>=0)return{label:'Ride: '+RIDES[ri].name,run:()=>boardRide(ri)};const d=DOORS.find(q=>Math.hypot(S.x-q.x,S.z-q.z)<(q.label==='ENTER — Souji Villa'?5:2.6));return d?{label:d.label,run:()=>enter(d.zone)}:atWater()?{label:'Go fishing 🎣',run:()=>mgOpen('fish')}:null;}
+    const ri=RIDES.findIndex(r=>Math.hypot(S.x-r.x,S.z-r.z)<2.2);if(ri>=0)return{label:'Ride: '+RIDES[ri].name,run:()=>boardRide(ri)};const d=DOORS.find(q=>Math.hypot(S.x-q.x,S.z-q.z)<(q.label==='ENTER — Souji Villa'?5:2.6));return d?{label:d.label,run:()=>enter(d.zone)}:atWater()&&!(S.x<-90&&Math.abs(S.z)<3.4&&y>.9)?{label:'Go fishing 🎣',run:()=>mgOpen('fish')}:null;}
   const R=ROOMS[zone],x=S.x-roomX(zone),z=S.z-roomZ(zone);
   if(Math.hypot(x,z-(R.d/2-.6))<1.3)return{label:'EXIT',run:leave};
   let best=null,dist=1.5;R.spots.forEach(o=>{const d=Math.hypot(x-o.x,z-o.z);if(d<dist&&!(o.seat&&emote==='sit'&&d<.2)){dist=d;best=o;}});
@@ -2197,6 +2197,8 @@ function collide(x,z,r){
   for(const b of x>2500?(built[zoneOf(x,z)]||{walls:[]}).walls:boxes){const dx=x-b.x,dz=z-b.z,px=b.w+r-Math.abs(dx),pz=b.d+r-Math.abs(dz);if(px>0&&pz>0){if(px<pz)x+=Math.sign(dx)*px;else z+=Math.sign(dz)*pz;}}
   for(const s of solids){const dx=x-s.x,dz=z-s.z,l=Math.hypot(dx,dz),m=s.r+r;if(l<m&&l>0){x=s.x+dx/l*m;z=s.z+dz/l*m;}}
   if(x<-1000){const u=Math.max(-59,Math.min(56,x+1600)),lim=Math.max(.3,halfW(u)-.55);x=u-1600;z=Math.max(-lim,Math.min(lim,z));}
+  /* harbour rails: once on the pier or the gangway you cannot fall off it */
+  if(x<-90&&S.x<-90&&S.x>-127&&Math.abs(S.z)<3&&y>.9){const w=S.x<-114?1.15:2.7;x=Math.max(-124,x);z=Math.max(-w,Math.min(w,x<-114?Math.max(-1.15,Math.min(1.15,z)):z));}
   return[x,z];
 }
 const angDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
@@ -4594,6 +4596,8 @@ let shore=null,strollers=null;
 function shoreStep(dt){
   const out=zone<0&&S.x>-1000,r=Math.hypot(S.x,S.z),nearBeach=out&&r>62&&r<150,nearPort=out&&Math.hypot(S.x+115,S.z)<120;
   moored.visible=out&&Math.hypot(S.x+130,S.z)<260;
+  /* reaching the top of the gangway takes you aboard, no button needed */
+  if(out&&S.x<-119&&S.x>-127&&Math.abs(S.z)<1.8&&y>2.5&&!trn&&!mnt&&!pas&&!driving&&!riding&&!ride&&wheeling<0){shipBoard();return;}
   if(nearBeach&&!shore&&level()!=='low')shore=[2,9,14].map(id=>{const a=makeAvatar(true);a.root.visible=false;setReal(a,id);return a;});
   if(shore)shore.forEach((a,i)=>{a.root.visible=nearBeach;if(!nearBeach)return;const base=Math.atan2(S.z,S.x),ang=Math.round(base/.7)*.7+(i-1)*.14+Math.sin(time*.12+i*2)*.08,rr=coastR(ang)+7+i*2.5,dir=Math.cos(time*.12+i*2)>0?1:-1;
     a.root.position.set(Math.cos(ang)*rr,0,Math.sin(ang)*rr);a.root.rotation.set(0,Math.atan2(-Math.sin(ang)*dir,Math.cos(ang)*dir),0);swimAt(a.root,a,i!==1,-.05);});

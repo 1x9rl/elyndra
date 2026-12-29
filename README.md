@@ -1,3 +1,6 @@
+## V12.1: boarding fix
+- Walking to the top of the gangway now takes you aboard by itself; the pier and gangway have invisible rails so you cannot fall into the water; no fishing button on the pier. Tested in a desktop browser, not on an iPhone.
+
 ## V12: fixes, harbour, beach swimming, fishing in the world
 - Fixed: pressing gas on the train or ship helm no longer makes you jump.
 - Recovery: if the phone reloads the page by itself (within 4 minutes) you are put back into the same world. Lower render resolution and fewer ship passengers to use less iPhone memory.
