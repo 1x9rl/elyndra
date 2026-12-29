@@ -1,3 +1,6 @@
+## V20: beach clothes anywhere
+- New 🏖️ button: beach clothes anywhere in the world, remembered. Cloth folds, hems and looser shorts so it reads as fabric rather than paint. Desktop browser test only.
+
 ## V19: more natural swim and beach look
 - Smoother skin shading and slimmer natural limbs; the old clothes underneath are no longer drawn while these are worn. Summer shorts end at mid thigh. Sunglasses removed.
 - Tested in a desktop browser, not on an iPhone.
