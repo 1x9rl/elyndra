@@ -1,3 +1,12 @@
+## V12: fixes, harbour, beach swimming, fishing in the world
+- Fixed: pressing gas on the train or ship helm no longer makes you jump.
+- Recovery: if the phone reloads the page by itself (within 4 minutes) you are put back into the same world. Lower render resolution and fewer ship passengers to use less iPhone memory.
+- Softer lighting.
+- Beach clothes (short sleeves and knee shorts): worn automatically when swimming, or from the 🚢 menu. You can now swim in the sea; people swim near you and in the ship pool.
+- Fishing shows both characters holding rods in the world, with line, float and the fish jumping out.
+- Souji Harbour: a pier, the moored liner, a gangway and walking passengers. Board from the gangway (🚢 menu takes you to the harbour).
+- Tested in a two-page desktop browser only, not on a physical iPhone. The sudden exit could not be reproduced, so its fix is a precaution.
+
 # ELYNDRA V7.0 — التحول البصري، الخطوة 1: الشخصيات
 
 ## V11 — Souji Liner (سفينة سوجي)
