@@ -1,3 +1,7 @@
+## V23: airline pilots
+- 💼 → ✈️: an airliner you crew together (two captains, uniforms), 24 passengers who board and leave, four airports, autopilot, auto landing, four camera views.
+- Tested with two desktop browser windows (boarding, take-off, flight to Baghdad, landing). Not tested on a physical iPhone; manual landing not tested.
+
 ## V22: swimwear button, call Sanad
 - 🏖️ now puts on swimwear anywhere (no hat). In bed and during massage the normal clothes stay on.
 - 👶 menu: first button brings Sanad straight into your arms from anywhere.
