@@ -4335,7 +4335,8 @@ function jobStep(dt){
     else{jobBusy.t+=dt;if(t.step.station===undefined&&!emote)emote='hold';if(jobBusy.t>2){const k=jobBusy.k;jobBusy=null;if(emote==='hold')emote='';jobAdvance(k);}}}
   else if(J.job===5&&trn&&Math.abs(TRN.v)<.5){const t=list.find(t=>t&&stationAt()===STATIONS[t.step.station]);if(t)jobBusy={k:t.k,n:t.n,st:t.st,t:0};}
   if(jobNow!==J.job)jobDress();
-  const mine=me.swimming?7:beach?8:J.job||(shipCap&&aboard()?6:0),yours=peer?(buddy.swimming?7:peerBeach?8:J.job||(peerCap?6:0)):0;wearUni('me',me,mine);wearUni('bud',buddy,yours);
+  const rest=!!bond&&(inBed(bond.k)||bond.k==='massage');
+  const mine=me.swimming?7:beach&&!rest?7:J.job||(shipCap&&aboard()?6:0),yours=peer?(buddy.swimming?7:peerBeach&&!rest?7:J.job||(peerCap?6:0)):0;wearUni('me',me,mine);wearUni('bud',buddy,yours);
   [me,buddy].forEach(a=>{for(const k in a.models||{}){const M=a.models[k];uniCloth(M,M===a.real?(a===me?mine:yours):0);}});
   jobHudT+=dt;if(jobHudT<.25)return;jobHudT=0;const el=$('jobpill');el.style.display=J.job&&playing&&!mgK?'block':'none';if(!J.job)return;
   const j=JOBS[J.job],done=(J.o[0][0]+J.o[1][0]-1)/2;
@@ -4582,8 +4583,8 @@ function helmTake(){atHelm=true;emote='';SHIP.n++;SHIP.own=MY_ID;shipCap=1;camMo
 function helmLeave(){atHelm=false;sendT=9;buttons();}
 function shipMenu(){
   const e=$('jobp'),b=(k,t)=>'<button data-s="'+k+'">'+t+'</button>';let h='<div class="card"><h3>🚢 '+L2('سفينة سوجي','Souji Liner')+'</h3>';
-  if(!aboard())h+=b('port0',L2('روح للميناء ⚓','Go to the harbour ⚓'))+b('beach',beach?L2('البس ملابسك العادية','Normal clothes'):L2('البس ملابس الشاطئ 🏖️','Beach clothes 🩳'));
-  else{h+=b('beach',beach?L2('البس ملابسك العادية','Normal clothes'):L2('البس ملابس الشاطئ 🏖️','Beach clothes 🩳'))+b('cine',L2('شوف السفينة من برّه 🎥','See the ship from outside 🎥'))+b('cap',shipCap?L2('انزع ملابس القبطان','Take off captain uniform'):L2('البس ملابس القبطان 🧑‍✈️','Wear captain uniform'))+b('fw',L2('ألعاب نارية 🎆','Fireworks 🎆'))+b('horn',L2('صافرة السفينة 📯','Ship horn'))+b('port','🧭 '+L2('الوجهة: '+PORTS[shipPort].n,'Destination: '+PORTS[shipPort].en))+b('helm',L2('روح للدفة ⚓','Go to the helm'))+b('leave',L2('ارجع للمدينة','Back to shore'));}
+  if(!aboard())h+=b('port0',L2('روح للميناء ⚓','Go to the harbour ⚓'))+b('beach',beach?L2('البس ملابسك العادية','Normal clothes'):L2('البس ملابس السباحة 🩱','Swimwear 🩱'));
+  else{h+=b('beach',beach?L2('البس ملابسك العادية','Normal clothes'):L2('البس ملابس السباحة 🩱','Swimwear 🩱'))+b('cine',L2('شوف السفينة من برّه 🎥','See the ship from outside 🎥'))+b('cap',shipCap?L2('انزع ملابس القبطان','Take off captain uniform'):L2('البس ملابس القبطان 🧑‍✈️','Wear captain uniform'))+b('fw',L2('ألعاب نارية 🎆','Fireworks 🎆'))+b('horn',L2('صافرة السفينة 📯','Ship horn'))+b('port','🧭 '+L2('الوجهة: '+PORTS[shipPort].n,'Destination: '+PORTS[shipPort].en))+b('helm',L2('روح للدفة ⚓','Go to the helm'))+b('leave',L2('ارجع للمدينة','Back to shore'));}
   e.innerHTML=h+b('x','✕ '+L2('سد','Close'))+'</div>';e.style.display='flex';
 }
 function shipClick(v){
@@ -4668,7 +4669,7 @@ function shipStep(dt,ix,iy){
 
 /* ---------- V12: HARBOUR, BEACH SWIMMING, FISHING IN THE WORLD ---------- */
 let beach=(()=>{try{return localStorage.getItem('elyndra-beach')==='1'?1:0;}catch(e){return 0;}})(),peerBeach=0,peerFishing=0;
-function setBeach(v){beach=v?1:0;if(beach)shipCap=0;try{localStorage.setItem('elyndra-beach',beach);}catch(e){}sendT=9;toast(beach?L2('لبست ملابس الشاطئ 🏖️','Beach clothes on'):L2('رجعت لملابسك العادية 👕','Normal clothes'));}
+function setBeach(v){beach=v?1:0;if(beach)shipCap=0;try{localStorage.setItem('elyndra-beach',beach);}catch(e){}sendT=9;toast(beach?L2('لبست ملابس السباحة 🏖️','Swimwear on'):L2('رجعت لملابسك العادية 👕','Normal clothes'));}
 const PORT={x:-137,pier0:-128,pier1:-86,gx:-114};
 function portHeight(x,z){
   if(x<-126||x>-86||Math.abs(z)>3)return-99;
@@ -4824,7 +4825,7 @@ function babyMenu(){
     h+=b('wish',myWish?L2('ألغي الأمنية','Cancel wish'):L2('نتمنّى طفل 🤲🤍','Wish for a baby'));
   }else{
     const v=babyNow(),bar=(n,x)=>'<div style="display:flex;gap:6px;align-items:center;margin:3px 0;font-size:13px"><span style="width:56px">'+n+'</span><i style="flex:1;height:8px;border-radius:5px;background:#0b1022;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(x)+'%;background:'+(x<30?'#ff6b6b':'#5ddc9a')+'"></i></i></div>';
-    h+='<p>'+(r?L2('انتي الماما 🤱','You are mum'):L2('انت البابا 👨‍🍼','You are dad'))+' · '+babyWords()+'</p>'+bar('الأكل',v.food)+bar('النظافة',v.clean)+bar('اللعب',v.fun)+bar('النوم',v.sleep);
+    h+='<p>'+(r?L2('انتي الماما 🤱','You are mum'):L2('انت البابا 👨‍🍼','You are dad'))+' · '+babyWords()+'</p>'+b('call',L2('📣 جيب سند بحضني','Bring Sanad to my arms'))+bar('الأكل',v.food)+bar('النظافة',v.clean)+bar('اللعب',v.fun)+bar('النوم',v.sleep);
     if(B.hold===r)h+=b('put',L2('خليه بالمهد 🛏️','Put in the crib'));else if(B.hold<0)h+=b('take',L2('شيله بحضنك 🤗','Pick him up'));else h+=b('ask',L2('انطيني سند 🤲','Give him to me'));
     for(const k in BABY_ACTS){const a=BABY_ACTS[k];if(a.dad&&r||a.mum&&!r)continue;h+=b(k,a.t[r?0:1]);}
     h+=b('fit',L2('غيّر ملابسه 👕 · ','Change outfit · ')+L2(FITS[B.fit][1],FITS[B.fit][2]))+b('here',L2('جيبوا سند ومهده هنا 📍','Bring Sanad here'));
@@ -4835,6 +4836,7 @@ function babyClick(v){
   if(v==='x')return;
   if(v==='wish'){myWish=myWish?0:1;sendT=9;if(myWish&&peer&&peerWish)babyBorn();else babyMenu();return;}
   if(!B.born)return;const r=myRole();
+  if(v==='call'){babyChange(()=>{B.hold=r;B.act='';});toast(L2('سند صار بحضنك 🤗','Sanad is in your arms'));chime();return;}
   if(v==='take'){if(!babyNear()){toast(L2('روح يمّه أول 👶','Go to him first'));return;}babyChange(()=>{B.hold=r;B.act='';});}
   else if(v==='put')babyChange(()=>{babyPlace();B.act='';});
   else if(v==='ask'){if(!babyNear()){toast(L2('قرّب من '+(r?'بابا':'ماما')+' أول','Get closer'));return;}babyChange(()=>{B.hold=r;B.act='';});}

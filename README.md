@@ -1,3 +1,8 @@
+## V22: swimwear button, call Sanad
+- 🏖️ now puts on swimwear anywhere (no hat). In bed and during massage the normal clothes stay on.
+- 👶 menu: first button brings Sanad straight into your arms from anywhere.
+- Desktop browser test only.
+
 ## V21: kisses and hugs
 - Fixed a bug (since V17) where a lip kiss or stroking hair threw an error every frame and froze the picture: two functions had the same name.
 - Hug, cheek, neck and forehead kisses now wrap arms around each other; dance has a proper hold.
