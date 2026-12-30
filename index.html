@@ -4263,6 +4263,11 @@ function swimCloth(M,o,female,job,out){
     if(!beachSet&&attr[i*4+1]>.5){const b=arm[v.distanceTo(arm[0].h)<v.distanceTo(arm[1].h)?0:1],ax=b.h.clone().sub(b.e),len=ax.length();ax.divideScalar(len);const t=v.clone().sub(b.e).dot(ax);
       if(t>len-.3*leg&&t<len+.04*leg){const q=b.e.clone().addScaledVector(ax,t),rd=v.clone().sub(q),r=rd.length()||1,max=leg*(.072+.03*Math.max(0,Math.min(1,(len-t)/(.3*leg))));rd.divideScalar(r);
         const nr=Math.min(r,max);dx=q.x+rd.x*nr-v.x;dy=q.y+rd.y*nr-v.y;dz=q.z+rd.z*nr-v.z;round[i*3]=rd.x;round[i*3+1]=rd.y;round[i*3+2]=rd.z;}}
+    /* the old trouser hem stands out at the ankle: draw it in the same way */
+    if(!beachSet&&attr[i*4+1]<.5){const q=limbs[(limbs.LCalf&&limbs.RCalf&&v.distanceTo(limbs.LCalf[1])<v.distanceTo(limbs.RCalf[1])?'L':'R')+'Calf'];
+      if(q){const ax=q[1].clone().sub(q[0]),len=ax.length();ax.divideScalar(len);const t=v.clone().sub(q[0]).dot(ax);
+        if(t>len-.4*leg&&t<len+.01*leg){const at_=q[0].clone().addScaledVector(ax,t),rd=v.clone().sub(at_),r=rd.length()||1,max=leg*(.1+.08*Math.max(0,Math.min(1,(len-t)/(.4*leg))));
+          if(r<leg*.35){rd.divideScalar(r);const nr=Math.min(r,max);dx=at_.x+rd.x*nr-v.x;dy=at_.y+rd.y*nr-v.y;dz=at_.z+rd.z*nr-v.z;round[i*3]=rd.x;round[i*3+1]=rd.y;round[i*3+2]=rd.z;}}}}
     let loose=1;if(beachSet){const h=(hOf(v)-K)/leg,smooth_=(a_,b_,x_)=>{const t=Math.max(0,Math.min(1,(x_-a_)/(b_-a_)));return t*t*(3-2*t);};
       loose=attr[i*4+1]>.5?(attr[i*4+2]<(female?-.45:-.2)?3:1):1+2.2*smooth_(female?.4:.29,female?.5:.39,h)*(1-smooth_(1.02,1.14,h))+(female?0:.8*smooth_(1.08,1.2,h)*(1-smooth_(nk-.2,nk-.05,h)));}
     lift[i*3]=v.x+dx+nor.getX(i)*push*loose;lift[i*3+1]=v.y+dy+nor.getY(i)*push*loose;lift[i*3+2]=v.z+dz+nor.getZ(i)*push*loose;
@@ -4279,7 +4284,7 @@ function swimCloth(M,o,female,job,out){
   const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.72,skinning:true,side:M.body.side});
   const glow=M.body.emissive?M.body.emissive.r*(M.body.emissiveIntensity===undefined?1:M.body.emissiveIntensity):.1;
   mat.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,{cMain:{value:col(look[0])},cShort:{value:col(look[1])},cPat:{value:col(look[2])},cSkin:{value:skinTone(M,o,female)},
+    Object.assign(s.uniforms,{cMain:{value:col(look[0])},cShort:{value:col(look[1])},cPat:{value:col(look[2])},cSkin:{value:skinTone(M,o,female).multiplyScalar(female?.77:.81)},
       uFem:{value:female?1:0},uBeach:{value:beachSet?1:0},uNeck:{value:(hOf(neck)-K)/leg},uFoot:{value:(hOf(foot)-K)/leg},uGlow:{value:glow}});
     s.vertexShader='attribute vec4 cl;attribute vec2 cm;attribute vec3 cp;varying vec4 vCl;varying vec2 vCm;varying vec3 vCp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCl=cl;vCm=cm;vCp=cp;');
     s.fragmentShader='uniform vec3 cMain,cShort,cPat,cSkin;uniform float uFem,uBeach,uNeck,uFoot,uGlow;varying vec4 vCl;varying vec2 vCm;varying vec3 vCp;float gSkin=0.;\n'+s.fragmentShader
