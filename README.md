@@ -1,3 +1,8 @@
+## V24: realistic airport
+- Passengers and waiting people are the same realistic characters as the city; departure hall view with check-in, gate and flight board; detailed airliner, flight deck with live screens, boarding stairs truck, cities and landmarks around the four airports.
+- Fixed pieces are merged and the airport world is freed on exit, to keep phones stable.
+- Desktop browser test only; not tested on a physical iPhone.
+
 ## V23: airline pilots
 - 💼 → ✈️: an airliner you crew together (two captains, uniforms), 24 passengers who board and leave, four airports, autopilot, auto landing, four camera views.
 - Tested with two desktop browser windows (boarding, take-off, flight to Baghdad, landing). Not tested on a physical iPhone; manual landing not tested.
