@@ -1,3 +1,8 @@
+## V21: kisses and hugs
+- Fixed a bug (since V17) where a lip kiss or stroking hair threw an error every frame and froze the picture: two functions had the same name.
+- Hug, cheek, neck and forehead kisses now wrap arms around each other; dance has a proper hold.
+- Tested with two desktop browser windows, not on a physical iPhone.
+
 ## V20: beach clothes anywhere
 - New 🏖️ button: beach clothes anywhere in the world, remembered. Cloth folds, hems and looser shorts so it reads as fabric rather than paint. Desktop browser test only.
 

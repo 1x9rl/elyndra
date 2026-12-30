@@ -2407,13 +2407,13 @@ function slot(k,lead,a,t){
   if(k==='hold')return at_(0,lead?0:.76,a.ry);
   if(k==='sit')return at_(0,lead?0:.55,a.ry);
   if(k==='selfie')return at_(0,lead?0:.44,a.ry+(lead?.12:-.12));
-  if(k==='hug')return at_(lead?0:.37,0,a.ry+(lead?0:Math.PI));
+  if(k==='hug')return at_(lead?0:.29,lead?0:.08,a.ry+(lead?0:Math.PI));
   if(KISSES.includes(k))return at_(lead?0:.42,0,a.ry+(lead?0:Math.PI));
   if(k==='stroke')return at_(lead?0:.44,lead?0:.04,a.ry+(lead?0:Math.PI));
   if(k==='flirt')return at_(lead?0:.62,0,a.ry+(lead?0:Math.PI));
   if(k==='massage')return at_(lead?0:.5,0,a.ry);
   if(k==='gift')return at_(lead?0:1.0,0,a.ry+(lead?0:Math.PI));
-  const c=at_(.34,0),th=a.ry+t*.75,s=lead?-1:1;return{x:c.x+Math.sin(th)*.34*s,z:c.z+Math.cos(th)*.34*s,ry:th+(lead?0:Math.PI)};
+  const c=at_(.21,0),th=a.ry+t*.75,s=lead?-1:1;return{x:c.x+Math.sin(th)*.21*s,z:c.z+Math.cos(th)*.21*s,ry:th+(lead?0:Math.PI)};
 }
 function bondPose(k,lead,t,m,onBench){
   const q=Math.sin(t*4.2);
@@ -2515,6 +2515,7 @@ function bondStep(dt,m){
       if(k==='massage'){stool.visible=true;label.visible=false;const s=lead?yours:mine;stool.position.set(s.x,height(s.x,s.z)+.24,s.z);autoMe=autoYou=t>4?'love':'';}
       if(k==='gift'&&ITEMS[bond.it]){showHeld(lead?me:buddy,ITEMS[bond.it].col);}
       if(CLOSE.includes(k))closeTouch(k,lead,t);else $('sweet').style.display='none';
+      if(k==='hug'||k==='dance'||k==='kiss'||k==='cheek'||k==='neck')embrace(k,lead?me:buddy,lead?buddy:me,lead?hero:buddy.root,lead?buddy.root:hero,t);
       if(k==='flirt'){const i=Math.floor(t/3.4),line=SWEET[((bond.n+Math.floor(i/2))%SWEET.length)][i%2],mineNow=(i%2===0)===lead,e=$('sweet');
         const txt=(mineNow?tr('You'):peer.name)+': '+line[LANG==='ar'?0:1]+' ♥';if(e.textContent!==txt)e.textContent=txt;e.style.display='block';}
       if(k==='stroke'){autoMe=lead?'love':'shy';autoYou=lead?'shy':'love';}else if(k==='flirt'){autoMe=autoYou=Math.floor(t/3.4)%2?'shy':'love';}else if(k==='hug'||KISSES.includes(k)){autoMe=autoYou='love';}else if(k==='dance'||k==='selfie'){autoMe=autoYou='happy';}else if(k==='sit'||hold){autoMe=autoYou=t<6?'love':'';}else if(k==='gift'){autoMe=lead?'shy':'love';autoYou=lead?'love':'shy';}
@@ -2539,14 +2540,41 @@ function facePoint(av,root,fw,up,sd,out){
   out.x+=Math.sin(h)*fw+Math.cos(h)*sd;out.z+=Math.cos(h)*fw-Math.sin(h)*sd;out.y+=up;return out;
 }
 /* two-bone reach: put the hand of one arm on a point in the world */
-function reach(av,side,target,w){
-  const M=av.real;if(!M||w<=0)return;const n='Bip01_'+side+'_',u=M.bones[n+'UpperArm'],f=M.bones[n+'Forearm'],h=M.bones[n+'Hand'];if(!u||!f||!h)return;
-  const s=u.getWorldPosition(new T.Vector3()),e=f.getWorldPosition(new T.Vector3()),p=h.getWorldPosition(new T.Vector3());
-  const l1=s.distanceTo(e),l2=e.distanceTo(p),goal=p.lerp(target,w),dir=goal.sub(s),d=Math.max(.05,Math.min(l1+l2-.005,dir.length()));dir.normalize();
-  const c=Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))),pole=new T.Vector3(0,-1,0).addScaledVector(dir,dir.y).normalize();
+function armTo(av,side,target,w){
+  const M=av.real;if(!M||av.swimming||w<=0)return;const n='Bip01_'+side+'_',u=M.bones[n+'UpperArm'],f=M.bones[n+'Forearm'],h=M.bones[n+'Hand'],o=M.bones['Bip01_'+(side==='R'?'L':'R')+'_UpperArm'];if(!u||!f||!h||!o)return;
+  av.root.updateMatrixWorld(true);
+  const s=u.getWorldPosition(new T.Vector3()),e=f.getWorldPosition(new T.Vector3()),p=h.getWorldPosition(new T.Vector3()),out=s.clone().sub(o.getWorldPosition(new T.Vector3())).setY(0).normalize();
+  const l1=s.distanceTo(e),l2=e.distanceTo(p),goal=p.lerp(target,Math.min(1,w)),dir=goal.sub(s),d=Math.max(Math.abs(l1-l2)+.01,Math.min(l1+l2-.005,dir.length()));dir.normalize();
+  const c=Math.max(-1,Math.min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))),pole=new T.Vector3(0,-.6,0).addScaledVector(out,.9);pole.addScaledVector(dir,-pole.dot(dir)).normalize();
   const elbow=dir.clone().multiplyScalar(c).addScaledVector(pole,Math.sqrt(1-c*c));
   aim(M,n+'UpperArm',n+'Forearm',elbow);f.getWorldPosition(e);
   aim(M,n+'Forearm',n+'Hand',s.addScaledVector(dir,d).sub(e).normalize());
+}
+/* a point on the other body: a bone, moved sideways along "side" and backwards behind their back */
+function onBody(av,root,bone,side,lat,back,up){
+  const b=av.real&&av.real.bones['Bip01_'+bone];if(!b)return null;const v=b.getWorldPosition(new T.Vector3()),h=root.rotation.y;
+  v.addScaledVector(side,lat);v.x-=Math.sin(h)*back;v.z-=Math.cos(h)*back;v.y+=up||0;return v;
+}
+const rightOf=av=>{const b=av.real.bones;return b.Bip01_R_UpperArm.getWorldPosition(new T.Vector3()).sub(b.Bip01_L_UpperArm.getWorldPosition(new T.Vector3())).setY(0).normalize();};
+const isGirl=av=>!!av.real&&av.real.n[0]==='f';
+/* arms around each other (hug and the small kisses), or a proper dance hold */
+function embrace(k,A,B,ra,rb,t){
+  if(!A.real||!B.real)return;ra.updateMatrixWorld(true);rb.updateMatrixWorld(true);
+  const end=KINDS[k].end,w=ease((t-.2)/1.1)*(end?ease((end-t)/.8):1);if(w<=0)return;
+  const put=(av,side,v)=>{if(v)armTo(av,side,v,w);};
+  if(k==='dance'){
+    const swap=isGirl(A)&&!isGirl(B),M=swap?B:A,F=swap?A:B,rm=swap?rb:ra,rf=swap?ra:rb,r=rightOf(M);
+    const hands=onBody(M,rm,'Spine2',r,-.34,-.2,.08);
+    if(hands){put(M,'L',hands);put(F,'R',hands);}
+    put(M,'R',onBody(F,rf,'Spine1',r,.07,.11,0));
+    put(F,'L',onBody(M,rm,'R_UpperArm',r,-.02,0,.07));
+    return;
+  }
+  for(const [me_,you,yr,waist] of [[A,B,rb,isGirl(B)],[B,A,ra,isGirl(A)]]){
+    const r=rightOf(me_),hug=k==='hug',bone=hug&&!waist?'Spine2':'Spine1';
+    put(me_,'R',onBody(you,yr,bone,r,hug?.06:.13,hug?.13:.07,hug&&!waist?.02:0));
+    put(me_,'L',onBody(you,yr,bone,r,hug?-.06:-.13,hug?.13:.07,hug&&!waist?-.06:-.03));
+  }
 }
 const ease=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
 /* the avatars have real lip and eyelid bones: move one a few millimetres (restored at the next pose) */
@@ -2568,8 +2596,8 @@ function lipKiss(A,B,ra,rb,t,end){
   ra.position.addScaledVector(kr,.5);rb.position.addScaledVector(kr,-.5);ra.updateMatrixWorld(true);rb.updateMatrixWorld(true);
   const hold=ease((t-.4)/1.6)*ease((end-t)/.9);
   const waist=(sd,out)=>{const b=B.real&&B.real.bones.Bip01_Spine1;if(!b)return facePoint(B,rb,0,-.5,sd,out);b.getWorldPosition(out);out.x+=Math.cos(h)*sd-fx*.1;out.z+=-Math.sin(h)*sd-fz*.1;return out;};
-  reach(A,'R',waist(.11,kq),hold);reach(A,'L',waist(-.11,kq),hold);
-  reach(B,'R',facePoint(A,ra,-.075,-.05,.075,kq),hold);reach(B,'L',facePoint(A,ra,-.075,-.07,-.075,kq),hold);
+  armTo(A,'R',waist(.11,kq),hold);armTo(A,'L',waist(-.11,kq),hold);
+  armTo(B,'R',facePoint(A,ra,-.075,-.05,.075,kq),hold);armTo(B,'L',facePoint(A,ra,-.075,-.07,-.075,kq),hold);
   const shut=ease((t-1.2)/.8)*ease((end-t-.5)/.7);
   [A,B].forEach(av=>{closeEyes(av,shut);const M=av.real;if(!M||w<.6)return;const ry=av===A?ra.rotation.y:h,sx=Math.cos(ry),sz=-Math.sin(ry),pk=.0035*(1-press*.5);
     nudge(M,'Bip01_LMouthCorner',-sx*pk,0,-sz*pk);nudge(M,'Bip01_RMouthCorner',sx*pk,0,sz*pk);nudge(M,'Bip01_MBottomLip',0,-.0022*press,0);});
@@ -2586,7 +2614,7 @@ function closeTouch(k,lead,t){
     closeEyes(A,w);if(k==='neck')closeEyes(B,w);
   }
   ra.updateMatrixWorld(true);rb.updateMatrixWorld(true);
-  if(k==='stroke'){const u=(t*.55)%1,down=ease(u/.75);reach(A,'R',facePoint(B,rb,.18-down*.17,.2-down*.2,.08+down*.03,kq),ease((t-.3)/.8)*ease((end-t)/.8));closeEyes(B,ease((t-1.2)/.8)*ease((end-t)/.8));}
+  if(k==='stroke'){const u=(t*.55)%1,down=ease(u/.75);armTo(A,'R',facePoint(B,rb,.1-down*.16,.19-down*.2,.12+down*.02,kq),ease((t-.3)/.8)*ease((end-t)/.8));closeEyes(B,ease((t-1.2)/.8)*ease((end-t)/.8));}
 }
 /* camera for the moments that deserve their own shot */
 function bondCamera(){
