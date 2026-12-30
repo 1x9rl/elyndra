@@ -1,3 +1,13 @@
+## V25: fixes
+- Sanad is now visible to whoever carries him (held on the shoulder).
+- Swimwear skin now takes its colour from the face; old sleeve cuffs at the wrists removed.
+- Airliner: three speed buttons, autopilot and auto landing whenever nobody touches the stick (can be switched off), softer steering.
+- Map: buttons for the airport, departure lounge, cockpit, captains and cabin. These open views in the flight world; they are not places to walk around.
+- Higher jump that clears small furniture, rocks and cars (not walls). Jumping at the gangway boards the ship.
+- The ship waits moored at a new quay when you board it, and you sail it out from there.
+- Smoother plane motion for the second player.
+- Tested with desktop headless browsers and the simulations (56 and 64 pass). Not tested on a physical iPhone.
+
 ## V24: realistic airport
 - Passengers and waiting people are the same realistic characters as the city; departure hall view with check-in, gate and flight board; detailed airliner, flight deck with live screens, boarding stairs truck, cities and landmarks around the four airports.
 - Fixed pieces are merged and the airport world is freed on exit, to keep phones stable.

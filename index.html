@@ -60,9 +60,11 @@ button.sel{background:#e8a15c;border-color:#fff}
 #flRole{font-size:12px;opacity:.85;margin-top:3px}
 #flView{left:10px;top:calc(env(safe-area-inset-top) + 74px)}#flExit{right:10px;top:calc(env(safe-area-inset-top) + 74px)}
 #fly #flAct{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 190px);background:rgba(190,30,95,.88);white-space:nowrap}
+#wair{margin:4px 0 8px;text-align:center;direction:rtl;color:#fff;font-size:14px}#wair div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}#wair button{border:0;border-radius:12px;background:#2a3760;color:#fff;font-size:13px;padding:9px 11px;touch-action:manipulation}
 #flPad{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom) + 30px);width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);touch-action:none}
 #flKnob{position:absolute;left:41px;top:41px;width:50px;height:50px;border-radius:50%;background:#fff}
-#fly #flGas{right:18px;bottom:calc(env(safe-area-inset-bottom) + 104px);width:96px;touch-action:none}#fly #flBrake{right:18px;bottom:calc(env(safe-area-inset-bottom) + 40px);width:96px;touch-action:none}
+#flSpeed{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 30px);display:flex;flex-direction:column;gap:8px}#fly #flSpeed button{position:static;width:104px;touch-action:manipulation}#fly #flSpeed button.on{background:#1f8f55;border-color:#fff}
+#fly #flHelp{left:14px;bottom:calc(env(safe-area-inset-bottom) + 176px);font-size:12px;padding:8px 10px;white-space:nowrap}
 #jobp{position:absolute;display:none;inset:0;z-index:8;align-items:center;justify-content:center;background:rgba(5,8,18,.55);direction:rtl}
 #jobp .card{width:min(320px,86%);max-height:82%;overflow:auto;background:#141c33;color:#fff;border-radius:20px;padding:16px;text-align:center}#jobp h3{margin:0 0 6px}#jobp p{margin:6px 0 10px;font-size:14px;opacity:.85}
 #jobp button{display:block;width:100%;margin:7px 0;padding:11px;border:0;border-radius:12px;background:#2a3760;color:#fff;font-size:16px;touch-action:manipulation}#jobp small{display:block;font-size:12px;opacity:.7}
@@ -122,7 +124,7 @@ input.txt{width:100%;max-width:300px;box-sizing:border-box;font-size:16px;paddin
  <div class="hud" id="stick"><div id="knob"></div></div>
  <button class="hud round" id="a">JUMP</button>
  <button class="hud round" id="b">RUN</button>
- <button id="use">Drive</button><div id="fly"><div id="flTop"><div id="flInfo"></div><div id="flRole"></div></div><button id="flView"></button><button id="flExit">✕ اطلع</button><button id="flAct"></button><div id="flCtl"><div id="flPad"><i id="flKnob"></i></div><button id="flGas">⬆ أسرع</button><button id="flBrake">⬇ أبطأ</button></div></div><div class="hud" id="score" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 92px);display:none;background:rgba(10,20,40,.7);border-radius:14px;padding:8px 16px;font:700 18px -apple-system,system-ui;color:#fff;white-space:nowrap;pointer-events:none"></div><div class="hud" id="vmenu" style="position:absolute;right:calc(env(safe-area-inset-right) + 74px);top:calc(env(safe-area-inset-top) + 96px);display:none"><button data-v="1">🚲 Bicycle</button><br><button data-v="2">🏍️ Motorbike</button><br><button data-v="3">✈️ Plane</button></div>
+ <button id="use">Drive</button><div id="fly"><div id="flTop"><div id="flInfo"></div><div id="flRole"></div></div><button id="flView"></button><button id="flExit">✕ اطلع</button><button id="flAct"></button><div id="flCtl"><div id="flPad"><i id="flKnob"></i></div><div id="flSpeed"><button data-v="80">🚀 سريع</button><button data-v="62">✈️ عادي</button><button data-v="46">🐢 بطيء</button></div><button id="flHelp"></button></div></div><div class="hud" id="score" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 92px);display:none;background:rgba(10,20,40,.7);border-radius:14px;padding:8px 16px;font:700 18px -apple-system,system-ui;color:#fff;white-space:nowrap;pointer-events:none"></div><div class="hud" id="vmenu" style="position:absolute;right:calc(env(safe-area-inset-right) + 74px);top:calc(env(safe-area-inset-top) + 96px);display:none"><button data-v="1">🚲 Bicycle</button><br><button data-v="2">🏍️ Motorbike</button><br><button data-v="3">✈️ Plane</button></div>
  <button id="seat">Switch seat</button>
  <button id="act"></button><div id="trainpill"></div><div id="jobpill"></div><div id="shippill"></div><div id="jobp"></div>
  <div id="fade"></div>
@@ -146,6 +148,7 @@ input.txt{width:100%;max-width:300px;box-sizing:border-box;font-size:16px;paddin
  <div id="album"></div>
  <div class="pill" id="dest"></div>
  <div class="screen" id="world"><div class="bar" id="wtools"><button id="wclose">Close map</button><button data-a="out">−</button><button data-a="in">+</button><button data-a="villa">🏡 Souji Villa</button><button data-a="car">Call my car</button><button data-a="stop">Stop route</button></div>
+  <div id="wair"><b>✈️ أماكن الطيران</b><div><button data-a="fl:0">🛫 المطار والطيارة</button><button data-a="fl:4">🛄 صالة الضيافة</button><button data-a="fl:1">👀 قمرة القيادة</button><button data-a="fl:2">👨‍✈️ الكباتن</button><button data-a="fl:3">💺 صالة الركاب</button></div></div>
   <canvas id="wmap" width="360" height="340"></canvas><div id="winfo"></div>
   <input class="txt" id="wsearch" placeholder="Search: café, airport, pizza…"><div id="wcats"></div><div id="wlist"></div></div>
  <div class="screen" id="panel"><div id="pbody"></div><button id="pclose">Close</button></div>
@@ -842,11 +845,11 @@ function reset(){moveId=lookId=null;jx=jy=0;held.a=held.b=false;knob.style.trans
 addEventListener('blur',reset);
 ['a','b'].forEach(id=>{
   const el=$(id);
-  el.addEventListener('pointerdown',e=>{e.preventDefault();audio();held[id]=true;try{el.setPointerCapture(e.pointerId);}catch(_){}if(id==='a'&&sportButton())return;if(id==='a'&&!atHelm&&!trn&&!mnt&&!pas&&!driving&&!riding&&!ride&&wheeling<0&&!air){vy=6.5;air=true;emote='';}});
+  el.addEventListener('pointerdown',e=>{e.preventDefault();audio();held[id]=true;try{el.setPointerCapture(e.pointerId);}catch(_){}if(id==='a'&&sportButton())return;if(id==='a'&&!atHelm&&!trn&&!mnt&&!pas&&!driving&&!riding&&!ride&&wheeling<0&&!air){vy=9;air=true;emote='';}});
   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,()=>held[id]=false));
 });
 game.addEventListener('touchmove',e=>{if(!e.target.closest('.screen')||e.target.id==='wmap')e.preventDefault();},{passive:false});
-addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.code==='Space'&&sportButton())return;if(e.code==='Space'&&!atHelm&&!trn&&!mnt&&!pas&&!ride&&!driving&&!riding&&wheeling<0&&!air){vy=6.5;air=true;}if(e.code==='KeyE'&&playing)useCar();});
+addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.code==='Space'&&sportButton())return;if(e.code==='Space'&&!atHelm&&!trn&&!mnt&&!pas&&!ride&&!driving&&!riding&&wheeling<0&&!air){vy=9;air=true;}if(e.code==='KeyE'&&playing)useCar();});
 addEventListener('keyup',e=>keys[e.code]=0);
 function takeWheel(){driving=true;riding=false;drv++;rc=null;emote='';air=false;speed=0;steer=0;yaw=S.ch+Math.PI;}
 function stepOut(seat){
@@ -1181,11 +1184,13 @@ function glideStep(){
   const ref=snaps[j],span=last.t-ref.t,age=Math.max(0,Math.min(.9,now-netOff-last.t));
   /* the driver reports speed and heading: far steadier than measuring positions */
   const turn=span>.05?angDiff(last.ry,ref.ry)/span:0,climb=span>.05?(last.y-ref.y)/span:0;
-  const half=last.ry+turn*age*.5,goal=[last.x+Math.sin(half)*last.ms*age,last.y+climb*age,last.z+Math.cos(half)*last.ms*age,last.ry+turn*age];
-  if(!glide||Math.hypot(goal[0]-glide.p[0],goal[2]-glide.p[2])>18)glide={p:goal.slice(),ms:last.ms,turn,climb,c:[0,0,0,0],at:now};
+  /* a phone that is drawing slowly moves slower than its speedometer says: go by the distance really covered */
+  const pace=span>.2&&Math.abs(last.ms)>2?Math.max(.15,Math.min(1.1,Math.hypot(last.x-ref.x,last.z-ref.z)/span/Math.abs(last.ms))):1,sp=last.ms*pace;
+  const half=last.ry+turn*age*.5,goal=[last.x+Math.sin(half)*sp*age,last.y+climb*age,last.z+Math.cos(half)*sp*age,last.ry+turn*age];
+  if(!glide||Math.hypot(goal[0]-glide.p[0],goal[2]-glide.p[2])>18)glide={p:goal.slice(),ms:sp,turn,climb,c:[0,0,0,0],at:now};
   const dt=Math.max(0,Math.min(.25,now-glide.at));glide.at=now;
   const k=1-Math.exp(-3*dt),g=glide.p;
-  glide.ms+=(last.ms-glide.ms)*k;glide.turn+=(turn-glide.turn)*k;glide.climb+=(climb-glide.climb)*k;
+  glide.ms+=(sp-glide.ms)*k;glide.turn+=(turn-glide.turn)*k;glide.climb+=(climb-glide.climb)*k;
   g[3]+=glide.turn*dt+angDiff(goal[3],g[3])*(1-Math.exp(-2.5*dt));
   const v=[Math.sin(g[3])*glide.ms,glide.climb,Math.cos(g[3])*glide.ms];
   /* the remaining error is removed through a second, softer spring, so corrections have no sudden start */
@@ -2141,11 +2146,15 @@ function mapAct(a){
   else if(t==='villa'){
     if(trn||driving||riding||ride||wheeling>=0||mnt||pas){toast('Get out first');return;}
     closeMap();endBond(true);if(zone>=0)$('c4').style.display='none';yaw=Math.PI;pitch=.22;goTo(VILLA.x,VILLA.z-17);hero.rotation.y=0;}
+  else if(t==='fl'){
+    if(trn||driving||riding||ride||wheeling>=0||mnt||pas){toast('Get off first');return;}
+    closeMap();if(zone>=0)leave();flOpen();if(!FL.on)return;FL.view=+v;flHud=1;
+    if(+v===4&&FL.ph!=='board'&&FL.ph!=='arrived'){FL.view=0;toast(L2('صالة الضيافة تنفتح بس من الطيارة واگفة بالمطار','The lounge opens only while parked'));}}
   else if(t==='stop'){setShared('dest',0);drawWorld();}
   else if(t==='in'){view.k=Math.min(4,view.k*1.6);drawWorld();}
   else if(t==='out'){view.k=Math.max(.3,view.k/1.6);drawWorld();}
 }
-['wcats','wlist','winfo','wtools'].forEach(id=>$(id).onclick=e=>{const a=e.target.dataset.a;if(a)mapAct(a);});
+['wcats','wlist','winfo','wtools','wair'].forEach(id=>$(id).onclick=e=>{const a=e.target.dataset.a;if(a)mapAct(a);});
 $('wsearch').oninput=drawList;
 $('wclose').onclick=closeMap;$('mapBtn').onclick=openMap;
 wmap.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vx:view.x,vz:view.z,moved:false};try{wmap.setPointerCapture(e.pointerId);}catch(_){}});
@@ -2213,9 +2222,10 @@ function drawMap(){
 }
 
 /* ---------- UPDATE ---------- */
-function collide(x,z,r){
-  for(const b of x>2500?(built[zoneOf(x,z)]||{walls:[]}).walls:boxes){const dx=x-b.x,dz=z-b.z,px=b.w+r-Math.abs(dx),pz=b.d+r-Math.abs(dz);if(px>0&&pz>0){if(px<pz)x+=Math.sign(dx)*px;else z+=Math.sign(dz)*pz;}}
-  for(const s of solids){const dx=x-s.x,dz=z-s.z,l=Math.hypot(dx,dz),m=s.r+r;if(l<m&&l>0){x=s.x+dx/l*m;z=s.z+dz/l*m;}}
+/* hop: high in a jump, so small things (furniture, short fences, rocks, cars) can be cleared; walls cannot */
+function collide(x,z,r,hop){
+  for(const b of x>2500?(built[zoneOf(x,z)]||{walls:[]}).walls:boxes){if(hop&&Math.min(b.w,b.d)<=.8&&Math.max(b.w,b.d)<=3.7)continue;const dx=x-b.x,dz=z-b.z,px=b.w+r-Math.abs(dx),pz=b.d+r-Math.abs(dz);if(px>0&&pz>0){if(px<pz)x+=Math.sign(dx)*px;else z+=Math.sign(dz)*pz;}}
+  for(const s of solids){if(hop&&s.r<=1.2)continue;const dx=x-s.x,dz=z-s.z,l=Math.hypot(dx,dz),m=s.r+r;if(l<m&&l>0){x=s.x+dx/l*m;z=s.z+dz/l*m;}}
   if(x<-1000){const u=Math.max(-59,Math.min(56,x+1600)),lim=Math.max(.3,halfW(u)-.55);x=u-1600;z=Math.max(-lim,Math.min(lim,z));}
   /* harbour rails: once on the pier or the gangway you cannot fall off it */
   if(x<-90&&S.x<-90&&S.x>-127&&Math.abs(S.z)<3&&y>.9){const w=S.x<-114?1.15:2.7;x=Math.max(-124,x);z=Math.max(-w,Math.min(w,x<-114?Math.max(-1.15,Math.min(1.15,z)):z));}
@@ -4197,13 +4207,16 @@ function wearUni(key,av,job){
 /* a full uniform is cut from the character's own body mesh, so it bends with every move on every character */
 const UNI=[null,[0xf4f7f8,0x2f8f8b,0x2fa39c,0x23706d],[0xf5f2ec,0x24262c,0xf5f2ec,0x24262c],[0x2c4374,0x131b31,0x2c4374,0x131b31],[0xc0702a,0x4a3322,0xc0702a,0x4a3322],[0x2f4a80,0x1c2030,0x2f4a80,0x1c2030],[0xfbfaf6,0x14204a,0xfbfaf6,0x14204a],[0x1f7a8c,0xe4572e,0xd6336c,0x1d3557]];
 /* swimwear and beach clothes: one overlay on the body; hems are decided per pixel so the edges are straight */
+/* the skin drawn by the swimwear takes its colour from the face texture itself (neck first), so the two match */
 function skinTone(M,o,female){
   const fallback=new T.Color(female?0xc9a08c:0xb08a76);
-  try{const img=M.body.map&&M.body.map.image,uv=o.geometry.attributes.uv,si=o.geometry.attributes.skinIndex,sw=o.geometry.attributes.skinWeight;if(!img||!uv)return fallback;
-    const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(img,0,0,256,256);const px=g.getImageData(0,0,256,256).data,found=[];
-    for(let i=0;i<uv.count;i++){if(sw.getX(i)<.7||!/Hand|Finger/.test(o.skeleton.bones[si.getX(i)].name))continue;
-      const u=((uv.getX(i)%1)+1)%1,v0=((uv.getY(i)%1)+1)%1,v=M.body.map.flipY?1-v0:v0,k=((v*255|0)*256+(u*255|0))*4;if(px[k]>60&&px[k]>px[k+2])found.push([px[k],px[k+1],px[k+2]]);}
-    if(found.length<8)return fallback;found.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);const m=found[found.length*.55|0];return new T.Color(m[0]/255,m[1]/255,m[2]/255);
+  try{let face=null;M.model.traverse(q=>{const t=q.isSkinnedMesh&&!q.userData.uni&&q.material.map&&q.material.map.image;if(t&&/_h\.jpg/.test(t.src||''))face=q;});
+    const src=face||o,map=src.material.map||M.body.map,img=map&&map.image,uv=src.geometry.attributes.uv,si=src.geometry.attributes.skinIndex,sw=src.geometry.attributes.skinWeight;if(!img||!uv)return fallback;
+    const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.drawImage(img,0,0,512,512);const px=g.getImageData(0,0,512,512).data;
+    const pick=re=>{const found=[];for(let i=0;i<uv.count;i++){if(sw.getX(i)<.5||!re.test(src.skeleton.bones[si.getX(i)].name))continue;
+      const u=((uv.getX(i)%1)+1)%1,v0=((uv.getY(i)%1)+1)%1,v=map.flipY?1-v0:v0,k=((v*511|0)*512+(u*511|0))*4;if(px[k]>80&&px[k]>px[k+1]&&px[k+1]>=px[k+2])found.push([px[k],px[k+1],px[k+2]]);}return found;};
+    let found=face?pick(/Neck/):[];if(found.length<20)found=pick(face?/Head|Neck|MJaw|Cheek/:/Hand|Finger/);
+    if(found.length<8)return fallback;found.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);const m=found[found.length*.6|0];return new T.Color(m[0]/255,m[1]/255,m[2]/255);
   }catch(e){return fallback;}
 }
 function smoothNormals(geo){
@@ -4237,6 +4250,8 @@ function swimCloth(M,o,female,job,out){
     v.set(pos.getX(i),pos.getY(i),pos.getZ(i));
     const a=arm[side>=0?0:1],dir=a.h.clone().sub(a.s).normalize();
     attr[i*4]=cover/(tot||1);attr[i*4+1]=armW/(tot||1);attr[i*4+2]=v.clone().sub(a.e).dot(dir)/leg;attr[i*4+3]=(hOf(v)-K)/leg;
+    /* the old sleeve cuff sits on the hand bone: up to the wrist it is bare skin, never the old cuff */
+    {const b=arm[v.distanceTo(arm[0].h)<v.distanceTo(arm[1].h)?0:1],ax=b.h.clone().sub(b.e),wr=ax.length()/leg,al=v.clone().sub(b.e).dot(ax.normalize())/leg;if(v.distanceTo(b.h)/leg<.2&&al<wr+.03){attr[i*4]=1;attr[i*4+1]=1;attr[i*4+2]=al;}}
     d.subVectors(v,pelvis);more[i*2]=d.dot(right)/leg;more[i*2+1]=d.dot(front)/leg;
     spot.set([v.x/leg,v.y/leg,v.z/leg],i*3);
     /* the clothes underneath are loose: draw arms and legs in toward their bones so they read as limbs */
@@ -4244,6 +4259,10 @@ function swimCloth(M,o,female,job,out){
       const seg=limbs[q[1]+q[2]];if(!seg)return;ab.subVectors(seg[1],seg[0]);const t=Math.max(0,Math.min(1,d.subVectors(v,seg[0]).dot(ab)/ab.lengthSq()));d.copy(seg[0]).addScaledVector(ab,t).sub(v);const r=d.length()||1;rx-=d.x/r*w/(tot||1);ry-=d.y/r*w/(tot||1);rz-=d.z/r*w/(tot||1);limbW+=w/(tot||1);d.multiplyScalar(seg[2]*w/(tot||1));dx+=d.x;dy+=d.y;dz+=d.z;});
     /* limbs are lit as round limbs, whatever pockets and seams the old clothes had */
     const k=Math.min(.85,limbW),ex=round[i*3]*(1-k)+rx*k,ey=round[i*3+1]*(1-k)+ry*k,ez=round[i*3+2]*(1-k)+rz*k,el=Math.hypot(ex,ey,ez)||1;round[i*3]=ex/el;round[i*3+1]=ey/el;round[i*3+2]=ez/el;
+    /* the sleeve cuff stands out from the wrist: draw it in to a wrist's thickness and light it as round skin */
+    if(!beachSet&&attr[i*4+1]>.5){const b=arm[v.distanceTo(arm[0].h)<v.distanceTo(arm[1].h)?0:1],ax=b.h.clone().sub(b.e),len=ax.length();ax.divideScalar(len);const t=v.clone().sub(b.e).dot(ax);
+      if(t>len-.3*leg&&t<len+.04*leg){const q=b.e.clone().addScaledVector(ax,t),rd=v.clone().sub(q),r=rd.length()||1,max=leg*(.072+.03*Math.max(0,Math.min(1,(len-t)/(.3*leg))));rd.divideScalar(r);
+        const nr=Math.min(r,max);dx=q.x+rd.x*nr-v.x;dy=q.y+rd.y*nr-v.y;dz=q.z+rd.z*nr-v.z;round[i*3]=rd.x;round[i*3+1]=rd.y;round[i*3+2]=rd.z;}}
     let loose=1;if(beachSet){const h=(hOf(v)-K)/leg,smooth_=(a_,b_,x_)=>{const t=Math.max(0,Math.min(1,(x_-a_)/(b_-a_)));return t*t*(3-2*t);};
       loose=attr[i*4+1]>.5?(attr[i*4+2]<(female?-.45:-.2)?3:1):1+2.2*smooth_(female?.4:.29,female?.5:.39,h)*(1-smooth_(1.02,1.14,h))+(female?0:.8*smooth_(1.08,1.2,h)*(1-smooth_(nk-.2,nk-.05,h)));}
     lift[i*3]=v.x+dx+nor.getX(i)*push*loose;lift[i*3+1]=v.y+dy+nor.getY(i)*push*loose;lift[i*3+2]=v.z+dz+nor.getZ(i)*push*loose;
@@ -4253,13 +4272,14 @@ function swimCloth(M,o,female,job,out){
   /* while this is worn, the covered part of the old clothes is not drawn, so nothing pokes through */
   if(geo.index){const ix=geo.index.array,keep=[];for(let i=0;i<ix.length;i+=3)if(attr[ix[i]*4]<.5||attr[ix[i+1]*4]<.5||attr[ix[i+2]*4]<.5)keep.push(ix[i],ix[i+1],ix[i+2]);
     const trim=new T.BufferGeometry();for(const k in geo.attributes)trim.setAttribute(k,geo.attributes[k]);trim.setIndex(keep);out.trims=out.trims||[];out.trims.push({mesh:o,full:geo,trim});}
-  const col=h=>new T.Color(h).convertSRGBToLinear();
+  /* same colour pipeline as the face (raw texture values, no tone mapping), or the skin will not match it */
+  const col=h=>new T.Color(h);
   /* main colour, shorts colour, pattern colour */
   const look=beachSet?(female?[0xd9668a,0xe9e1d2,0xf4d9df]:[0x5b8fa8,0x8a7a5c,0xe8e2d4]):(female?[0x0f7c8c,0x0f7c8c,0x0f7c8c]:[0x14539a,0x14539a,0x7fd0f0]);
-  const mat=hq(new T.MeshStandardMaterial({color:0xffffff,roughness:.72,skinning:true,side:M.body.side}),.45);
-  const glow=M.body.emissive?M.body.emissive.r*(M.body.emissiveIntensity===undefined?1:M.body.emissiveIntensity):.1,base=mat.onBeforeCompile;
-  mat.onBeforeCompile=s=>{base(s);
-    Object.assign(s.uniforms,{cMain:{value:col(look[0])},cShort:{value:col(look[1])},cPat:{value:col(look[2])},cSkin:{value:skinTone(M,o,female).convertSRGBToLinear()},
+  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.72,skinning:true,side:M.body.side});
+  const glow=M.body.emissive?M.body.emissive.r*(M.body.emissiveIntensity===undefined?1:M.body.emissiveIntensity):.1;
+  mat.onBeforeCompile=s=>{
+    Object.assign(s.uniforms,{cMain:{value:col(look[0])},cShort:{value:col(look[1])},cPat:{value:col(look[2])},cSkin:{value:skinTone(M,o,female)},
       uFem:{value:female?1:0},uBeach:{value:beachSet?1:0},uNeck:{value:(hOf(neck)-K)/leg},uFoot:{value:(hOf(foot)-K)/leg},uGlow:{value:glow}});
     s.vertexShader='attribute vec4 cl;attribute vec2 cm;attribute vec3 cp;varying vec4 vCl;varying vec2 vCm;varying vec3 vCp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCl=cl;vCm=cm;vCp=cp;');
     s.fragmentShader='uniform vec3 cMain,cShort,cPat,cSkin;uniform float uFem,uBeach,uNeck,uFoot,uGlow;varying vec4 vCl;varying vec2 vCm;varying vec3 vCp;float gSkin=0.;\n'+s.fragmentShader
@@ -4286,7 +4306,7 @@ else if(uBeach>.5){float hem=uFem>.5?.47:.36;c*=1.-.3*(1.-arm)*smoothstep(.1,0.,
 if(uBeach>.5&&h<uFoot-.02)c=vec3(.75,.72,.68);
 if(uBeach>.5&&h<uFoot-.14)c=vec3(.25,.17,.11);
 diffuseColor.rgb=c;}`)
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=gSkin>.5?.52:.9;')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=gSkin>.5?.7:.9;')
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uGlow;');
   };
   mat.customProgramCacheKey=()=>'beachwear';
@@ -4387,9 +4407,9 @@ const inPool=(u,w)=>u>-4&&u<12&&Math.abs(w)<5;
 function shipHeight(x,z){const u=x-SX,w=z-SZ;if(u<-60||u>62||Math.abs(w)>halfW(u))return-5;if(u>=34&&u<=46&&Math.abs(w)<=6)return BY;if(u>30&&u<34&&Math.abs(w)<=2.2)return DY+(u-30)/4*(BY-DY);return inPool(u,w)?4.9:DY;}
 const aboard=()=>zone<0?S.x<-1000:!!(ROOMS[zone]&&ROOMS[zone].ship);
 let shipCap=0,peerCap=0,atHelm=false,fromShore=null;
-const SHIP={n:0,own:'',x:150,z:0,h:0,v:0,at:0,tx:0,tz:0,th:0,tv:0,fw:0,film:0,ft:0,ev:0,score:0};
+const SHIP={n:0,own:'',x:0,z:0,h:0,v:0,at:0,tx:0,tz:0,th:0,tv:0,fw:0,film:0,ft:0,ev:0,score:0};
 const PORTS=[{n:'مرسى سوجي',en:'Souji harbour',x:0,z:0,k:'harbour'},{n:'جزيرة النخيل',en:'Palm island',x:700,z:180,k:'palm'},{n:'منارة القمر',en:'Moon lighthouse',x:1050,z:-560,k:'light'},{n:'خليج الجليد',en:'Ice bay',x:250,z:-850,k:'ice'},{n:'مدينة الأنوار',en:'City of lights',x:-620,z:-300,k:'city'}];
-let shipPort=1,shipArrived=0;
+let shipPort=1,shipArrived=0,peerOnShip=false;
 const sm=(c,r,m)=>hq(new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:r,metalness:m||0}),1);
 const glow=c=>new T.MeshBasicMaterial({color:new T.Color(c)});
 const SM={black:sm(0x14161c,.35,.4),red:sm(0x8e1f22,.5,.2),white:sm(0xf5f1e8,.45),gold:sm(0xe6b64a,.25,.85),wood:sm(0x8a5a32,.55),dwood:sm(0x4a2c18,.45),funnel:sm(0xd98a3a,.35,.3),velvet:sm(0x8c1430,.85),cloth:sm(0xfbf6ee,.8),steel:sm(0xc8d0da,.2,.9),green:sm(0x2f7d4f,.8),blue:sm(0x1d4f8c,.5),pink:sm(0xe8628f,.5),choc:sm(0x4b2416,.6),
@@ -4490,6 +4510,20 @@ const portG=PORTS.map(p=>{const g=new T.Group();seaG.add(g);const isle=(r,c)=>{c
 function placeSea(){const c=Math.cos(SHIP.h),s=Math.sin(SHIP.h);PORTS.forEach((p,i)=>{const dx=p.x-SHIP.x,dz=p.z-SHIP.z,u=dx*c+dz*s,w=-dx*s+dz*c,d=Math.hypot(u,w),g=portG[i];
   /* far places are drawn smaller on the horizon so there is always somewhere to aim for */
   const k=d>210?210/d:1;g.position.set(SX+u*k,0,SZ+w*k+(k===1&&Math.abs(u)<110&&Math.abs(w)<80?(w<0?-80:80)-w:0));g.scale.setScalar(Math.max(.22,k));g.rotation.y=-SHIP.h;g.children[g.children.length-1].rotation.y=Math.atan2(-u,-w)+SHIP.h;});}
+/* the quay the ship is moored to: it falls behind as you sail away */
+const quayG=new T.Group();seaG.add(quayG);
+(function(){
+  const stone=sm(0x9a9186,.9),edge=sm(0x6d665c,.9),W=(w,h,d,m,x,y,z)=>mesh(box(w,h,d),m,x,y,z,quayG,false);
+  W(150,3,16,stone,0,1.5,25);W(150,.4,.7,edge,0,3.1,17);
+  for(let x=-70;x<=70;x+=10){mesh(cyl(.35,.45,.9,10),SM.black,x,3.45,18,quayG,false);mesh(cyl(.5,.5,2.6,10),SM.dwood,x+5,.6,16.6,quayG,false);}
+  for(let x=-60;x<=60;x+=24){mesh(cyl(.12,.16,6,8),SM.black,x,6,22,quayG,false);mesh(ball(.45),SM.lamp,x,9.2,22,quayG,false);}
+  [-52,-26,30,56].forEach((x,i)=>{W(18,8+i%2*3,7,i%2?SM.white:SM.funnel,x,7+i%2*1.5,30);W(19,.8,8,SM.red,x,11.4+i%2*3,30);for(let k=-6;k<=6;k+=4)W(2,2.4,.2,SM.blue,x+k,5.6,26.4);});
+  W(2,18,2,SM.funnel,4,12,29);W(2,1.4,18,SM.funnel,4,21,22);mesh(cyl(.05,.05,9,6),SM.black,4,16,14,quayG,false);
+  for(let i=0;i<14;i++)W(2.2,1.6,2.2,[SM.wood,SM.velvet,SM.blue,SM.green][i%4],-14+i%7*2.6,3.8+(i>6?1.6:0),27);
+  [-44,-8,40].forEach(x=>{const r=W(.14,.14,10,SM.wood,x,3.6,13);r.rotation.x=-.12;});
+  sign('مرسى سوجي ⚓',16,quayG,-4,13,24,Math.PI);
+})();
+function placeQuay(){const c=Math.cos(SHIP.h),s=Math.sin(SHIP.h),dx=-SHIP.x,dz=-SHIP.z,d=Math.hypot(dx,dz);quayG.visible=d<320;quayG.position.set(SX+dx*c+dz*s,0,SZ-dx*s+dz*c);quayG.rotation.y=SHIP.h;portG[0].visible=!quayG.visible;}
 /* dolphins and whale */
 const dolphins=[0,1,2,3].map(i=>{const g=new T.Group();scene.add(g);g.visible=false;const b=mesh(new T.SphereGeometry(.5,16,10),sm(0x5f7f99,.25,.2),0,0,0,g,false);b.scale.set(2.4,.8,.7);const f=mesh(new T.ConeGeometry(.22,.6,8),b.material,0,.5,0,g,false);f.rotation.z=.5;const t=mesh(box(.3,.08,.8),b.material,-1.3,0,0,g,false);return g;});
 const whale=(()=>{const g=new T.Group();scene.add(g);g.visible=false;const m=sm(0x2c3e55,.4);const b=mesh(new T.SphereGeometry(1,24,14),m,0,0,0,g,false);b.scale.set(9,2.6,3);const t=mesh(box(2.4,.4,6),m,-10,1.4,0,g,false);for(let i=0;i<14;i++)mesh(ball(.18+i%3*.08),SM.glass,5+Math.sin(i)*.5,3+i*.35,Math.cos(i*2)*.6,g,false);return g;})();
@@ -4587,8 +4621,10 @@ deckSeats.forEach(s=>deckAt(s.u,s.w,()=>'Sit',()=>{S.x=SX+s.u;S.z=SZ+s.w;hero.ro
 /* --- boarding, helm, menu --- */
 function shipBoard(){
   if(trn||mnt||pas||driving||riding||ride||wheeling>=0){toast('Get off first');return;}if(aboard())return;
-  if(zone>=0)leave();fromShore=[-88,0];endBond(true);offer=null;audio();pitch=.3;goTo(SX-20,SZ+8.4);yaw=Math.PI*1.5+.45;horn();
-  toast(L2('أهلاً بيكم على سفينة سوجي ⚓ الدفة فوگ گدام','Welcome aboard! The helm is up at the front'));buttons();
+  if(zone>=0)leave();fromShore=[-88,0];endBond(true);
+  /* boarding from the harbour: unless your partner is already out sailing it, the ship is moored there, standing still */
+  if(!(peer&&peerOnShip)){Object.assign(SHIP,{x:0,z:0,h:0,v:0,at:0,own:MY_ID});SHIP.n++;shipPort=1;shipArrived=0;sendT=9;}offer=null;audio();pitch=.3;goTo(SX-20,SZ+8.4);yaw=Math.PI*1.5+.45;horn();
+  toast(Math.hypot(SHIP.x,SHIP.z)<60&&SHIP.v<1?L2('السفينة واگفة بالميناء ⚓ صعد للدفة گدام وسوقها','The ship is moored. Take the helm to sail'):L2('أهلاً بيكم على سفينة سوجي ⚓ الدفة فوگ گدام','Welcome aboard! The helm is up at the front'));buttons();
 }
 function shipLeave(){if(!aboard())return;atHelm=false;shipCap=0;const p=fromShore||[0,-40];if(zone>=0)zone=-1,sky.visible=sea.visible=true,scene.background=null;goTo(p[0],p[1]);buttons();}
 function helmTake(){atHelm=true;emote='';SHIP.n++;SHIP.own=MY_ID;shipCap=1;camMode=camMode;yaw=Math.PI*1.5;pitch=.2;sendT=9;chime();buttons();toast(L2('انت القبطان ⚓ العصا يمين ويسار للتوجيه، فوگ للسرعة','You are the captain: stick steers and sets speed'));}
@@ -4611,7 +4647,7 @@ function shipSend(){return[SHIP.n,SHIP.own,+SHIP.x.toFixed(1),+SHIP.z.toFixed(1)
 let shipSeen='';
 function shipReceive(m,id){
   if(!Array.isArray(m)||m.length!==12||typeof m[1]!=='string'||m[1].length>40||!m.every((v,i)=>i===1||Number.isFinite(v)))return;
-  const[n,own,x,z,h,v,fw,film,ft,cap,on,score]=m,first=shipSeen!==id;peerCap=cap&&on?1:0;
+  const[n,own,x,z,h,v,fw,film,ft,cap,on,score]=m,first=shipSeen!==id;peerCap=cap&&on?1:0;peerOnShip=!!on;
   if(n>SHIP.n||n===SHIP.n&&n>0&&own<SHIP.own){SHIP.n=n;SHIP.own=own;SHIP.x=x;SHIP.z=z;SHIP.h=h;SHIP.v=v;if(atHelm&&own!==MY_ID){atHelm=false;setTimeout(buttons,0);toast(L2('شريكك أخذ الدفة','Your partner took the helm'));}}
   if(own===SHIP.own&&own===id){SHIP.tx=x;SHIP.tz=z;SHIP.th=h;SHIP.tv=Math.max(0,Math.min(14,v));SHIP.at=performance.now();}
   if(fw>SHIP.fw){SHIP.fw=fw;if(!first&&aboard())fwShow();}
@@ -4654,7 +4690,7 @@ function shipStep(dt,ix,iy){
   if(theirs){const age=(performance.now()-SHIP.at)/1000,wx=SHIP.tx+Math.cos(SHIP.th)*SHIP.tv*age,wz=SHIP.tz+Math.sin(SHIP.th)*SHIP.tv*age,q=Math.min(1,dt*2);SHIP.v=SHIP.tv;SHIP.h+=angDiff(SHIP.th,SHIP.h)*q;if(Math.hypot(wx-SHIP.x,wz-SHIP.z)>40){SHIP.x=wx;SHIP.z=wz;}else{SHIP.x+=Math.cos(SHIP.h)*SHIP.v*dt+(wx-SHIP.x)*q;SHIP.z+=Math.sin(SHIP.h)*SHIP.v*dt+(wz-SHIP.z)*q;}}
   else{if(atHelm){SHIP.v+=iy*3*dt;if(held.a)SHIP.v+=3*dt;if(held.b)SHIP.v-=5*dt;SHIP.h+=ix*.22*dt*Math.min(1,.25+SHIP.v/6);}SHIP.v=Math.max(0,Math.min(14,SHIP.v));SHIP.x+=Math.cos(SHIP.h)*SHIP.v*dt;SHIP.z+=Math.sin(SHIP.h)*SHIP.v*dt;}
   helmWheel.children.length&&(helmWheel.rotation.z+=atHelm?ix*dt*2.5:0);
-  placeSea();U.sail.value.x+=SHIP.v*dt;wakeTex.offset.y-=SHIP.v*dt*.03;wake.forEach(m=>m.material.opacity=Math.min(.85,SHIP.v/8));
+  placeSea();placeQuay();U.sail.value.x+=SHIP.v*dt;wakeTex.offset.y-=SHIP.v*dt*.03;wake.forEach(m=>m.material.opacity=Math.min(.85,SHIP.v/8));
   const p=PORTS[shipPort],dist=Math.hypot(p.x-SHIP.x,p.z-SHIP.z);
   if(dist<130&&!shipArrived){shipArrived=1;fwShow();horn();toast(L2('وصلتوا '+p.n+' 🎉','You reached '+p.en));}
   if(hoop){hoop.t+=dt*1.2;const t=Math.min(1,hoop.t),a=hoop.from,b=hoop.to;ball_.position.set(a.x+(b.x-a.x)*t+(hoop.hit?0:t*t*.7),a.y+(b.y-a.y)*t+Math.sin(t*Math.PI)*2.2-(hoop.t>1?(hoop.t-1)*5:0),a.z+(b.z-a.z)*t);
@@ -4717,7 +4753,7 @@ function shoreStep(dt){
   const out=zone<0&&S.x>-1000,r=Math.hypot(S.x,S.z),nearBeach=out&&r>62&&r<150,nearPort=out&&Math.hypot(S.x+115,S.z)<120;
   moored.visible=out&&Math.hypot(S.x+130,S.z)<260;
   /* reaching the top of the gangway takes you aboard, no button needed */
-  if(out&&S.x<-119&&S.x>-127&&Math.abs(S.z)<1.8&&y>2.5&&!trn&&!mnt&&!pas&&!driving&&!riding&&!ride&&wheeling<0){shipBoard();return;}
+  if(out&&(S.x<-119&&y>2.5||S.x<-112&&air)&&S.x>-127&&Math.abs(S.z)<2.4&&!trn&&!mnt&&!pas&&!driving&&!riding&&!ride&&wheeling<0){shipBoard();return;}
   if(nearBeach&&!shore&&level()!=='low')shore=(LITE?[3]:[2,9,14]).map(id=>{const a=makeAvatar(true);a.root.visible=false;setReal(a,id);return a;});
   if(shore)shore.forEach((a,i)=>{a.root.visible=nearBeach;if(!nearBeach)return;const base=Math.atan2(S.z,S.x),ang=Math.round(base/.7)*.7+(i-1)*.14+Math.sin(time*.12+i*2)*.08,rr=coastR(ang)+7+i*2.5,dir=Math.cos(time*.12+i*2)>0?1:-1;
     a.root.position.set(Math.cos(ang)*rr,0,Math.sin(ang)*rr);a.root.rotation.set(0,Math.atan2(-Math.sin(ang)*dir,Math.cos(ang)*dir),0);swimAt(a.root,a,i!==1,-.05);});
@@ -4872,11 +4908,12 @@ function babyReceive(m,id){
 function babyStep(dt){
   const show=B.born&&playing;let act=B.act&&BABY_ACTS[B.act]&&(Date.now()-B.actAt)/1000<BABY_ACTS[B.act].d?B.act:'';
   const mine=B.hold===myRole(),holder=B.hold<0?null:mine?hero:peer&&buddy.root.visible?buddy.root:null;
-  baby.visible=!!(show&&(B.hold<0||holder)&&!(mine&&camMode===0));crib.visible=!!(show&&B.hold<0);
+  baby.visible=!!(show&&(B.hold<0||holder));crib.visible=!!(show&&B.hold<0);
   if(!show)return;
   if(holder){
     const h=holder.rotation.y,av=mine?me:buddy,f=hA.set(Math.sin(h),0,Math.cos(h)),r=hB.set(Math.cos(h),0,-Math.sin(h));
-    chestAt(av,baby.position).addScaledVector(f,(mine?emote:peer&&peer.emote)==='sit'?.4:.31);baby.position.y-=.22;baby.rotation.set(0,h,0);
+    /* held up on the left shoulder, so whoever carries him can see his head from behind */
+    const sit=(mine?emote:peer&&peer.emote)==='sit';chestAt(av,baby.position).addScaledVector(f,sit?.4:.2).addScaledVector(r,sit?0:.17);baby.position.y-=sit?.22:.1;baby.rotation.set(0,h,0);
     const under=baby.position.clone().addScaledVector(r,.07).addScaledVector(f,.02),back=baby.position.clone().addScaledVector(r,-.14).addScaledVector(f,-.04);under.y+=.05;back.y+=.23;
     reach(av,[back,under]);
   }else{crib.position.set(B.x,B.y,B.z);baby.position.set(B.x,B.y+.6,B.z);baby.rotation.set(0,0,0);}
@@ -5039,7 +5076,9 @@ function shareShapes(dt){
 const AIRPORTS=[{n:'مطار مدينة سوجي',en:'Souji City',x:0,z:0,c:0x5c9e4a},{n:'مطار بغداد',en:'Baghdad',x:3000,z:700,c:0xc8b070},{n:'مطار البصرة',en:'Basra',x:900,z:2900,c:0x88a860},{n:'مطار أربيل',en:'Erbil',x:-1900,z:1700,c:0x6f9a58}];
 const PAX=24;
 const FL={on:false,n:0,own:'',ph:'board',from:0,to:1,x:0,y:0,z:0,h:Math.PI/2,v:0,pax:0,view:0,pit:0,roll:0,auto:0,sink:0,t:0,at:0,tx:0,ty:0,tz:0,th:0};
-let flW=null,flStick=[0,0],flGas=0,flBrake=0,flPeer=null,flPeerWas=false;
+/* flHelp: the computer flies and lands whenever nobody is touching the stick */
+let flW=null,flStick=[0,0],flHelp=1,flIdle=9,flPeer=null,flPeerWas=false;
+try{flHelp=localStorage.getItem('elyndra-flhelp')==='0'?0:1;}catch(e){}
 const flLog=load('elyndra-flights',{n:0});
 /* freeze a posed character into an ordinary mesh: realistic people that cost almost nothing to repeat */
 function flBake(a,p){
@@ -5246,11 +5285,11 @@ function flDispose(){
 const flNearest=()=>{let b=-1,d=1e9;AIRPORTS.forEach((a,i)=>{const q=Math.hypot(FL.x-a.x,FL.z-a.z);if(q<d){d=q;b=i;}});return{i:b,d};};
 const flOnRunway=()=>AIRPORTS.findIndex(a=>Math.abs(FL.x-a.x)<310&&Math.abs(FL.z-a.z)<26);
 const flMine=()=>FL.own===MY_ID;
-function flGate(from){const a=AIRPORTS[from];Object.assign(FL,{ph:'board',from,to:from===FL.to?(from+1)%AIRPORTS.length:FL.to,x:a.x-200,y:0,z:a.z,h:Math.PI/2,v:0,pax:0,pit:0,roll:0,auto:0,t:0});}
+function flGate(from){const a=AIRPORTS[from];Object.assign(FL,{ph:'board',from,to:from===FL.to?(from+1)%AIRPORTS.length:FL.to,x:a.x-200,y:0,z:a.z,h:Math.PI/2,v:0,pax:0,pit:0,roll:0,auto:0,t:0,tv:62});}
 function flOpen(){
   if(FL.on)return;if(trn||mnt||pas||driving||riding||ride||wheeling>=0){toast('Get off first');return;}
   audio();endBond(true);offer=null;emote='';if(!flW)flW=flModel();
-  FL.on=true;$('fly').parentElement.classList.add('inflight');flStick=[0,0];flGas=flBrake=0;
+  FL.on=true;$('fly').parentElement.classList.add('inflight');flStick=[0,0];flIdle=9;FL.tv=FL.tv||62;
   if(peer&&flPeer){flAdopt(flPeer);toast(L2('صعدت ويه '+peer.name+' كابتن ثاني 👨‍✈️','You joined as second captain'));}
   else{FL.own=MY_ID;FL.n++;FL.view=0;flGate(FL.from);toast(L2('أهلاً كابتن! الركاب دا يصعدون ✈️','Welcome, captain. Boarding now'));}
   $('fly').style.display='block';chime();sendT=9;
@@ -5259,6 +5298,9 @@ function flClose(){if(!FL.on)return;FL.on=false;$('fly').style.display='none';$(
 function flSend(){return FL.on?[FL.n,FL.own,FL.ph,FL.from,FL.to,+FL.x.toFixed(1),+FL.y.toFixed(1),+FL.z.toFixed(1),+FL.h.toFixed(3),+FL.v.toFixed(1),+FL.pax.toFixed(1),FL.auto?1:0]:null;}
 function flAdopt(m){
   const snapNow=m.ph!==FL.ph||Math.hypot(m.x-FL.x,m.z-FL.z)>150;
+  const now=performance.now(),span=(now-FL.at)/1000;
+  FL.tvy=snapNow||span>1?0:(FL.tvy||0)+(Math.max(-22,Math.min(22,(m.y-FL.ty)/Math.max(.08,span)))-(FL.tvy||0))*.35;
+  if(!snapNow&&span>.05&&span<1&&m.v>5)FL.pace=(FL.pace||1)+(Math.max(.15,Math.min(1.1,Math.hypot(m.x-FL.tx,m.z-FL.tz)/span/m.v))-(FL.pace||1))*.2;else if(snapNow)FL.pace=1;
   Object.assign(FL,{n:m.n,own:m.own,ph:m.ph,from:m.from,to:m.to,pax:m.pax,auto:m.auto,tx:m.x,ty:m.y,tz:m.z,th:m.h,v:m.v,at:performance.now()});
   if(snapNow){FL.x=m.x;FL.y=m.y;FL.z=m.z;FL.h=m.h;}
 }
@@ -5275,10 +5317,11 @@ function flSim(dt){
   if(FL.ph==='arrived'){FL.pax=Math.max(0,FL.pax-dt*1.8);return;}
   if(FL.ph==='roll'){FL.y=0;FL.v=Math.max(0,FL.v-16*dt);FL.h+=flTurn(Math.PI/2,FL.h)*Math.min(1,dt*2);const a=AIRPORTS[FL.from];FL.z+=(a.z-FL.z)*Math.min(1,dt);FL.x=Math.min(a.x+300,FL.x+FL.v*dt);
     if(FL.v<.5){FL.ph='arrived';flLog.n++;keep('elyndra-flights',flLog);chime();toast(L2((FL.sink<9?'هبوط حريري! 👏 ':'وصلتوا بالسلامة ')+'رحلة رقم '+flLog.n+' خلصت ✈️','Flight '+flLog.n+' complete'));sendT=9;}return;}
-  let turn=flStick[0],climb=flStick[1];const hands=Math.abs(turn)>.2||Math.abs(climb)>.2;
+  const soft=v=>Math.abs(v)<.18?0:Math.sign(v)*Math.pow((Math.abs(v)-.18)/.82,1.5);
+  let turn=soft(flStick[0]),climb=soft(flStick[1]);const hands=!!(turn||climb);flIdle=hands?0:flIdle+dt;
   const air=FL.y>.3;
   if(FL.ph==='land'){
-    if(hands||flGas){FL.ph='fly';toast(L2('رجعت القيادة إلكم','You have control'));}
+    if(hands){FL.ph='fly';toast(L2('رجعت القيادة إلكم','You have control'));}
     else{const lined=FL.x<A.x-230&&FL.x>A.x-1300&&Math.abs(FL.z-A.z)<70||FL.final;FL.final=lined;
       const gx=lined?FL.x+140:A.x-1000,gz=A.z,want=Math.atan2(gx-FL.x,gz-FL.z),e=flTurn(want,FL.h);FL.h+=Math.max(-.8*dt,Math.min(.8*dt,e));FL.roll+=(Math.max(-.4,Math.min(.4,-e))-FL.roll)*Math.min(1,dt*3);
       const ty=lined?Math.max(0,Math.min(80,(A.x-170-FL.x)*.11)):80,dy=Math.max(-16*dt,Math.min(16*dt,ty-FL.y));FL.y=Math.max(0,FL.y+dy);FL.sink=5;FL.pit+=((dy<0?.05:-.08)-FL.pit)*Math.min(1,dt*2);
@@ -5289,13 +5332,14 @@ function flSim(dt){
       return;}
   }
   FL.final=false;
-  if(flGas)FL.v+=14*dt;if(flBrake)FL.v-=16*dt;
-  if(!air&&!flBrake&&FL.v<52)FL.v+=9*dt; /* take-off power is automatic once the door is shut */
+  if(!air)FL.v+=9*dt; /* take-off is automatic once the door is shut */
+  else FL.v+=Math.max(-14*dt,Math.min(14*dt,FL.tv-FL.v)); /* one tap picks a speed and it stays */
   FL.v=Math.max(air?38:0,Math.min(95,FL.v));
-  if(FL.auto&&hands){FL.auto=0;}
-  if(FL.auto&&air){const want=Math.atan2(A.x-700-FL.x,A.z-FL.z);turn=-Math.max(-1,Math.min(1,flTurn(want,FL.h)*2));climb=Math.max(-1,Math.min(1,(90-FL.y)/20));FL.v+=(80-FL.v)*Math.min(1,dt*.4);}
-  if(!air&&FL.v>46&&!flBrake&&climb>-.2){const k=flOnRunway();if(k>=0&&FL.ph==='fly'&&!FL.landed)FL.y=.35;}
-  if(FL.y>0){FL.h-=turn*.55*dt;const rate=!FL.auto&&!hands&&FL.y<40&&FL.t<9?8:climb*22;FL.y=Math.min(260,FL.y+rate*dt);FL.sink=Math.max(0,-rate);FL.pit+=((rate>0?-.16:rate<0?.1:0)-FL.pit)*Math.min(1,dt*3);FL.roll+=(turn*.45-FL.roll)*Math.min(1,dt*4);}
+  if(hands)FL.auto=0;else if(flHelp&&air&&FL.ph==='fly'&&flIdle>2)FL.auto=1;
+  if(FL.auto&&flHelp&&air&&FL.ph==='fly'&&Math.hypot(A.x-FL.x,A.z-FL.z)<1300&&FL.t>8){FL.ph='land';FL.auto=0;sendT=9;toast(L2('🛬 دا ننزل وحدنا','Landing automatically'));}
+  if(FL.auto&&air){const want=Math.atan2(A.x-700-FL.x,A.z-FL.z);turn=-Math.max(-1,Math.min(1,flTurn(want,FL.h)*2));climb=Math.max(-1,Math.min(1,(90-FL.y)/20));}
+  if(!air&&FL.v>46&&climb>-.2){const k=flOnRunway();if(k>=0&&FL.ph==='fly'&&!FL.landed)FL.y=.35;}
+  if(FL.y>0){FL.h-=turn*.42*dt;const rate=!FL.auto&&!hands&&FL.y<40&&FL.t<9?8:climb*22;FL.y=Math.min(260,FL.y+rate*dt);FL.sink=Math.max(0,-rate);FL.pit+=((rate>0?-.16:rate<0?.1:0)-FL.pit)*Math.min(1,dt*3);FL.roll+=(turn*.45-FL.roll)*Math.min(1,dt*4);}
   else{FL.h-=turn*.3*dt*Math.min(1,FL.v/10);FL.pit*=.9;FL.roll*=.9;}
   FL.x=Math.max(-4000,Math.min(5500,FL.x+Math.sin(FL.h)*FL.v*dt));FL.z=Math.max(-3000,Math.min(5500,FL.z+Math.cos(FL.h)*FL.v*dt));
   if(air&&FL.y<=.3){const k=flOnRunway();
@@ -5307,8 +5351,8 @@ function flAction(){
   if(!flMine())return{t:L2('🕹️ استلم القيادة','Take control'),run(){FL.own=MY_ID;FL.n++;sendT=9;}};
   if(FL.ph==='board')return FL.pax>=PAX-.1?{t:L2('🛫 سكّر الباب وأقلع','Close the door and take off'),run(){FL.ph='fly';FL.t=0;FL.pax=PAX;horn();sendT=9;}}:{t:L2('الركاب دا يصعدون… '+(FL.pax|0)+'/'+PAX,'Boarding '+(FL.pax|0)+'/'+PAX),run(){}};
   if(FL.ph==='arrived')return FL.pax<.1?{t:L2('🎫 الرحلة الجاية','Next flight'),run(){flGate(FL.from);FL.n++;sendT=9;}}:{t:L2('الركاب دا ينزلون… '+Math.ceil(FL.pax),'Passengers leaving… '+Math.ceil(FL.pax)),run(){}};
-  if(FL.ph==='fly'){const A=AIRPORTS[FL.to];if(FL.y>10&&Math.hypot(FL.x-A.x,FL.z-A.z)<1500)return{t:L2('🛬 هبوط آلي','Auto land'),run(){FL.ph='land';FL.auto=0;flStick=[0,0];flGas=flBrake=0;sendT=9;}};
-    return{t:FL.auto?L2('🧭 الطيار الآلي شغّال','Autopilot on'):L2('🧭 شغّل الطيار الآلي','Autopilot'),run(){FL.auto=FL.auto?0:1;}};}
+  if(FL.ph==='fly'){const A=AIRPORTS[FL.to];if(FL.y>10&&Math.hypot(FL.x-A.x,FL.z-A.z)<1500)return{t:L2('🛬 هبوط آلي','Auto land'),run(){FL.ph='land';FL.auto=0;flStick=[0,0];sendT=9;}};
+    }
   return null;
 }
 const FLV=[['🎥 من برّه','Outside'],['👀 القمرة','Cockpit'],['👨‍✈️ الكباتن','Captains'],['💺 الركاب','Cabin'],['🛄 صالة المطار','Departure hall']];
@@ -5318,8 +5362,13 @@ function flStep(dt){
   flPeople(W);
   if(!flMine()){
     if(!peer||!flPeer||performance.now()-FL.at>5000){FL.own=MY_ID;FL.n++;sendT=9;}
-    else{const q=Math.min(1,dt*3),age=Math.min(.6,(performance.now()-FL.at)/1000);FL.x+=(FL.tx+Math.sin(FL.th)*FL.v*age-FL.x)*q;FL.z+=(FL.tz+Math.cos(FL.th)*FL.v*age-FL.z)*q;FL.y+=(FL.ty-FL.y)*q;FL.roll+=(Math.max(-.45,Math.min(.45,-flTurn(FL.th,FL.h)*3))-FL.roll)*q;FL.h+=flTurn(FL.th,FL.h)*q;if(FL.ph==='board'||FL.ph==='arrived')FL.pax=Math.max(0,Math.min(PAX,FL.pax+(FL.ph==='board'?1.5:-1.8)*dt));}
-  }else{flSim(dt);if(FL.ph!=='board'&&FL.ph!=='arrived'&&performance.now()%200<50)sendT=9;}
+    else{ /* fly on at the reported speed and only nudge towards the pilot's position, so uneven messages never jerk the plane */
+      const q=Math.min(1,dt*3),soft=1-Math.exp(-1.1*dt),age=Math.min(.6,(performance.now()-FL.at)/1000),sp=FL.ph==='board'||FL.ph==='arrived'?0:FL.v*(FL.pace||1),move=sp*dt,climb=FL.ph==='fly'||FL.ph==='land'?FL.tvy||0:0;
+      FL.roll+=(Math.max(-.45,Math.min(.45,-flTurn(FL.th,FL.h)*3))-FL.roll)*q;FL.h+=flTurn(FL.th,FL.h)*q;
+      FL.x+=Math.sin(FL.h)*move;FL.z+=Math.cos(FL.h)*move;FL.y=Math.max(0,FL.y+climb*dt);
+      FL.x+=(FL.tx+Math.sin(FL.th)*sp*age-FL.x)*soft;FL.z+=(FL.tz+Math.cos(FL.th)*sp*age-FL.z)*soft;FL.y+=(FL.ty+climb*age-FL.y)*soft;
+      if(FL.ph==='board'||FL.ph==='arrived')FL.pax=Math.max(0,Math.min(PAX,FL.pax+(FL.ph==='board'?1.5:-1.8)*dt));}
+  }else{flSim(dt);}
   plane.position.set(FL.x,FL.y,FL.z);plane.rotation.set(FL.y>0?FL.pit:0,FL.h,FL.y>0?FL.roll:0);
   const parked=FL.ph==='board'||FL.ph==='arrived',v=FL.view;
   gear.visible=FL.y<30;W.lit.intensity=v===1||v===2?.45:v===3?.3:0;cam.fov=v===1?80:v===4?76:62;cam.updateProjectionMatrix();out.visible=v===0;deck.visible=v===1||v===2;W.frame.visible=v===1;cabin.visible=v===3;
@@ -5360,6 +5409,8 @@ function flStep(dt){
   const act=flAction(),b=$('flAct');b.style.display=act?'block':'none';if(act&&b.textContent!==act.t)b.textContent=act.t;
   $('flView').textContent=L2(FLV[v][0],FLV[v][1]);
   $('flCtl').style.display=flMine()&&!parked?'block':'none';
+  $('flSpeed').querySelectorAll('button').forEach(q=>q.classList.toggle('on',+q.dataset.v===FL.tv));
+  $('flHelp').textContent=flHelp?L2('🧭 الطيار الآلي: شغّال','Autopilot: on'):L2('🧭 الطيار الآلي: طافي','Autopilot: off');
 }
 $('flAct').onclick=()=>{audio();const a=flAction();if(a)a.run();};
 $('flView').onclick=()=>{FL.view=(FL.view+1)%FLV.length;if(FL.view===4&&FL.ph!=='board'&&FL.ph!=='arrived')FL.view=0;flHud=1;};
@@ -5368,7 +5419,8 @@ $('flExit').onclick=()=>{if(FL.y>.5&&!confirm(L2('تطلع من الطيارة �
   const move=e=>{const r=pad.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m;}flStick=[x,-y];knob.style.transform='translate('+x*40+'px,'+y*40+'px)';};
   const end=()=>{id=null;flStick=[0,0];knob.style.transform='';};
   pad.onpointerdown=e=>{id=e.pointerId;pad.setPointerCapture(id);move(e);};pad.onpointermove=e=>{if(e.pointerId===id)move(e);};pad.onpointerup=pad.onpointercancel=end;
-  [['flGas',v=>flGas=v],['flBrake',v=>flBrake=v]].forEach(([k,f])=>{const b=$(k);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);f(1);};b.onpointerup=b.onpointercancel=()=>f(0);});})();
+  $('flSpeed').querySelectorAll('button').forEach(q=>q.onclick=()=>{audio();FL.tv=+q.dataset.v;flHud=1;});
+  $('flHelp').onclick=()=>{audio();flHelp=flHelp?0:1;if(!flHelp)FL.auto=0;try{localStorage.setItem('elyndra-flhelp',flHelp);}catch(e){}flHud=1;};})();
 function draw(){
   if(LITE||level()==='low'||noPost&&S.quality==='auto'||!renderer.capabilities||renderer.capabilities.isWebGL2!==true){renderer.render(scene,camera);return;}
   renderer.getDrawingBufferSize(bufSize);
@@ -5435,11 +5487,11 @@ function tick(now){
       if(m>.12){
         emote='';
         run=held.b||keys.ShiftLeft;
-        const v=(run?RUN_MS:WALK_MS)*m,dx=(-Math.sin(yaw)*iy+Math.cos(yaw)*ix)/m,dz=(-Math.cos(yaw)*iy-Math.sin(yaw)*ix)/m;
-        let [nx,nz]=collide(S.x+dx*v*dt,S.z+dz*v*dt,.35);
+        const hop=air&&y-height(S.x,S.z)>.45,v=(run?RUN_MS:WALK_MS)*m*(air?1.4:1),dx=(-Math.sin(yaw)*iy+Math.cos(yaw)*ix)/m,dz=(-Math.cos(yaw)*iy-Math.sin(yaw)*ix)/m;
+        let [nx,nz]=collide(S.x+dx*v*dt,S.z+dz*v*dt,.35,hop);
         const c=Math.cos(S.ch),s=Math.sin(S.ch),rx=(nx-S.cx)*c-(nz-S.cz)*s,rz=(nx-S.cx)*s+(nz-S.cz)*c;
         const c2=Math.cos(S.o[2]),s2=Math.sin(S.o[2]),ux=(nx-S.o[0])*c2-(nz-S.o[1])*s2,uz=(nx-S.o[0])*s2+(nz-S.o[1])*c2;
-        if(height(nx,nz)>(S.x>-1000&&Math.hypot(nx,nz)<150?-3:-.55)&&!(Math.abs(rx)<1.3&&Math.abs(rz)<2.6)&&!(Math.abs(ux)<1.3&&Math.abs(uz)<2.6)){S.x=nx;S.z=nz;}
+        if(height(nx,nz)>(S.x>-1000&&Math.hypot(nx,nz)<150?-3:-.55)&&(hop||!(Math.abs(rx)<1.3&&Math.abs(rz)<2.6)&&!(Math.abs(ux)<1.3&&Math.abs(uz)<2.6))){S.x=nx;S.z=nz;}
         hero.rotation.y+=angDiff(Math.atan2(dx,dz),hero.rotation.y)*Math.min(1,dt*12);
         walk+=dt*(run?13:8.5)*Math.max(.5,m);
       }
@@ -5470,7 +5522,7 @@ function tick(now){
     const t=mnt||peer&&peer.mnt;if(t){placeOn(hero,t,pas?1:0,pas?buddy.root.position.x-Math.sin(vh)*VSIT[t][0][0]:S.x,y,pas?buddy.root.position.z-Math.cos(vh)*VSIT[t][0][0]:S.z,vh);hero.rotation.z=vroll;}
   }else{
     hero.rotation.set(0,hero.rotation.y,0,'YXZ');
-    if(air){vy-=18*dt;y+=vy*dt;if(y<=ground){y=ground;air=false;vy=0;}}else y=ground;
+    if(air){vy-=21*dt;y+=vy*dt;if(y<=ground){y=ground;air=false;vy=0;}}else y=ground;
     if(wheeling>=0){y=cabins[wheeling].position.y-1.6;vy=0;hero.rotation.y=0;}
     hero.position.set(S.x,y,S.z);
   }
