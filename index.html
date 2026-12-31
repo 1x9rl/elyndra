@@ -143,7 +143,7 @@ input.txt{width:100%;max-width:300px;box-sizing:border-box;font-size:16px;paddin
  <div id="photo"><img id="shot" alt=""><br><button id="shareBtn">Save / share</button><button id="delBtn">Delete</button><button id="photoClose">Close</button></div>
  <div class="hud pill" id="net">Solo</div>
  <div class="pill" id="toast"></div>
- <div class="hud" id="side"><button id="mapBtn">MAP</button><button id="vehBtn">🚲</button><button id="bagBtn">BAG</button><button id="phoneBtn">📷</button><button id="dayBtn">🎯</button><button id="jobBtn">💼</button><button id="shipBtn">🚢</button><button id="babyBtn">👶</button><button id="beachBtn">🏖️</button><button id="petBtn" style="display:none">🐾</button></div>
+ <button class="hud" id="petBtn" style="display:none;position:absolute;left:calc(env(safe-area-inset-left) + 14px);top:calc(env(safe-area-inset-top) + 210px);width:46px;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(10,20,40,.55);font-size:22px">🐾</button><div class="hud" id="side"><button id="mapBtn">MAP</button><button id="vehBtn">🚲</button><button id="bagBtn">BAG</button><button id="phoneBtn">📷</button><button id="dayBtn">🎯</button><button id="jobBtn">💼</button><button id="shipBtn">🚢</button><button id="babyBtn">👶</button><button id="beachBtn">🏖️</button></div>
  <div id="camBar"><button id="snapBtn" class="shutter">Capture</button><button id="selfieBtn">Selfie</button><button id="albumBtn">Album</button><button id="camOff">✕</button></div>
  <div id="album"></div>
  <div class="pill" id="dest"></div>
@@ -572,7 +572,7 @@ function makeAvatar(detail){
     mesh(box(.12,.075,.24),shoeM,0,-.445,.055,l);small(ball(.062),shoeM,0,-.45,.17,l).scale.set(.97,.65,.9);small(box(.132,.028,.29),darkTrim,0,-.49,.06,l);return[u,l];}
   const [aL,aL2]=arm(-1),[aR,aR2]=arm(1),[lL,lL2]=leg(-1),[lR,lR2]=leg(1);
   body.scale.setScalar(1.08);
-  const shadow=blob(.95,.95,root);
+  const shadow=blob(.95,.95,root);shadow.position.y=.025; /* low, so it does not cut across bare feet */
   const hats=[0,1,2,3,4,5,6].map(()=>new T.Group());hats.forEach(h=>head.add(h));
   if(detail){
     const red=pbr(0xc4384a,.7),straw=pbr(0xe2c275,.9),wool=pbr(0x3d4f8f,1);
@@ -4333,13 +4333,128 @@ diffuseColor.rgb=c;}`)
   mat.customProgramCacheKey=()=>'beachwear';
   const m=new T.SkinnedMesh(g2,mat);m.userData.uni=true;m.frustumCulled=false;m.castShadow=false;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);o.parent.add(m);m.bind(sk,o.bindMatrix);out.push(m);
 }
+/* ---------- V29: a real body for swimming. The dressed body is not painted any more: it is put away and a new one is grown over the same skeleton ---------- */
+function bodyCloth(M,female,src,out){
+  const o=src[0],sk=o.skeleton,inv=new T.Matrix4().copy(o.bindMatrix).invert();
+  const idx=n=>sk.bones.findIndex(b=>b.name==='Bip01_'+n);
+  const at=n=>{const i=idx(n);return i<0?null:new T.Vector3().setFromMatrixPosition(new T.Matrix4().copy(sk.boneInverses[i]).invert()).applyMatrix4(inv);};
+  const P=at('Pelvis'),K=at('L_Calf'),H=at('Head'),la=at('L_UpperArm'),ra=at('R_UpperArm'),lf=at('L_Foot'),lt=at('L_Toe0');
+  if(!P||!K||!H||!la||!ra||!lf||!lt)return false;
+  const up=H.clone().sub(P).normalize(),right=la.clone().sub(ra).normalize(),front=new T.Vector3().crossVectors(right,up).normalize();
+  const flip=lt.clone().sub(lf).dot(front)<0;if(flip)front.negate();
+  const L=P.dot(up)-K.dot(up),tmp=new T.Vector3();
+  const loc=v=>{tmp.copy(v).sub(P);return[tmp.dot(right)/L,tmp.dot(up)/L,tmp.dot(front)/L];};
+  const J=n=>{const v=at(n);return v&&loc(v);};
+  const neck=J('Neck'),head=J('Head'),sp=J('Spine'),s1=J('Spine1'),s2=J('Spine2');
+  if(!neck||!head||!sp||!s1||!s2)return false;
+  const NK=neck[1],f=female,add3=(p,x,y,z)=>[p[0]+x,p[1]+y,p[2]+z],mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const parts=[],put=(bone,a,b,ra_,rb,tag)=>{const i=idx(bone);parts.push([i<0?0:i,a,b,ra_,rb===undefined?ra_:rb,'#000',tag||'torso']);};
+  /* trunk: pairs side by side give an oval cross-section like a person's */
+  [-1,1].forEach(s=>{
+    put('Pelvis',[s*(f?.11:.13),-.04,-.03],[s*(f?.095:.115),.2,-.02],f?.19:.21,f?.175:.205);
+    put('Pelvis',[s*.12,-.08,-.09],[s*.11,.02,-.08],f?.155:.17);                                        /* seat */
+    put('Spine',[s*.095,.22,-.02],[s*.11,sp[1]+.18,0],f?.165:.212,f?.16:.222);                              /* waist and belly */
+    put('Spine1',[s*.1,s1[1],0],[s*(f?.11:.15),s2[1],.0],f?.17:.215,f?.19:.235);                       /* ribs */
+    put('Spine2',[s*(f?.11:.15),s2[1],0],[s*(f?.12:.19),NK-(f?.27:.32),-.01],f?.19:.235,f?.17:.21);    /* upper chest */
+  });
+  put('Spine2',[0,NK-.3,-.07],[0,NK-.04,-.07],f?.14:.19,f?.09:.12);                                    /* between the shoulders */
+  put('Neck',[neck[0],NK-.08,neck[2]],mix(neck,head,.9),f?.095:.125,f?.085:.11);
+  ['L','R'].forEach(q=>{
+    const s=q==='L'?1:-1,cl=J(q+'_Clavicle'),sh=J(q+'_UpperArm'),el=J(q+'_Forearm'),ha=J(q+'_Hand'),hip=J(q+'_Thigh'),kn=J(q+'_Calf'),an=J(q+'_Foot'),toe=J(q+'_Toe0');
+    if(!cl||!sh||!el||!ha||!hip||!kn||!an||!toe)return;
+    if(f)put('Spine2',[s*.11,NK-.46,.09],[s*.13,NK-.48,.1],.095);                                      /* a natural, modest chest */
+    else put('Spine2',[s*.06,NK-.42,.09],[s*.24,NK-.38,.07],.125,.11);                                 /* chest muscles */
+    put(q+'_Clavicle',[s*.05,NK-.06,-.07],add3(sh,-s*.04,.05,0),f?.085:.12,f?.08:.11);                 /* slope of the shoulder */
+    put(q+'_Clavicle',[s*.1,NK-.24,-.03],add3(sh,-s*.07,-.03,0),f?.1:.155,f?.095:.14);
+    put(q+'_UpperArm',add3(sh,-s*.015,0,0),mix(sh,el,.3),f?.104:.142,f?.095:.122,'arm');                /* shoulder muscle */
+    put(q+'_UpperArm',mix(sh,el,.3),el,f?.095:.12,f?.072:.08,'arm');
+    put(q+'_Forearm',el,mix(el,ha,.3),f?.072:.08,f?.076:.09,'arm');
+    put(q+'_Forearm',mix(el,ha,.3),mix(el,ha,1.14),f?.076:.09,f?.046:.05,'arm');                     /* narrows to the wrist */
+    const th=add3(hip,s*(f?-.005:.02),0,-.01);
+    put(q+'_Thigh',th,mix(th,kn,.45),f?.176:.18,f?.156:.165,'leg');put(q+'_Thigh',mix(th,kn,.45),kn,f?.156:.165,f?.1:.102,'leg');
+    put(q+'_Calf',kn,mix(kn,an,.3),f?.1:.102,f?.11:.112,'leg');put(q+'_Calf',mix(kn,an,.3),an,f?.11:.112,f?.053:.066,'leg');
+    put(q+'_Calf',add3(mix(kn,an,.18),0,0,-.035),add3(mix(kn,an,.4),0,0,-.025),f?.082:.094,f?.07:.08,'leg');  /* calf muscle */
+  });
+  const tags=[],grey=new T.Color(0,0,0),paint=p=>{tags.push(p[6]);return grey;};
+  const geos=[aSkin(parts,LITE?.046:.038,f?.048:.055,paint)];
+  /* feet, finer, with five toes */
+  ['L','R'].forEach(q=>{
+    const s=q==='L'?1:-1,an=J(q+'_Foot'),toe=J(q+'_Toe0');if(!an||!toe)return;
+    const fi=idx(q+'_Foot'),ti=idx(q+'_Toe0'),dx=toe[0]-an[0],dz=toe[2]-an[2],l=Math.hypot(dx,dz)||1,fx=dx/l,fz=dz/l,ox=fz*s,oz=-fx*s; /* forward, and outward across the foot */
+    const G=toe[1]-.06,pt=(fwd,side,y)=>[an[0]+fx*fwd+ox*side,y,an[2]+fz*fwd+oz*side],m=f?.88:1,fp=[],p=(b,a,c,r0,r1,tag)=>fp.push([b,a,c,r0*m,(r1===undefined?r0:r1)*m,'#000',tag]);
+    p(fi,[an[0],an[1]+.07,an[2]],[an[0],an[1]-.03,an[2]],.052,.07,'foot');
+    p(fi,pt(-.07,0,G+.075),pt(.02,0,G+.085),.078,.09,'foot');                  /* heel */
+    p(fi,pt(0,0,an[1]-.02),pt(l*.72,0,G+.09),.082,.06,'foot');                  /* instep */
+    p(fi,pt(.02,.035,G+.065),pt(l*.95,.062,G+.05),.062,.047,'foot');            /* outer edge */
+    p(fi,pt(.04,-.025,G+.085),pt(l*.98,-.045,G+.058),.064,.056,'foot');         /* ball of the big toe */
+    [[-.068,.12,.04],[-.019,.11,.028],[.022,.098,.027],[.06,.085,.025],[.095,.068,.023]].forEach(([side,len,r])=>p(ti<0?fi:ti,pt(l*.95,side*m,G+.008+r*m),pt(l*.95+len*m,side*1.06*m,G+.004+r*m),r*1.08,r,'toe'));
+    geos.push(aSkin(fp,LITE?.022:.017,.022,paint));
+  });
+  /* join them into one mesh, back in the space of the old body */
+  const count=geos.reduce((n,g)=>n+g.attributes.position.count,0),pos=new Float32Array(count*3),nor=new Float32Array(count*3),body=new Float32Array(count*4),si=new Uint16Array(count*4),sw=new Float32Array(count*4),index=[],v=new T.Vector3();
+  let base=0;
+  for(const g of geos){
+    const p=g.attributes.position,n=g.attributes.normal;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),j=base+i,tag=tags[j];
+      v.copy(P).addScaledVector(right,x*L).addScaledVector(up,y*L).addScaledVector(front,z*L);pos.set([v.x,v.y,v.z],j*3);
+      v.set(0,0,0).addScaledVector(right,n.getX(i)).addScaledVector(up,n.getY(i)).addScaledVector(front,n.getZ(i)).normalize();nor.set([v.x,v.y,v.z],j*3);
+      body.set([x,y,z,tag==='arm'?1:tag==='toe'?2:0],j*4);
+      for(let k=0;k<4;k++){si[j*4+k]=g.attributes.skinIndex.array[i*4+k];sw[j*4+k]=g.attributes.skinWeight.array[i*4+k];}}
+    const ix=g.index.array;for(let t=0;t<ix.length;t+=3)if(flip)index.push(base+ix[t],base+ix[t+2],base+ix[t+1]);else index.push(base+ix[t],base+ix[t+1],base+ix[t+2]);
+    base+=p.count;g.dispose();
+  }
+  const make=(P_,N_,B_,I_,W_,ix)=>{const g=new T.BufferGeometry();g.setAttribute('position',P_);g.setAttribute('normal',N_);g.setAttribute('body',B_);g.setAttribute('skinIndex',I_);g.setAttribute('skinWeight',W_);g.setIndex(ix);return g;};
+  const BA=(a,n)=>new T.BufferAttribute(a,n),g2=make(BA(pos,3),BA(nor,3),BA(body,4),BA(si,4),BA(sw,4),index);
+  const taps=skinTaps(M,o),glow=M.body.emissive?M.body.emissive.r*(M.body.emissiveIntensity===undefined?1:M.body.emissiveIntensity):.1;
+  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.64,skinning:true,side:T.FrontSide});
+  mat.onBeforeCompile=s=>{
+    Object.assign(s.uniforms,{uFace:{value:taps.map},uTap:{value:taps.uvs},uTone:{value:f?.96:.94},uFem:{value:f?1:0},uNeck:{value:NK},uGlow:{value:glow}});
+    s.vertexShader='attribute vec4 body;varying vec4 vB;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=body;');
+    s.fragmentShader='uniform sampler2D uFace;uniform vec2 uTap[8];uniform float uTone,uFem,uNeck,uGlow;varying vec4 vB;float gSkin=1.;\n'+s.fragmentShader
+      .replace('#include <color_fragment>',`#include <color_fragment>
+{float x=vB.x,h=vB.y,z=vB.z,lat=abs(x),arm=step(.5,vB.w)*step(vB.w,1.5);
+vec3 skin=vec3(0.);for(int i=0;i<8;i++)skin+=texture2D(uFace,uTap[i]).rgb;skin*=uTone/8.;
+float n1=sin(x*23.+sin(h*17.))*sin(h*29.+sin(z*21.))*sin(z*27.+x*11.),n2=fract(sin(dot(floor(vB.xyz*260.),vec3(12.9898,78.233,37.719)))*43758.5453);
+vec3 c=skin*(.985+.028*n1+.035*(n2-.5));
+float blush=exp(-pow((h+1.)*9.,2.))*step(0.,z)*.55+step(1.5,vB.w)*.2;c=mix(c,c*vec3(1.07,.9,.87),blush*(1.-arm));
+if(uFem<.5&&arm<.5&&z>0.){float pec=smoothstep(.04,0.,abs(h-(uNeck-.55)-lat*lat*.55))*step(lat,.34),mid=smoothstep(.018,0.,lat)*step(.32,h)*step(h,uNeck-.62),abs_=smoothstep(.016,0.,abs(mod(h-.36,.17)-.085))*step(lat,.13)*step(.4,h)*step(h,uNeck-.72);
+  c*=1.-.07*pec-.035*mid-.022*abs_;c*=1.-.22*smoothstep(.024,.008,length(vec2(x,h-.34)));c*=1.-.2*smoothstep(.03,.015,length(vec2(lat-.2,h-(uNeck-.47))));}
+if(vB.w>1.5&&h<-2.1){float nail=smoothstep(.0,.02,h-(-2.245))*step(.75,n1*0.+1.);c=mix(c,c*vec3(1.12,1.02,1.02),.25*nail);}
+float wear=0.;vec3 cl=vec3(0.);
+if(uFem>.5){
+  float strap=step(abs(lat-.19),.035)*step(h,uNeck-.1)*step(uNeck-.45,h),topY=uNeck-.42+.09*smoothstep(.06,.2,lat);
+  if(arm<.5&&((h>-.26&&h<topY)||strap>.5||(z<0.&&h>-.26&&h<uNeck-.3&&lat<.24))&&lat<.7){wear=1.;cl=vec3(.06,.45,.5);cl=mix(cl,vec3(.93,.96,.97),step(abs(lat-(.21+.03*sin(h*3.))),.012)*step(h,uNeck-.45));}
+}else if(arm<.5&&h<.3&&h>-.5&&lat<.75){wear=1.;cl=vec3(.07,.3,.56);cl=mix(cl,vec3(.5,.82,.95),step(.5,sin(x*27.)*sin(h*27.)*sin((z+x)*27.)+.14));if(h>.24)cl=vec3(.92,.94,.96);}
+if(wear>.5){gSkin=0.;cl*=.94+.08*n2;cl*=1.+.07*sin(h*46.+3.*sin(x*19.)+2.*sin(z*15.));c=cl;}
+else{float near=uFem>.5?smoothstep(.02,0.,abs(h+.28)):smoothstep(.022,0.,abs(h+.52));c*=1.-.16*near*(1.-arm);}
+diffuseColor.rgb=c;}`)
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=gSkin>.5?.62:.85;')
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uGlow;');
+  };
+  mat.customProgramCacheKey=()=>'bodyskin';
+  const skinned=g=>{const m=new T.SkinnedMesh(g,mat);m.userData.uni=true;m.frustumCulled=false;m.castShadow=false;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);o.parent.add(m);m.bind(sk,o.bindMatrix);out.push(m);};
+  skinned(g2);
+  /* the hands stay the model's own (their fingers are good), in the same skin; everything else that was dressed is put away */
+  out.trims=out.trims||[];
+  const geo=o.geometry,gp=geo.attributes.position,gs=geo.attributes.skinIndex,gw=geo.attributes.skinWeight,arms=['L','R'].map(q=>({e:at(q+'_Forearm'),h:at(q+'_Hand')})).filter(a=>a.e&&a.h),hand=new Uint8Array(gp.count),hb=new Float32Array(gp.count*4);
+  for(let i=0;i<gp.count;i++){let w=0;for(const k of['getX','getY','getZ','getW'])if(gw[k](i)&&/Hand|Finger/.test(sk.bones[gs[k](i)].name))w+=gw[k](i);
+    v.fromBufferAttribute(gp,i);const l=loc(v);hb.set([l[0],l[1],l[2],1],i*4);
+    if(w>.5){const a=v.distanceTo(arms[0].h)<v.distanceTo(arms[1].h)?arms[0]:arms[1],ax=a.h.clone().sub(a.e),len=ax.length();hand[i]=v.clone().sub(a.e).dot(ax.divideScalar(len))>len+.025*L?1:0;}}
+  for(const q of src){
+    const ix=q.geometry.index;if(!ix)continue;const keep=[];for(let t=0;t<ix.count;t+=3){const a=ix.getX(t),b=ix.getX(t+1),c=ix.getX(t+2);if(hand[a]&&hand[b]&&hand[c])keep.push(a,b,c);}
+    const empty=new T.BufferGeometry();for(const k in q.geometry.attributes)empty.setAttribute(k,q.geometry.attributes[k]);empty.setIndex([]);
+    out.trims.push({mesh:q,full:q.geometry,trim:empty});
+    if(keep.length)skinned(make(gp,geo.attributes.normal,BA(hb,4),gs,gw,keep));
+  }
+  return true;
+}
 function uniCloth(M,job){
   if(M.uniJob===job)return;M.uniJob=job;(M.uni||[]).forEach(q=>q.visible=false);((M.uni||[]).trims||[]).forEach(t=>t.mesh.geometry=t.full);M.uni=[];if(!job)return;
   M.uniCache=M.uniCache||{};
   if(!M.uniCache[job]){
     const out=M.uniCache[job]=[],female=/^f/.test(M.n),c=UNI[job],src=[];
     M.model.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.uni&&o.material===M.body)src.push(o);});
-    src.forEach(o=>{
+    if(!(job===7&&src.length&&bodyCloth(M,female,src,out)))src.forEach(o=>{
       const geo=o.geometry,pos=geo.attributes.position,nor=geo.attributes.normal,si=geo.attributes.skinIndex,sw=geo.attributes.skinWeight,bones=o.skeleton.bones;
       if(!si||!sw||!nor)return;
       if(job>=7){swimCloth(M,o,female,job,out);return;}

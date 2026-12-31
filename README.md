@@ -1,3 +1,11 @@
+## V29: real bodies for swimming
+- In swimwear the dressed body is put away and a new body is grown on the same skeleton: chest, abdomen, shoulders, arms, legs, feet with toes. Skin colour comes from the face picture.
+- His swim trunks and her athletic one-piece are unchanged in style. The model's own hands are kept.
+- The soft shadow under characters is lower so it no longer cuts across bare feet. The pet button moved to the left side.
+- The first time swimwear is put on, building the body can pause the game for a moment.
+
+Tested in a desktop headless browser only, not on a physical iPhone. The bodies are built in code and are smoother than a scanned human model.
+
 ## V28: skin match, Sanad crawls and talks, pet controls
 - Swimwear skin is now read by the graphics chip from the face picture itself, so it no longer depends on a colour calculated on the phone.
 - Sanad can crawl (👶 → "خلّيه يحبي") and says his first words «بابا» and «ماما» as you care for him ("علّموه يحچي"). The voice uses the phone's built-in Arabic speech and may be silent on some phones; the speech bubble always shows.
