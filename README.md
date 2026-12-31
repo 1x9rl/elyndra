@@ -1,3 +1,11 @@
+## V31 — stronger swim bodies
+
+- Male: broader shoulders, bigger chest, thicker arms and legs, wider back, visible six-pack.
+- Female: smoother, more athletic arms and legs. Bust and hips are unchanged on purpose.
+- Both: smoother elbows, knees and surfaces.
+- Applies to swimwear only; dressed outfits and uniforms still use the original models.
+- Checked in headless desktop Chrome and simulations. Not tested on a physical iPhone.
+
 ## V30: her swim body
 - Natural adult female proportions (softer shoulders and arms, waist and hips) in the same modest athletic one-piece. His body is unchanged.
 
