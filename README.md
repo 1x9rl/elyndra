@@ -1,3 +1,12 @@
+## V32 — new human body under swimwear
+
+- Both swim bodies replaced with MakeHuman's CC0 human mesh (see assets/LICENSE-MakeHuman.txt), fitted to each avatar's skeleton: real hands, feet, knees, elbows, shoulders.
+- Male: athletic muscular build. Female: natural athletic build; bust and hips are the model's average, not enlarged.
+- Old shirt-collar patch at the neck is hidden while in swimwear; a faint neck seam remains.
+- Heads, hair, animations and multiplayer messages unchanged. Dressed outfits and uniforms still use the original models.
+- Checked in headless desktop Chrome (front, side, back, wave, dance, sit, run) and simulations. Swimming, hug, sleep and vehicles not visually checked. Not tested on a physical iPhone.
+- Rebuild the body files: `python3 tools/mhbody.py <makehuman/data> assets`
+
 ## V31 — stronger swim bodies
 
 - Male: broader shoulders, bigger chest, thicker arms and legs, wider back, visible six-pack.
