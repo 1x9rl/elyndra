@@ -1,3 +1,9 @@
+## V26: Souji International Airport (walkable)
+- A real place you walk in: map button "روح للمطار مشي". Glass terminal with wave roof, check-in, departure board, security, duty free, tea house, cafe, gates, fountain, baggage belt, control tower, parked airliners and a skyline.
+- Check-in desks and gates start the flight job.
+- The flight itself still happens in the flight view; you do not walk into the airliner from the gate.
+- Tested in desktop headless browsers (two players) and simulations (56/64 pass). Not tested on a physical iPhone.
+
 ## V25: fixes
 - Sanad is now visible to whoever carries him (held on the shoulder).
 - Swimwear skin now takes its colour from the face; old sleeve cuffs at the wrists removed.
