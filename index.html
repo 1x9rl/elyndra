@@ -4351,32 +4351,32 @@ function bodyCloth(M,female,src,out){
   const parts=[],put=(bone,a,b,ra_,rb,tag)=>{const i=idx(bone);parts.push([i<0?0:i,a,b,ra_,rb===undefined?ra_:rb,'#000',tag||'torso']);};
   /* trunk: pairs side by side give an oval cross-section like a person's */
   [-1,1].forEach(s=>{
-    put('Pelvis',[s*(f?.11:.13),-.04,-.03],[s*(f?.095:.115),.2,-.02],f?.19:.21,f?.175:.205);
+    put('Pelvis',[s*(f?.11:.13),-.04,-.03],[s*(f?.085:.115),.24,-.02],f?.19:.21,f?.168:.205);
     put('Pelvis',[s*.12,-.08,-.09],[s*.11,.02,-.08],f?.155:.17);                                        /* seat */
-    put('Spine',[s*.095,.22,-.02],[s*.11,sp[1]+.18,0],f?.165:.212,f?.16:.222);                              /* waist and belly */
-    put('Spine1',[s*.1,s1[1],0],[s*(f?.11:.15),s2[1],.0],f?.17:.215,f?.19:.235);                       /* ribs */
-    put('Spine2',[s*(f?.11:.15),s2[1],0],[s*(f?.12:.19),NK-(f?.27:.32),-.01],f?.19:.235,f?.17:.21);    /* upper chest */
+    put('Spine',[s*(f?.065:.095),f?.27:.22,-.02],[s*(f?.075:.11),sp[1]+.18,0],f?.162:.212,f?.156:.222);                              /* waist and belly */
+    put('Spine1',[s*(f?.075:.1),s1[1],0],[s*(f?.085:.15),s2[1],.0],f?.152:.215,f?.175:.235);                       /* ribs */
+    put('Spine2',[s*(f?.085:.15),s2[1],0],[s*(f?.095:.19),NK-(f?.28:.32),-.01],f?.175:.235,f?.155:.21);    /* upper chest */
   });
   put('Spine2',[0,NK-.3,-.07],[0,NK-.04,-.07],f?.14:.19,f?.09:.12);                                    /* between the shoulders */
-  put('Neck',[neck[0],NK-.08,neck[2]],mix(neck,head,.9),f?.095:.125,f?.085:.11);
+  put('Neck',[neck[0],NK-.08,neck[2]],mix(neck,head,.9),f?.074:.125,f?.07:.11);
   ['L','R'].forEach(q=>{
     const s=q==='L'?1:-1,cl=J(q+'_Clavicle'),sh=J(q+'_UpperArm'),el=J(q+'_Forearm'),ha=J(q+'_Hand'),hip=J(q+'_Thigh'),kn=J(q+'_Calf'),an=J(q+'_Foot'),toe=J(q+'_Toe0');
     if(!cl||!sh||!el||!ha||!hip||!kn||!an||!toe)return;
-    if(f)put('Spine2',[s*.11,NK-.46,.09],[s*.13,NK-.48,.1],.095);                                      /* a natural, modest chest */
+    if(f)put('Spine2',[s*.1,NK-.45,.092],[s*.115,NK-.49,.103],.103);                                      /* a natural, modest chest */
     else put('Spine2',[s*.06,NK-.42,.09],[s*.24,NK-.38,.07],.125,.11);                                 /* chest muscles */
-    put(q+'_Clavicle',[s*.05,NK-.06,-.07],add3(sh,-s*.04,.05,0),f?.085:.12,f?.08:.11);                 /* slope of the shoulder */
-    put(q+'_Clavicle',[s*.1,NK-.24,-.03],add3(sh,-s*.07,-.03,0),f?.1:.155,f?.095:.14);
-    put(q+'_UpperArm',add3(sh,-s*.015,0,0),mix(sh,el,.3),f?.104:.142,f?.095:.122,'arm');                /* shoulder muscle */
-    put(q+'_UpperArm',mix(sh,el,.3),el,f?.095:.12,f?.072:.08,'arm');
-    put(q+'_Forearm',el,mix(el,ha,.3),f?.072:.08,f?.076:.09,'arm');
-    put(q+'_Forearm',mix(el,ha,.3),mix(el,ha,1.14),f?.076:.09,f?.046:.05,'arm');                     /* narrows to the wrist */
-    const th=add3(hip,s*(f?-.005:.02),0,-.01);
-    put(q+'_Thigh',th,mix(th,kn,.45),f?.176:.18,f?.156:.165,'leg');put(q+'_Thigh',mix(th,kn,.45),kn,f?.156:.165,f?.1:.102,'leg');
-    put(q+'_Calf',kn,mix(kn,an,.3),f?.1:.102,f?.11:.112,'leg');put(q+'_Calf',mix(kn,an,.3),an,f?.11:.112,f?.053:.066,'leg');
-    put(q+'_Calf',add3(mix(kn,an,.18),0,0,-.035),add3(mix(kn,an,.4),0,0,-.025),f?.082:.094,f?.07:.08,'leg');  /* calf muscle */
+    put(q+'_Clavicle',[s*.05,NK-(f?.14:.06),-.07],add3(sh,-s*(f?.075:.04),f?.025:.05,0),f?.075:.12,f?.066:.11);                 /* slope of the shoulder */
+    put(q+'_Clavicle',[s*.1,NK-.24,-.03],add3(sh,-s*(f?.1:.07),f?-.045:-.03,0),f?.085:.155,f?.076:.14);
+    put(q+'_UpperArm',add3(sh,-s*(f?.05:.015),f?-.02:0,0),mix(sh,el,.3),f?.092:.142,f?.09:.122,'arm');                /* shoulder muscle */
+    put(q+'_UpperArm',mix(sh,el,.3),el,f?.088:.12,f?.068:.08,'arm');
+    put(q+'_Forearm',el,mix(el,ha,.3),f?.067:.08,f?.072:.09,'arm');
+    put(q+'_Forearm',mix(el,ha,.3),mix(el,ha,1.14),f?.072:.09,f?.047:.05,'arm');                     /* narrows to the wrist */
+    const th=add3(hip,s*(f?-.035:.02),0,-.01);
+    put(q+'_Thigh',th,mix(th,kn,.45),f?.168:.18,f?.158:.165,'leg');put(q+'_Thigh',mix(th,kn,.45),kn,f?.158:.165,f?.112:.102,'leg');
+    put(q+'_Calf',kn,mix(kn,an,.3),f?.108:.102,f?.116:.112,'leg');put(q+'_Calf',mix(kn,an,.3),an,f?.116:.112,f?.058:.066,'leg');
+    put(q+'_Calf',add3(mix(kn,an,.18),0,0,-.035),add3(mix(kn,an,.4),0,0,-.025),f?.072:.094,f?.062:.08,'leg');  /* calf muscle */
   });
   const tags=[],grey=new T.Color(0,0,0),paint=p=>{tags.push(p[6]);return grey;};
-  const geos=[aSkin(parts,LITE?.046:.038,f?.048:.055,paint)];
+  const geos=[aSkin(parts,LITE?.046:.038,f?.062:.055,paint)];
   /* feet, finer, with five toes */
   ['L','R'].forEach(q=>{
     const s=q==='L'?1:-1,an=J(q+'_Foot'),toe=J(q+'_Toe0');if(!an||!toe)return;

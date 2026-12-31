@@ -1,3 +1,6 @@
+## V30: her swim body
+- Natural adult female proportions (softer shoulders and arms, waist and hips) in the same modest athletic one-piece. His body is unchanged.
+
 ## V29: real bodies for swimming
 - In swimwear the dressed body is put away and a new body is grown on the same skeleton: chest, abdomen, shoulders, arms, legs, feet with toes. Skin colour comes from the face picture.
 - His swim trunks and her athletic one-piece are unchanged in style. The model's own hands are kept.
