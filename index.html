@@ -143,7 +143,7 @@ input.txt{width:100%;max-width:300px;box-sizing:border-box;font-size:16px;paddin
  <div id="photo"><img id="shot" alt=""><br><button id="shareBtn">Save / share</button><button id="delBtn">Delete</button><button id="photoClose">Close</button></div>
  <div class="hud pill" id="net">Solo</div>
  <div class="pill" id="toast"></div>
- <div class="hud" id="side"><button id="mapBtn">MAP</button><button id="vehBtn">🚲</button><button id="bagBtn">BAG</button><button id="phoneBtn">📷</button><button id="dayBtn">🎯</button><button id="jobBtn">💼</button><button id="shipBtn">🚢</button><button id="babyBtn">👶</button><button id="beachBtn">🏖️</button></div>
+ <div class="hud" id="side"><button id="mapBtn">MAP</button><button id="vehBtn">🚲</button><button id="bagBtn">BAG</button><button id="phoneBtn">📷</button><button id="dayBtn">🎯</button><button id="jobBtn">💼</button><button id="shipBtn">🚢</button><button id="babyBtn">👶</button><button id="beachBtn">🏖️</button><button id="petBtn" style="display:none">🐾</button></div>
  <div id="camBar"><button id="snapBtn" class="shutter">Capture</button><button id="selfieBtn">Selfie</button><button id="albumBtn">Album</button><button id="camOff">✕</button></div>
  <div id="album"></div>
  <div class="pill" id="dest"></div>
@@ -2154,7 +2154,7 @@ function mapAct(a){
     closeMap();endBond(true);if(zone>=0)$('c4').style.display='none';yaw=Math.PI;pitch=.22;goTo(VILLA.x,VILLA.z-17);hero.rotation.y=0;}
   else if(t==='airport')goAirport();
   else if(t==='wild')goWild(v);
-  else if(t==='pethome'){if(petKind){BEASTS.forEach(b=>{if(b.gone&&b.kind===petKind)b.gone=false;});setPet('');toast(L2('رجع لمكانه 🐾','It went home 🐾'));}else toast(L2('ما عندكم حيوان أليف بعد','No pet yet'));}
+  else if(t==='pethome'){if(petKind)petRelease();else toast(L2('ما عندكم حيوان أليف بعد','No pet yet'));}
   else if(t==='fl'){
     if(trn||driving||riding||ride||wheeling>=0||mnt||pas){toast('Get off first');return;}
     closeMap();if(zone>=0)leave();flOpen();if(!FL.on)return;FL.view=+v;flHud=1;
@@ -4222,17 +4222,17 @@ function wearUni(key,av,job){
 /* a full uniform is cut from the character's own body mesh, so it bends with every move on every character */
 const UNI=[null,[0xf4f7f8,0x2f8f8b,0x2fa39c,0x23706d],[0xf5f2ec,0x24262c,0xf5f2ec,0x24262c],[0x2c4374,0x131b31,0x2c4374,0x131b31],[0xc0702a,0x4a3322,0xc0702a,0x4a3322],[0x2f4a80,0x1c2030,0x2f4a80,0x1c2030],[0xfbfaf6,0x14204a,0xfbfaf6,0x14204a],[0x1f7a8c,0xe4572e,0xd6336c,0x1d3557]];
 /* swimwear and beach clothes: one overlay on the body; hems are decided per pixel so the edges are straight */
-/* the skin drawn by the swimwear takes its colour from the face texture itself (neck first), so the two match */
-function skinTone(M,o,female){
-  const fallback=new T.Color(female?0xc9a08c:0xb08a76);
-  try{let face=null;M.model.traverse(q=>{const t=q.isSkinnedMesh&&!q.userData.uni&&q.material.map&&q.material.map.image;if(t&&/_h\.jpg/.test(t.src||''))face=q;});
-    const src=face||o,map=src.material.map||M.body.map,img=map&&map.image,uv=src.geometry.attributes.uv,si=src.geometry.attributes.skinIndex,sw=src.geometry.attributes.skinWeight;if(!img||!uv)return fallback;
-    const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.drawImage(img,0,0,512,512);const px=g.getImageData(0,0,512,512).data;
-    const pick=re=>{const found=[];for(let i=0;i<uv.count;i++){if(sw.getX(i)<.5||!re.test(src.skeleton.bones[si.getX(i)].name))continue;
-      const u=((uv.getX(i)%1)+1)%1,v0=((uv.getY(i)%1)+1)%1,v=map.flipY?1-v0:v0,k=((v*511|0)*512+(u*511|0))*4;if(px[k]>80&&px[k]>px[k+1]&&px[k+1]>=px[k+2])found.push([px[k],px[k+1],px[k+2]]);}return found;};
-    let found=face?pick(/Neck/):[];if(found.length<20)found=pick(face?/Head|Neck|MJaw|Cheek/:/Hand|Finger/);
-    if(found.length<8)return fallback;found.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);const m=found[found.length*.6|0];return new T.Color(m[0]/255,m[1]/255,m[2]/255);
-  }catch(e){return fallback;}
+/* the skin drawn by the swimwear is read by the graphics chip from the face picture itself: eight spots of ordinary skin on the cheeks, jaw and neck.
+   Same picture, same decoding and same light as the face, on every phone */
+function skinTaps(M,o){
+  let face=null;M.model.traverse(q=>{const t=q.isSkinnedMesh&&!q.userData.uni&&q.material.map&&q.material.map.image;if(t&&/_h\.jpg/.test(t.src||''))face=q;});
+  const src=face||o,map=src.material.map||M.body.map,uv=src.geometry.attributes.uv,si=src.geometry.attributes.skinIndex,sw=src.geometry.attributes.skinWeight;
+  const found=[];for(let i=0;i<uv.count;i++){if(sw.getX(i)<.5)continue;const n=src.skeleton.bones[si.getX(i)].name;if(face?/Neck|Head|MJaw|Cheek|Masseter/.test(n):/Hand|Finger/.test(n))found.push([uv.getX(i),uv.getY(i),0]);}
+  try{const img=map.image,c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.drawImage(img,0,0,512,512);const px=g.getImageData(0,0,512,512).data;
+    const skin=found.filter(q=>{const u=((q[0]%1)+1)%1,v0=((q[1]%1)+1)%1,v=map.flipY?1-v0:v0,k=((v*511|0)*512+(u*511|0))*4;q[2]=px[k]+px[k+1]+px[k+2];return px[k]>80&&px[k]>px[k+1]&&px[k+1]>=px[k+2];});
+    if(skin.length>=8){skin.sort((a,b)=>a[2]-b[2]);const pick=[];for(let i=0;i<8;i++)pick.push(skin[skin.length*(.36+i*.035)|0]);return{map,uvs:pick.map(q=>new T.Vector2(q[0],q[1]))};}
+  }catch(e){}
+  const pick=[];for(let i=0;i<8;i++){const q=found[found.length*(i+.5)/8|0]||[.5,.5];pick.push(new T.Vector2(q[0],q[1]));}return{map,uvs:pick};
 }
 function smoothNormals(geo){
   const p=geo.attributes.position,n=geo.attributes.normal,ids=new Map(),of=new Int32Array(p.count);let m=0;
@@ -4297,15 +4297,16 @@ function swimCloth(M,o,female,job,out){
   /* main colour, shorts colour, pattern colour */
   const look=beachSet?(female?[0xd9668a,0xe9e1d2,0xf4d9df]:[0x5b8fa8,0x8a7a5c,0xe8e2d4]):(female?[0x0f7c8c,0x0f7c8c,0x0f7c8c]:[0x14539a,0x14539a,0x7fd0f0]);
   const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.72,skinning:true,side:M.body.side});
+  const taps=skinTaps(M,o);
   const glow=M.body.emissive?M.body.emissive.r*(M.body.emissiveIntensity===undefined?1:M.body.emissiveIntensity):.1;
   mat.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,{cMain:{value:col(look[0])},cShort:{value:col(look[1])},cPat:{value:col(look[2])},cSkin:{value:skinTone(M,o,female).multiplyScalar(female?.77:.81)},
+    Object.assign(s.uniforms,{cMain:{value:col(look[0])},cShort:{value:col(look[1])},cPat:{value:col(look[2])},uFace:{value:taps.map},uTap:{value:taps.uvs},uTone:{value:female?.96:.94},
       uFem:{value:female?1:0},uBeach:{value:beachSet?1:0},uNeck:{value:(hOf(neck)-K)/leg},uFoot:{value:(hOf(foot)-K)/leg},uGlow:{value:glow}});
     s.vertexShader='attribute vec4 cl;attribute vec2 cm;attribute vec3 cp;varying vec4 vCl;varying vec2 vCm;varying vec3 vCp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCl=cl;vCm=cm;vCp=cp;');
-    s.fragmentShader='uniform vec3 cMain,cShort,cPat,cSkin;uniform float uFem,uBeach,uNeck,uFoot,uGlow;varying vec4 vCl;varying vec2 vCm;varying vec3 vCp;float gSkin=0.;\n'+s.fragmentShader
+    s.fragmentShader='uniform vec3 cMain,cShort,cPat;uniform sampler2D uFace;uniform vec2 uTap[8];uniform float uTone,uFem,uBeach,uNeck,uFoot,uGlow;varying vec4 vCl;varying vec2 vCm;varying vec3 vCp;float gSkin=0.;\n'+s.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
 if(vCl.x<.5)discard;
-{float h=vCl.w,lat=abs(vCm.x),arm=step(.5,vCl.y),flower=step(.22,sin(vCp.x*34.)*sin(vCp.y*34.+1.3)*sin(vCp.z*34.+2.1));vec3 c=cSkin;
+{float h=vCl.w,lat=abs(vCm.x),arm=step(.5,vCl.y),flower=step(.22,sin(vCp.x*34.)*sin(vCp.y*34.+1.3)*sin(vCp.z*34.+2.1));vec3 cSkin=vec3(0.);for(int i=0;i<8;i++)cSkin+=texture2D(uFace,uTap[i]).rgb;cSkin*=uTone/8.;vec3 c=cSkin;
 if(uBeach>.5){
   if(arm>.5){if(vCl.z<(uFem>.5?-.45:-.2))c=cMain;}
   else if(h>1.08){c=cMain;if(uFem<.5&&vCm.y>0.&&(lat<.012||length(vec2(lat,mod(h,.17)-.085))<.022))c=cPat;if(uFem<.5&&vCm.y>0.&&lat<(h-uNeck+.55)*.22)c=cSkin;if(h>uNeck-.04)c=cSkin;}
@@ -4409,6 +4410,7 @@ function jobMenu(){
 $('jobBtn').onclick=()=>{audio();if($('jobp').style.display==='flex'){$('jobp').style.display='none';return;}jobMenu();};
 $('jobp').onclick=ev=>{
   const sb=ev.target.closest('[data-s]');if(sb){$('jobp').style.display='none';shipClick(sb.dataset.s);return;}
+  const pt=ev.target.closest('[data-p]');if(pt){$('jobp').style.display='none';petClick(pt.dataset.p);return;}
   const bb=ev.target.closest('[data-b]');if(bb){$('jobp').style.display='none';babyClick(bb.dataset.b);return;}
   const b=ev.target.closest('[data-j]');if(!b){if(ev.target===$('jobp'))$('jobp').style.display='none';return;}
   const v=b.dataset.j;$('jobp').style.display='none';
@@ -4830,13 +4832,13 @@ function fishCamera(){
 
 /* ---------- V16: SANAD ---------- */
 const NEEDS=['food','clean','fun','sleep'],RATE={food:1/7,clean:1/9,fun:1/6,sleep:1/10}; /* points per second */
-const B={born:0,n:0,hold:-1,zone:-1,x:0,y:0,z:0,fit:0,care:0,v:{food:100,clean:100,fun:100,sleep:100},at:Date.now(),act:'',actAt:0};
+const B={cw:0,born:0,n:0,hold:-1,zone:-1,x:0,y:0,z:0,fit:0,care:0,v:{food:100,clean:100,fun:100,sleep:100},at:Date.now(),act:'',actAt:0};
 let myWish=0,peerWish=0,babyT=0;
 try{const q=JSON.parse(localStorage.getItem('elyndra-sanad'));if(q&&q.born){Object.assign(B,q);B.at=Date.now();B.act='';}}catch(e){}
 const babySave=()=>{try{localStorage.setItem('elyndra-sanad',JSON.stringify(B));}catch(e){}};
 const myRole=()=>S.body===1?1:0; /* 0 dad, 1 mum */
 function babyNow(){const d=(Date.now()-B.at)/1000,o={};NEEDS.forEach(k=>o[k]=Math.max(0,B.v[k]-RATE[k]*.35*d));return o;}
-function babyChange(f){B.v=babyNow();B.at=Date.now();f();B.n++;babySave();sendT=9;}
+function babyChange(f){B.v=babyNow();B.at=Date.now();f();if(B.hold>=0)B.cw=0;B.n++;babySave();sendT=9;}
 const FITS=[[0x8ecdf7,'أزرق','Blue'],[0xffd766,'أصفر','Yellow'],[0xf6efe6,'دبدوب','Teddy'],[0x27406e,'بحري','Navy']];
 const baby=new T.Group(),kid=new T.Group(),crib=new T.Group();scene.add(baby);scene.add(crib);baby.add(kid);baby.visible=crib.visible=false;
 const bm={skin:lam(0xf0c3a2),hair:lam(0x3a2418),suit:new T.MeshLambertMaterial({color:FITS[0][0]}),white:lam(0xf7f7f4),eye:lam(0x201510),mouth:lam(0xc0505a),blanket:lam(0x9fd3c7),wood:lam(0xb98a5a)};
@@ -4866,7 +4868,18 @@ const bits={};
 function babyWear(){const f=FITS[B.fit]||FITS[0];bm.suit.color.set(f[0]).convertSRGBToLinear();bits.ears.forEach(e=>e.visible=B.fit===2);}
 function babyBorn(){babyChange(()=>{B.born=1;B.hold=1;B.v={food:80,clean:100,fun:80,sleep:70};B.care=0;B.fit=0;});myWish=0;peerWish=0;babyWear();babyParty();}
 function babyParty(){$('jobp').style.display='none';chime();toast(L2('مبروك 🎉 إجا سند للدنيا! صرتوا ماما وبابا 👶','Congratulations! Sanad is here 👶'));}
-function babyWords(){return B.care>=20?L2('صار يگول «ماما» و«بابا» 🥹','Says mama and dada'):B.care>=12?L2('صار يگول «بابا» 🥹','Says dada'):B.care>=5?L2('صار يبتسملكم 😊','Smiles at you'):L2('بعده صغيرون','Newborn');}
+const BABY_SAYS=[[2,'بابا'],[4,'ماما'],[10,'أحبكم'],[14,'حضني']]; /* care points needed for each word */
+const babyVocab=()=>BABY_SAYS.filter(w=>B.care>=w[0]).map(w=>w[1]);
+function babyWords(){const v=babyVocab();return v.length?L2('يگول: '+v.map(w=>'«'+w+'»').join(' '),'Says: '+v.join(' ')):L2('بعده ما يحچي — داروه حتى ينطق','Not talking yet');}
+/* where a crawling Sanad is: worked out from the clock, so both phones see him in the same spot */
+function crawlAt(){const t=Date.now()/1000,a=t*.32%6.2832,b=t*.64%6.2832;return{x:B.x+Math.sin(a)*1.1,z:B.z+Math.sin(b)*.55,h:Math.atan2(Math.cos(a)*1.1,Math.cos(b)*1.1),go:(t%14)<10};}
+const bubbles=new Map();let bubble=null,bubbleT=0,sayT=6,sayN=0,crawlLast=null;
+function babySay(word){
+  let t=bubbles.get(word);if(!t){t=canvasTex(256,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.ellipse(128,58,122,54,0,0,7);g.fill();g.beginPath();g.moveTo(108,104);g.lineTo(128,127);g.lineTo(150,104);g.fill();g.fillStyle='#d6336c';g.font='700 58px -apple-system,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(word+' 🤍',128,62);});bubbles.set(word,t);}
+  if(!bubble){bubble=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false}));bubble.scale.set(.8,.4,1);scene.add(bubble);}
+  bubble.material.map=t;bubble.material.needsUpdate=true;bubbleT=2.8;
+  try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(word);u.lang='ar-SA';u.pitch=2;u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u);}}catch(e){}
+}
 const BABY_ACTS={
   milk:{d:6,need:'food',t:['رضّعيه 🍼','رضّعه 🍼'],say:'سند دا يرضع… بالعافية ماما 🤍'},
   nappy:{d:5,need:'clean',t:['بدّلي حفاظته 🧷','بدّل حفاظته 🧷'],say:'صار نظيف وريحته حلوة ✨'},
@@ -4877,15 +4890,15 @@ const BABY_ACTS={
   hum:{d:6,need:'sleep',mum:1,t:['هدهديه وغنّيله 🎵',''],say:'ماما دتهدهده… 🎵'},
   kiss:{d:3,need:'fun',t:['بوسيه من خده 😘','بوسه من خده 😘'],say:'بوسة لسند 🤍'}
 };
-function babyNear(){if(B.hold===myRole())return true;if(B.hold>=0)return!!peer&&Math.hypot(peer.x-S.x,peer.z-S.z)<3;return Math.hypot(B.x-S.x,B.z-S.z)<2.8;}
+function babyNear(){if(B.hold===myRole())return true;if(B.hold>=0)return!!peer&&Math.hypot(peer.x-S.x,peer.z-S.z)<3;const q=B.cw?crawlAt():B;return Math.hypot(q.x-S.x,q.z-S.z)<2.8;}
 function babyAct(k){
   const a=BABY_ACTS[k];if(!a||!B.born)return;if(B.hold>=0&&B.hold!==myRole()){toast(L2('سند بحضن '+(myRole()?'بابا':'ماما')+'، خلّيه ينطيكياه أو يخليه بالمهد','Sanad is with your partner'));return;}
   if(!babyNear()){toast(L2('روحوا يم سند أول 👶','Go to Sanad first'));return;}
-  babyChange(()=>{if(k==='milk'||k==='hum'||k==='fly'||k==='kiss')B.hold=myRole();else if(B.hold>=0)babyPlace();
+  babyChange(()=>{if(k==='milk'||k==='hum'||k==='fly'||k==='kiss')B.hold=myRole();else if(B.hold>=0)babyPlace();if(B.cw&&B.hold<0){const q=crawlAt();B.x=+q.x.toFixed(2);B.z=+q.z.toFixed(2);B.cw=0;}
     B.act=k;B.actAt=Date.now();B.v[a.need]=Math.min(100,B.v[a.need]+(k==='kiss'?15:55));B.care++;});
   toast(a.say);chime();
 }
-function babyPlace(){const h=hero.rotation.y;B.hold=-1;B.zone=zone;B.x=+(S.x+Math.sin(h)*.9).toFixed(2);B.z=+(S.z+Math.cos(h)*.9).toFixed(2);B.y=+y.toFixed(2);}
+function babyPlace(){const h=hero.rotation.y;B.cw=0;B.hold=-1;B.zone=zone;B.x=+(S.x+Math.sin(h)*.9).toFixed(2);B.z=+(S.z+Math.cos(h)*.9).toFixed(2);B.y=+y.toFixed(2);}
 function babyMenu(){
   const e=$('jobp'),b=(k,t)=>'<button data-b="'+k+'">'+t+'</button>',r=myRole();let h='<div class="card"><h3>👶 '+L2('سند','Sanad')+'</h3>';
   if(!B.born){
@@ -4893,7 +4906,7 @@ function babyMenu(){
     h+=b('wish',myWish?L2('ألغي الأمنية','Cancel wish'):L2('نتمنّى طفل 🤲🤍','Wish for a baby'));
   }else{
     const v=babyNow(),bar=(n,x)=>'<div style="display:flex;gap:6px;align-items:center;margin:3px 0;font-size:13px"><span style="width:56px">'+n+'</span><i style="flex:1;height:8px;border-radius:5px;background:#0b1022;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(x)+'%;background:'+(x<30?'#ff6b6b':'#5ddc9a')+'"></i></i></div>';
-    h+='<p>'+(r?L2('انتي الماما 🤱','You are mum'):L2('انت البابا 👨‍🍼','You are dad'))+' · '+babyWords()+'</p>'+b('call',L2('📣 جيب سند بحضني','Bring Sanad to my arms'))+bar('الأكل',v.food)+bar('النظافة',v.clean)+bar('اللعب',v.fun)+bar('النوم',v.sleep);
+    h+='<p>'+(r?L2('انتي الماما 🤱','You are mum'):L2('انت البابا 👨‍🍼','You are dad'))+' · '+babyWords()+'</p>'+b('call',L2('📣 جيب سند بحضني','Bring Sanad to my arms'))+b('crawl',B.cw?L2('خلص حبو، خليه بالمهد 🛏️','Stop crawling'):L2('خلّيه يحبي 👶','Let him crawl'))+b('teach',L2('علّموه يحچي 🗣️','Teach him to talk'))+bar('الأكل',v.food)+bar('النظافة',v.clean)+bar('اللعب',v.fun)+bar('النوم',v.sleep);
     if(B.hold===r)h+=b('put',L2('خليه بالمهد 🛏️','Put in the crib'));else if(B.hold<0)h+=b('take',L2('شيله بحضنك 🤗','Pick him up'));else h+=b('ask',L2('انطيني سند 🤲','Give him to me'));
     for(const k in BABY_ACTS){const a=BABY_ACTS[k];if(a.dad&&r||a.mum&&!r)continue;h+=b(k,a.t[r?0:1]);}
     h+=b('fit',L2('غيّر ملابسه 👕 · ','Change outfit · ')+L2(FITS[B.fit][1],FITS[B.fit][2]))+b('here',L2('جيبوا سند ومهده هنا 📍','Bring Sanad here'));
@@ -4908,18 +4921,20 @@ function babyClick(v){
   if(v==='take'){if(!babyNear()){toast(L2('روح يمّه أول 👶','Go to him first'));return;}babyChange(()=>{B.hold=r;B.act='';});}
   else if(v==='put')babyChange(()=>{babyPlace();B.act='';});
   else if(v==='ask'){if(!babyNear()){toast(L2('قرّب من '+(r?'بابا':'ماما')+' أول','Get closer'));return;}babyChange(()=>{B.hold=r;B.act='';});}
+  else if(v==='crawl'){if(!babyNear()){toast(L2('روح يمّه أول 👶','Go to him first'));return;}const stop=B.cw;babyChange(()=>{if(stop){const q=crawlAt();B.x=+q.x.toFixed(2);B.z=+q.z.toFixed(2);B.cw=0;}else{babyPlace();B.cw=1;}B.act='';});toast(stop?L2('سند رجع لمهده','Back in the crib'):L2('سند دا يحبي 🥹','Sanad is crawling'));chime();}
+  else if(v==='teach'){if(!babyNear()){toast(L2('روح يمّه أول 👶','Go to him first'));return;}babyChange(()=>{B.care++;B.v.fun=Math.min(100,B.v.fun+10);});const w=babyVocab();if(w.length){babySay(w[w.length-1]);toast(L2('سند: «'+w[w.length-1]+'» 🥹','Sanad talks'));}else toast(L2('دا يحاول… علّموه بعد مرة 😊','Trying… once more'));}
   else if(v==='fit'){babyChange(()=>{B.fit=(B.fit+1)%FITS.length;});babyWear();babyMenu();}
   else if(v==='here'){babyChange(()=>{babyPlace();B.act='';});toast(L2('سند ومهده صاروا يمّك 👶','Sanad is here'));}
   else babyAct(v);
 }
-function babySend(){return{n:B.n,b:B.born,h:B.hold,zn:B.zone,x:B.x,y:B.y,z:B.z,f:B.fit,c:B.care,v:NEEDS.map(k=>Math.round(B.v[k])),age:Math.round((Date.now()-B.at)/1000),a:B.act,aa:B.act?Math.round((Date.now()-B.actAt)/1000):0,w:myWish};}
+function babySend(){return{cw:B.cw,n:B.n,b:B.born,h:B.hold,zn:B.zone,x:B.x,y:B.y,z:B.z,f:B.fit,c:B.care,v:NEEDS.map(k=>Math.round(B.v[k])),age:Math.round((Date.now()-B.at)/1000),a:B.act,aa:B.act?Math.round((Date.now()-B.actAt)/1000):0,w:myWish};}
 function babyReceive(m,id){
   if(!m){peerWish=0;return;}const w=m.w===1?1:0;
   if(w&&!peerWish&&!B.born&&!myWish)toast(L2('شريكك يتمنّى طفل 🤍 دوس 👶','Your partner wishes for a baby'));peerWish=w;
   const n=num(m.n,0,1e9,0)|0;
   if(n>B.n||n===B.n&&n&&id>MY_ID&&JSON.stringify([m.h,m.x,m.z,m.c])!==JSON.stringify([B.hold,B.x,B.z,B.care])){
     const was=B.born;B.n=n;B.born=m.b===1?1:0;B.hold=m.h===0||m.h===1?m.h:-1;B.zone=num(m.zn,-1,999,-1)|0;B.x=num(m.x,-3000,9000,0);B.y=num(m.y,-10,60,0);B.z=num(m.z,-3000,3000,0);
-    B.fit=num(m.f,0,3,0)|0;B.care=num(m.c,0,1e9,0)|0;if(fin(m.v,4))NEEDS.forEach((k,i)=>B.v[k]=Math.max(0,Math.min(100,m.v[i])));B.at=Date.now()-num(m.age,0,1e8,0)*1000;
+    B.cw=m.cw===1?1:0;B.fit=num(m.f,0,3,0)|0;B.care=num(m.c,0,1e9,0)|0;if(fin(m.v,4))NEEDS.forEach((k,i)=>B.v[k]=Math.max(0,Math.min(100,m.v[i])));B.at=Date.now()-num(m.age,0,1e8,0)*1000;
     const act=Object.prototype.hasOwnProperty.call(BABY_ACTS,m.a)?m.a:'';if(act){B.act=act;B.actAt=Date.now()-num(m.aa,0,99,0)*1000;}else B.act='';
     babySave();babyWear();if(!was&&B.born){myWish=0;babyParty();}
   }
@@ -4928,7 +4943,8 @@ function babyReceive(m,id){
 function babyStep(dt){
   const show=B.born&&playing;let act=B.act&&BABY_ACTS[B.act]&&(Date.now()-B.actAt)/1000<BABY_ACTS[B.act].d?B.act:'';
   const mine=B.hold===myRole(),holder=B.hold<0?null:mine?hero:peer&&buddy.root.visible?buddy.root:null;
-  baby.visible=!!(show&&(B.hold<0||holder));crib.visible=!!(show&&B.hold<0);
+  baby.visible=!!(show&&(B.hold<0||holder));crib.visible=!!(show&&B.hold<0&&!B.cw);
+  if(bubble){bubbleT-=dt;bubble.visible=bubbleT>0&&show&&baby.visible;}
   if(!show)return;
   if(holder){
     const h=holder.rotation.y,av=mine?me:buddy,f=hA.set(Math.sin(h),0,Math.cos(h)),r=hB.set(Math.cos(h),0,-Math.sin(h));
@@ -4936,14 +4952,24 @@ function babyStep(dt){
     const sit=(mine?emote:peer&&peer.emote)==='sit';chestAt(av,baby.position).addScaledVector(f,sit?.4:.2).addScaledVector(r,sit?0:.17);baby.position.y-=sit?.22:.1;baby.rotation.set(0,h,0);
     const under=baby.position.clone().addScaledVector(r,.07).addScaledVector(f,.02),back=baby.position.clone().addScaledVector(r,-.14).addScaledVector(f,-.04);under.y+=.05;back.y+=.23;
     reach(av,[back,under]);
+  }else if(B.cw){const q=crawlAt();crawlLast=q;baby.position.set(q.x,B.y+(q.go?.17+Math.abs(Math.sin(time*5))*.012:.02),q.z);baby.rotation.set(0,q.h,0);
   }else{crib.position.set(B.x,B.y,B.z);baby.position.set(B.x,B.y+.6,B.z);baby.rotation.set(0,0,0);}
-  crib.visible=crib.visible&&Math.hypot(B.x-S.x,B.z-S.z)<90;if(B.hold<0)baby.visible=crib.visible;
+  const nearHome=Math.hypot(B.x-S.x,B.z-S.z)<90;crib.visible=crib.visible&&nearHome;if(B.hold<0)baby.visible=nearHome;
   const v=babyNow(),low=NEEDS.find(k=>v[k]<20),asleep=act==='sleep'||act==='story'||act==='hum';
   kid.position.set(0,0,0);kid.rotation.set(holder?-.45:-1.35,0,0);if(!holder){kid.position.set(.12,0,0);kid.rotation.set(-Math.PI/2,0,Math.PI/2);}
   const t=time;bits.arms.forEach((a,i)=>a.rotation.x=asleep?0:Math.sin(t*(low&&!act?11:3)+i*2)*(low&&!act?.8:.25));bits.legs.forEach((l,i)=>l.rotation.x=asleep?0:Math.sin(t*4+i*3.1)*.3);
   bits.eyes.forEach(e=>e.scale.y=asleep||low&&!act?.15:Math.sin(t*1.3)>.985?.15:1);bits.mouth.scale.set(1,low&&!act?1.3+Math.sin(t*12)*.4:act==='play'||act==='fly'||act==='kiss'?.9:.45,.5);
   bits.head.rotation.z=act==='play'?Math.sin(t*6)*.2:Math.sin(t*.8)*.05;
   bits.bottle.visible=act==='milk';bits.blanket.visible=asleep||act==='milk'||act==='nappy';bits.toy.visible=act==='play';bits.diaper.visible=act==='nappy';
+  bits.arms.forEach(a=>a.scale.y=1);bits.head.rotation.x=0;
+  if(!holder&&B.cw){
+    const q=crawlLast||crawlAt(),w=Math.sin(t*5);kid.position.set(0,0,0);
+    if(q.go){kid.rotation.set(1.25,0,w*.08);bits.head.rotation.x=-1.05;bits.arms.forEach((a,i)=>{a.scale.y=1.35;a.rotation.x=-1.25+(i?-w:w)*.45;});bits.legs.forEach((l,i)=>l.rotation.x=(i?w:-w)*.4);}
+    else{kid.rotation.set(0,0,0);bits.legs.forEach(l=>l.rotation.x=0);bits.arms.forEach((a,i)=>a.rotation.x=i&&bubbleT>0?-2.2+Math.sin(t*10)*.3:Math.sin(t*2+i)*.2);} /* sits down to rest and wave */
+  }
+  /* he says his words by himself when somebody is close */
+  sayT-=dt;if(sayT<=0){sayT=11;const v=babyVocab();if(v.length&&!asleep&&!low&&baby.visible&&Math.hypot(baby.position.x-S.x,baby.position.z-S.z)<4)babySay(v[sayN++%v.length]);}
+  if(bubble&&bubbleT>0)bubble.position.set(baby.position.x,baby.position.y+.85,baby.position.z);
   if(act==='play')bits.toy.position.y=.2+Math.abs(Math.sin(t*5))*.1;
   if(act==='fly'&&holder){baby.position.y+=.55+Math.sin(t*3)*.18;kid.rotation.set(1.25,0,Math.sin(t*2)*.25);}
   babyT-=dt;if(babyT<=0){babyT=25;if(low&&!act&&babyNear())toast(L2('سند دا يبچي 😢 '+({food:'جوعان',clean:'يريد تبديل',fun:'ضايج يريد يلعب',sleep:'نعسان'})[low],'Sanad is crying'));}
@@ -5783,16 +5809,18 @@ function wildBuild(){
   const n=LITE?250:700,pos=new Float32Array(n*3);for(let i=0;i<n;i++)pos.set([(i*37.7)%40-20,(i*11.3)%14,(i*71.9)%40-20],i*3);
   const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(pos,3));wildSnow=new T.Points(sg,new T.PointsMaterial({color:0xffffff,size:.13,transparent:true,opacity:.9}));wildSnow.frustumCulled=false;g.add(wildSnow);
 }
-let petKind='',petMesh=null,petAt=null,peerPetMesh=null,peerPetKind='',peerPetAt=null,aBuildCool=0;
+let petWait=0,petKind='',petMesh=null,petAt=null,peerPetMesh=null,peerPetKind='',peerPetAt=null,aBuildCool=0;
 try{const v=localStorage.getItem('elyndra-pet');if(PET_KINDS.includes(v))petKind=v;}catch(e){}
-function setPet(k){petKind=k;petAt=null;if(petMesh){scene.remove(petMesh);petMesh=null;}try{localStorage.setItem('elyndra-pet',k);}catch(e){}sendT=9;}
+function setPet(k){petWait=0;petKind=k;petAt=null;if(petMesh){scene.remove(petMesh);petMesh=null;}try{localStorage.setItem('elyndra-pet',k);}catch(e){}sendT=9;}
 const petSend=()=>PET_KINDS.indexOf(petKind)+1;
 /* a pet keeps a few steps behind its owner; the bulbul flies beside the shoulder */
 function petStep(mesh,at,kind,ox,oy,oz,oh,dt,show){
   const bird=kind==='bulbul';mesh.visible=show;if(!show)return;
-  const tx=ox-Math.sin(oh)*(bird?.1:1.4)-Math.cos(oh)*(bird?.55:.8),tz=oz-Math.cos(oh)*(bird?.1:1.4)+Math.sin(oh)*(bird?.55:.8),d=Math.hypot(tx-at.x,tz-at.z);
+  /* it keeps its distance: well behind you and off to the side */
+  const tx=ox-Math.sin(oh)*(bird?.2:2.6)-Math.cos(oh)*(bird?.8:1.5),tz=oz-Math.cos(oh)*(bird?.2:2.6)+Math.sin(oh)*(bird?.8:1.5),d=Math.hypot(tx-at.x,tz-at.z);
   if(d>25){at.x=tx;at.z=tz;}
-  let sp=0;if(d>(bird?.05:.7)){sp=Math.min(bird?14:9,d*2.2);const s=Math.min(d,sp*dt);at.x+=(tx-at.x)/d*s;at.z+=(tz-at.z)/d*s;at.h=Math.atan2(tx-at.x,tz-at.z);}
+  let sp=0;if(d>(bird?.05:at.go?.3:2)){at.go=1;sp=Math.min(bird?14:9,d*2.2);const s=Math.min(d,sp*dt);at.x+=(tx-at.x)/d*s;at.z+=(tz-at.z)/d*s;at.h=Math.atan2(tx-at.x,tz-at.z);}
+  else at.go=0;
   mesh.position.set(at.x,bird?oy+1.55+Math.sin(time*5)*.05:Math.max(height(at.x,at.z),0),at.z);mesh.rotation.y=sp>.3?at.h:oh;aMove(mesh,dt,sp,0);
 }
 function wildStep(dt){
@@ -5814,10 +5842,23 @@ function wildStep(dt){
   }
   /* a mount you got off stays where you left it */
   for(const b of BEASTS)if(b.ridden&&mnt!==RIDE_ANIMAL[b.kind]){b.ridden=false;b.x=b.hx=S.x+Math.cos(hero.rotation.y)*-1.8;b.z=b.hz=S.z+Math.sin(hero.rotation.y)*1.8;b.r=4;b.v=0;b.t=4;}
-  if(petKind){if(!petMesh){petMesh=animal(petKind);scene.add(petMesh);}if(!petAt)petAt={x:S.x,z:S.z-1,h:0};petStep(petMesh,petAt,petKind,S.x,y,S.z,hero.rotation.y,dt,out&&!aboard());}
+  if(petKind){if(!petMesh){petMesh=animal(petKind);scene.add(petMesh);}if(!petAt)petAt={x:S.x,z:S.z-1,h:0};
+    if(petWait){petMesh.visible=out&&Math.hypot(petAt.x-S.x,petAt.z-S.z)<60;petMesh.position.set(petAt.x,Math.max(height(petAt.x,petAt.z),0),petAt.z);aMove(petMesh,dt,0,0);}else petStep(petMesh,petAt,petKind,S.x,y,S.z,hero.rotation.y,dt,out&&!aboard());}
+  const pb=petKind&&playing&&out?'':'none';if($('petBtn').style.display!==pb)$('petBtn').style.display=pb;
   const pk=peer&&peer.pt?PET_KINDS[peer.pt-1]:'';
   if(pk!==peerPetKind){peerPetKind=pk;if(peerPetMesh){scene.remove(peerPetMesh);peerPetMesh=null;}peerPetAt=null;}
   if(pk){if(!peerPetMesh){peerPetMesh=animal(pk);scene.add(peerPetMesh);}const b=buddy.root.position;if(!peerPetAt)peerPetAt={x:b.x,z:b.z,h:0};petStep(peerPetMesh,peerPetAt,pk,b.x,b.y,b.z,buddy.root.rotation.y,dt,out&&buddy.root.visible);}
+}
+function petRelease(){BEASTS.forEach(b=>{if(b.gone&&b.kind===petKind){b.gone=false;b.x=b.hx;b.z=b.hz;}});setPet('');$('petBtn').style.display='none';toast(L2('رجع لمكانه، ما راح يلحگكم 🐾','It went home'));}
+$('petBtn').onclick=()=>{audio();const e=$('jobp');if(!petKind||e.style.display==='flex'){e.style.display='none';return;}
+  const b=(k,t)=>'<button data-p="'+k+'">'+t+'</button>';
+  e.innerHTML='<div class="card"><h3>🐾 '+animalName(petKind)+'</h3>'+(petWait?b('come',L2('تعال ويانه','Follow us')):b('wait',L2('ابقى هنا لا تلحگنا ✋','Stay here')))+b('pet',L2('دلّله ♥','Pet ♥'))+b('free',L2('استغني عنه 👋','Let it go'))+b('x','✕ '+L2('سد','Close'))+'</div>';e.style.display='flex';};
+function petClick(v){
+  if(!petKind)return;
+  if(v==='wait'){petWait=1;toast(L2('راح يبقى مكانه','It will wait'));}
+  else if(v==='come'){petWait=0;}
+  else if(v==='pet'){chime();toast(L2(animalName(petKind)+' فرحان بيك ♥','Happy ♥'));}
+  else if(v==='free')petRelease();
 }
 function beastAct(){
   if(zone>=0||mnt||pas)return null;
@@ -5827,7 +5868,6 @@ function beastAct(){
     if(RIDE_ANIMAL[k])return{label:L2('اركبوا '+ANIMALS[k].n,'Ride'),run(){mountVeh(RIDE_ANIMAL[k]);if(mnt===RIDE_ANIMAL[k]){best.ridden=true;toast(L2('اضغط GAS حتى يمشي، ووجّهه بالعصا','Hold GAS to go'));}}};
     if(PET_KINDS.includes(k))return{label:L2('خذوا '+animalName(k)+' وربّوه 🐾','Adopt 🐾'),run(){setPet(k);best.gone=true;chime();toast(L2(animalName(k)+' صار وياكم ♥','It is yours now ♥'));}};
   }
-  if(petKind&&petAt&&Math.hypot(petAt.x-S.x,petAt.z-S.z)<2.2&&playing)return{label:L2('دلّل '+animalName(petKind)+' ♥','Pet ♥'),run(){chime();toast(L2(animalName(petKind)+' فرحان بيك ♥','Happy ♥'));}};
   return null;
 }
 function goWild(id){

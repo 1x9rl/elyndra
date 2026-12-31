@@ -1,3 +1,10 @@
+## V28: skin match, Sanad crawls and talks, pet controls
+- Swimwear skin is now read by the graphics chip from the face picture itself, so it no longer depends on a colour calculated on the phone.
+- Sanad can crawl (👶 → "خلّيه يحبي") and says his first words «بابا» and «ماما» as you care for him ("علّموه يحچي"). The voice uses the phone's built-in Arabic speech and may be silent on some phones; the speech bubble always shows.
+- 🐾 button: make the pet stay, pet it, or let it go. A following pet now keeps farther back.
+
+Tested in a desktop headless browser only, not on a physical iPhone.
+
 ## V27: animals, zoo, riding and pets
 - A new animal island: zoo (elephant, giraffe, lion, zebra, tiger, bear), forest, desert, snow land, mountains and a stable. Get there from the map, section "الحيوانات".
 - Animals are built in code (no downloaded models): one smooth skinned body each, walking legs, head and tail movement.
