@@ -1,3 +1,14 @@
+## V27: animals, zoo, riding and pets
+- A new animal island: zoo (elephant, giraffe, lion, zebra, tiger, bear), forest, desert, snow land, mountains and a stable. Get there from the map, section "الحيوانات".
+- Animals are built in code (no downloaded models): one smooth skinned body each, walking legs, head and tail movement.
+- Horse and camel can be ridden, with a second rider ("اركب وياه").
+- Cat, dog, rabbit and bulbul can be adopted; the pet follows you and your partner sees it. Some live near the start point and in مدينة سوجي.
+- The southern mountain range now starts east of the island so it does not cover it.
+
+Test: map → الإسطبل → walk to the horse → "اركبوا الحصان" → hold بنزين. Partner stands next to it and taps "اركب وياه".
+
+Limits: wild animals move on their own on each phone, so their positions differ between the two phones. The island is reached from the map (no road). Tested in a desktop headless browser only, not on a physical iPhone.
+
 ## V26: Souji International Airport (walkable)
 - A real place you walk in: map button "روح للمطار مشي". Glass terminal with wave roof, check-in, departure board, security, duty free, tea house, cafe, gates, fountain, baggage belt, control tower, parked airliners and a skyline.
 - Check-in desks and gates start the flight job.
