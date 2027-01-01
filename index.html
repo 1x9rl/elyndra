@@ -4347,8 +4347,8 @@ function fitBody(B,J,female){
   const wide=(a,b,lo,hi)=>Math.max(sy*lo,Math.min(sy*hi,Math.abs(J(a)[0]-J(b)[0])/Math.abs(m[a][0]-m[b][0])));
   const wb=wide('L_Thigh','R_Thigh',.92,1.02),wt=wide('L_UpperArm','R_UpperArm',female?.94:1.02,female?1.04:1.16);
   const torso=(p,out)=>{const h=Math.max(0,Math.min(1,(p.y-hm.y)/(nm.y-hm.y))),e=h*h*(3-2*h),mz=hm.z+(nm.z-hm.z)*h,tz=ht.z+(nt.z-ht.z)*h;
-    const u=(p.y-nm.y)/(m.Head[1]-nm.y),k=u>0?1-.2*Math.min(1,u*1.8):1;   /* the neck goes right up into the head, a little inside it */
-    return out.set(ht.x+(p.x-hm.x)*(wb+(wt-wb)*e)*k,u>0?nt.y+(J('Head')[1]-nt.y)*u:ht.y+(p.y-hm.y)*sy,(u>0?nt.z+(J('Head')[2]-nt.z)*u:tz)+(p.z-(u>0?m.Neck[2]+(m.Head[2]-m.Neck[2])*u:mz))*sy*k);};
+    const u=(p.y-nm.y)/(m.Head[1]-nm.y),k=u>-.1?1-.3*Math.min(1,(u+.1)*2.5):1;   /* the short neck stub stays well inside the head's own neck */
+    return out.set(ht.x+(p.x-hm.x)*(wb+(wt-wb)*e)*k,ht.y+(p.y-hm.y)*sy,(u>0?nt.z:tz)+(p.z-(u>0?m.Neck[2]+(m.Head[2]-m.Neck[2])*u:mz))*sy*k);};
   const limb=(a,b,thick)=>{const am=V3(m[a]),at=V3(J(a)),um=V3(m[b]).sub(am),ut=V3(J(b)).sub(at),k=ut.length()/um.length();um.normalize();ut.normalize();
     const q=new T.Quaternion().setFromUnitVectors(um,ut),r=new T.Vector3();
     return(p,out)=>{r.copy(p).sub(am);const t=r.dot(um);r.addScaledVector(um,-t).applyQuaternion(q).multiplyScalar(sy*thick);return out.copy(at).addScaledVector(ut,t*k).add(r);};};
@@ -4387,7 +4387,7 @@ function bodyCloth(M,female,src,out){
   for(let i=0;i<count;i++){const x=fit[i*3],y=fit[i*3+1],z=fit[i*3+2];
     v.copy(P).addScaledVector(right,x*L).addScaledVector(up,y*L).addScaledVector(front,z*L);pos.set([v.x,v.y,v.z],i*3);
     let arm=0,toe=0;for(let k=0;k<4;k++){const n=B.bones[B.si[i*4+k]],w=B.sw[i*4+k]/255;if(/Arm|Hand/.test(n))arm+=w;if(/Toe/.test(n))toe+=w;si[i*4+k]=bone[B.si[i*4+k]];sw[i*4+k]=w;}
-    body.set([x,y,z,arm>.5?1:toe>.5?2:0],i*4);}
+    body.set([x,y,z,toe>.5?2:Math.min(1,arm)],i*4);   /* the arm share stays gradual, so swimwear edges don't zigzag */}
   for(let t=0;t<B.ni;t+=3)if(flip)index.push(B.index[t],B.index[t+2],B.index[t+1]);else index.push(B.index[t],B.index[t+1],B.index[t+2]);
   const smooth=new T.BufferGeometry();smooth.setAttribute('position',new T.BufferAttribute(pos,3));smooth.setIndex(index);smooth.computeVertexNormals();
   const nor=smooth.attributes.normal.array;
@@ -4408,13 +4408,20 @@ float blush=exp(-pow((h+1.)*9.,2.))*step(0.,z)*.55+step(1.5,vB.w)*.2;c=mix(c,c*v
 if(uFem<.5&&arm<.5&&z>0.){float pec=smoothstep(.04,0.,abs(h-(uNeck-.55)-lat*lat*.55))*step(lat,.34),mid=smoothstep(.018,0.,lat)*step(.32,h)*step(h,uNeck-.62),abs_=smoothstep(.016,0.,abs(mod(h-.36,.17)-.085))*step(lat,.13)*step(.4,h)*step(h,uNeck-.72);
   c*=1.-.1*pec-.06*mid-.055*abs_;c*=1.-.22*smoothstep(.024,.008,length(vec2(x,h-.34)));c*=1.-.2*smoothstep(.03,.015,length(vec2(lat-.2,h-(uNeck-.47))));}
 if(vB.w>1.5&&h<-2.1){float nail=smoothstep(.0,.02,h-(-2.245))*step(.75,n1*0.+1.);c=mix(c,c*vec3(1.12,1.02,1.02),.25*nail);}
-float wear=0.;vec3 cl=vec3(0.);
+float cover=0.;vec3 cl=vec3(0.);
 if(uFem>.5){
-  float strap=step(abs(lat-.19),.035)*step(h,uNeck-.1)*step(uNeck-.45,h),topY=uNeck-.42+.09*smoothstep(.06,.2,lat);
-  if(arm<.5&&((h>-.26&&h<topY)||strap>.5||(z<0.&&h>-.26&&h<uNeck-.3&&lat<.24))&&lat<.7){wear=1.;cl=vec3(.06,.45,.5);cl=mix(cl,vec3(.93,.96,.97),step(abs(lat-(.21+.03*sin(h*3.))),.012)*step(h,uNeck-.45));}
-}else if(arm<.5&&h<.3&&h>-.5&&lat<.75){wear=1.;cl=vec3(.07,.3,.56);cl=mix(cl,vec3(.5,.82,.95),step(.5,sin(x*27.)*sin(h*27.)*sin((z+x)*27.)+.14));if(h>.24)cl=vec3(.92,.94,.96);}
-if(wear>.5){gSkin=0.;cl*=.94+.08*n2;cl*=1.+.07*sin(h*46.+3.*sin(x*19.)+2.*sin(z*15.));c=cl;}
-else{float near=uFem>.5?smoothstep(.02,0.,abs(h+.28)):smoothstep(.022,0.,abs(h+.52));c*=1.-.16*near*(1.-arm);}
+  float topY=uNeck-.42+.09*smoothstep(.06,.2,lat),d=min(h+.26,topY-h);
+  d=max(d,min(.035-abs(lat-.19),min(uNeck-.1-h,h-(uNeck-.45))));
+  if(z<0.)d=max(d,min(min(h+.26,uNeck-.3-h),.24-lat));
+  cover=smoothstep(-.007,.007,min(d,.7-lat));
+  cl=mix(vec3(.06,.45,.5),vec3(.93,.96,.97),smoothstep(.016,.008,abs(lat-(.21+.03*sin(h*3.))))*step(h,uNeck-.45));
+}else{
+  cover=smoothstep(-.007,.007,min(min(.3-h,h+.5),.75-lat));
+  cl=mix(vec3(.07,.3,.56),vec3(.5,.82,.95),smoothstep(-.04,.04,sin(x*27.)*sin(h*27.)*sin((z+x)*27.)-.36));cl=mix(cl,vec3(.92,.94,.96),smoothstep(.233,.247,h));
+}
+cover*=1.-smoothstep(.45,.55,vB.w)*step(vB.w,1.5);
+float near=uFem>.5?smoothstep(.02,0.,abs(h+.28)):smoothstep(.022,0.,abs(h+.52));c*=1.-.16*near*(1.-arm)*(1.-cover);
+cl*=.94+.08*n2;cl*=1.+.07*sin(h*46.+3.*sin(x*19.)+2.*sin(z*15.));gSkin=1.-cover;c=mix(c,cl,cover);
 diffuseColor.rgb=c;}`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=gSkin>.5?.62:.85;')
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uGlow;');
@@ -4434,18 +4441,30 @@ diffuseColor.rgb=c;}`)
     out.trims.push({mesh:q,full:q.geometry,trim:empty});
     if(keep.length)skinned(make(gp,geo.attributes.normal,BA(hb,4),gs,gw,keep));
   }
-  /* the head model carries its own patch of chest, which shows as a pale V on bare skin: put it away with the clothes */
+  /* the head model carries its own patch of chest and collar: on bare skin it ends along a smooth line and fades into the body's colour */
   M.model.traverse(q=>{
-    if(!q.isSkinnedMesh||q.userData.uni||q.material.map!==tex_('assets/'+M.n+'_h.jpg')||!q.geometry.index)return;
-    const g=q.geometry,p=g.attributes.position,ix=g.index,keep=[],low=i=>{const l=loc(v.fromBufferAttribute(p,i));return l[1]<NK+(f?.06:-.03)&&Math.abs(l[0])<.45&&l[2]>neck[2]-.04;};
-    for(let t=0;t<ix.count;t+=3){const a=ix.getX(t),b=ix.getX(t+1),c=ix.getX(t+2);if(!(low(a)&&low(b)&&low(c)))keep.push(a,b,c);}
-    if(keep.length===ix.count)return;
-    const cut=new T.BufferGeometry();for(const k in g.attributes)cut.setAttribute(k,g.attributes[k]);cut.setIndex(keep);out.trims.push({mesh:q,full:g,trim:cut});
+    if(!q.isSkinnedMesh||q.userData.uni||q.material.map!==tex_('assets/'+M.n+'_h.jpg'))return;
+    const g=q.geometry,p=g.attributes.position,hl=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)hl.set(loc(v.fromBufferAttribute(p,i)),i*3);
+    const own=new T.BufferGeometry();for(const k in g.attributes)own.setAttribute(k,g.attributes[k]);own.setAttribute('hl',new T.BufferAttribute(hl,3));own.setIndex(g.index);g.groups.forEach(r=>own.addGroup(r.start,r.count,r.materialIndex));
+    const hm=q.material.clone();hm.skinning=true;
+    hm.onBeforeCompile=sh=>{
+      Object.assign(sh.uniforms,{uFace:{value:taps.map},uTap:{value:taps.uvs},uTone:{value:f?.96:.94},uCut:{value:NK+(f?-.01:-.06)},uZ:{value:neck[2]},uGlow:{value:glow}});
+      sh.vertexShader='attribute vec3 hl;varying vec3 vH;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvH=hl;');
+      sh.fragmentShader='uniform sampler2D uFace;uniform vec2 uTap[8];uniform float uTone,uCut,uZ,uGlow;varying vec3 vH;float gMix=0.;\n'+sh.fragmentShader
+        .replace('#include <color_fragment>',`#include <color_fragment>
+{float front=smoothstep(uZ-.1,uZ+.02,vH.z)*(1.-smoothstep(.4,.55,abs(vH.x)));
+if(front>.5&&vH.y<uCut)discard;
+gMix=(1.-smoothstep(uCut,uCut+.2,vH.y))*front;
+vec3 skin=vec3(0.);for(int i=0;i<8;i++)skin+=texture2D(uFace,uTap[i]).rgb;diffuseColor.rgb=mix(diffuseColor.rgb,skin*uTone/8.,gMix);}`)
+        .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=mix(totalEmissiveRadiance,diffuseColor.rgb*uGlow,gMix);');
+    };
+    hm.customProgramCacheKey=()=>'neckskin';
+    out.trims.push({mesh:q,full:g,trim:own,fullMat:q.material,trimMat:hm});
   });
   return true;
 }
 function uniCloth(M,job){
-  if(M.uniJob===job)return;M.uniJob=job;(M.uni||[]).forEach(q=>q.visible=false);((M.uni||[]).trims||[]).forEach(t=>t.mesh.geometry=t.full);M.uni=[];if(!job)return;
+  if(M.uniJob===job)return;M.uniJob=job;(M.uni||[]).forEach(q=>q.visible=false);((M.uni||[]).trims||[]).forEach(t=>{t.mesh.geometry=t.full;if(t.fullMat)t.mesh.material=t.fullMat;});M.uni=[];if(!job)return;
   M.uniCache=M.uniCache||{};
   if(!M.uniCache[job]){
     const out=M.uniCache[job]=[],female=/^f/.test(M.n),c=UNI[job],src=[];
@@ -4470,7 +4489,7 @@ function uniCloth(M,job){
         const m=new T.SkinnedMesh(g2,mat);m.userData.uni=true;m.frustumCulled=false;m.castShadow=false;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);o.parent.add(m);m.bind(o.skeleton,o.bindMatrix);out.push(m);});
     });
   }
-  M.uni=M.uniCache[job];M.uni.forEach(q=>q.visible=true);(M.uni.trims||[]).forEach(t=>t.mesh.geometry=t.trim);
+  M.uni=M.uniCache[job];M.uni.forEach(q=>q.visible=true);(M.uni.trims||[]).forEach(t=>{t.mesh.geometry=t.trim;if(t.trimMat)t.mesh.material=t.trimMat;});
 }
 /* --- markers, customers, fires --- */
 const emoTex={};

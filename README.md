@@ -1,3 +1,9 @@
+## V33 — swimwear and neck fixes
+
+- Swimwear edges are smooth instead of jagged.
+- Neck: the head now fades into the body's skin colour; a faint seam remains on the male.
+- Checked in headless desktop Chrome: standing, hug (two players), swim pose; simulations pass. Sleep and vehicles not visually checked. Not tested on a physical iPhone.
+
 ## V32 — new human body under swimwear
 
 - Both swim bodies replaced with MakeHuman's CC0 human mesh (see assets/LICENSE-MakeHuman.txt), fitted to each avatar's skeleton: real hands, feet, knees, elbows, shoulders.

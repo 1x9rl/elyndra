@@ -80,7 +80,7 @@ def build(female):
     relax([int(i) for i in body if abs(v[i, 0]) < .55 and hip[1]-1.1 < v[i, 1] < hip[1]+.15 and v[i, 2] > hip[2]+.3], 14)
 
     drop = np.zeros(len(V), bool)
-    neck_cut = J['Neck'][1]+(J['Head'][1]-J['Neck'][1])*(.72 if female else .8)
+    neck_cut = J['Neck'][1]+(J['Head'][1]-J['Neck'][1])*.45
     hw = lambda i, n: W[i, BONES.index(n)]
     for i in body:
         if v[i, 1] > neck_cut or hw(i, 'Head') > .8: drop[i] = True
