@@ -1,3 +1,9 @@
+## V36 — Play together
+- "💞 ألعابنا" button: same-thinking quiz (26 questions), challenge wheel, 30-second heart catching, wish lanterns, a written message to the partner.
+- Love balloon next to Souji's Romantic District: both board and fly over the city.
+- A golden heart appears somewhere new every four minutes; the first player to reach it scores.
+- Tested with two desktop headless browsers and the simulation suites. Not tested on a physical iPhone.
+
 ## V35 — Royal wardrobe and Souji's party (1/1/2027)
 - Inside Souji's Palace both players wear royal clothes: a queen's long gown with gold embroidery, a king's royal coat with sash and boots, crowns, capes, necklaces, earrings, bracelets. Normal clothes return outside.
 - Sanad wears a prince outfit and crown inside the palace.
