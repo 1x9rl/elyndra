@@ -1,3 +1,13 @@
+## V37 — Souji Wedding Hall
+- New hall on its own island (map button "Wedding hall"): roses, candles, chandeliers, screen, guests who clap, petals.
+- "Start our wedding": an 86-second scene for both phones (entrance, FOREVER TOGETHER dance with a spin, rings, cake, Sand), then the ending screen with a keepsake picture saved to the album.
+- Dance, ring, cake and photo spots can be used on their own.
+- Wardrobe button 👗: normal, royal, swimwear, and the Bridal Collection (gown and veil / black suit). Works anywhere and is saved.
+- Sand, a small boy who walks after you in the hall. He is a stylised character, not photorealistic. Baby Sanad is unchanged.
+- "I'll drive" button for a passenger when the vehicle is stopped; the royal car can be called from the games menu.
+- Music is composed inside the game; applause is synthesised.
+- Tested with two desktop headless browsers and the simulation suites. Not tested on a physical iPhone; sound was not listened to.
+
 ## V36 — Play together
 - "💞 ألعابنا" button: same-thinking quiz (26 questions), challenge wheel, 30-second heart catching, wish lanterns, a written message to the partner.
 - Love balloon next to Souji's Romantic District: both board and fly over the city.
