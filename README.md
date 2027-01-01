@@ -1,3 +1,11 @@
+## V35 — Royal wardrobe and Souji's party (1/1/2027)
+- Inside Souji's Palace both players wear royal clothes: a queen's long gown with gold embroidery, a king's royal coat with sash and boots, crowns, capes, necklaces, earrings, bracelets. Normal clothes return outside.
+- Sanad wears a prince outfit and crown inside the palace.
+- Treasure heaps and chests beside the thrones.
+- Royal golden car (2 seats): at the palace gate, or from the ride button.
+- Party: banner, cake, balloons, heart arch, lanterns, petals, fireworks, an original melody and a love message. Starts on the first palace visit; map button "Souji party".
+- Tested: two desktop headless browsers and the two simulation suites. Not tested on a physical iPhone; the music was not listened to.
+
 ## V34 — Souji's Palace
 
 - New royal palace across the avenue from the villa (map button 👑): throne hall, towers, three thrones. King and queen can sit; Sanad can be seated on the prince's throne.
