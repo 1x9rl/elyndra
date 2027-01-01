@@ -1,3 +1,11 @@
+## V34 — Souji's Palace
+
+- New royal palace across the avenue from the villa (map button 👑): throne hall, towers, three thrones. King and queen can sit; Sanad can be seated on the prince's throne.
+- Crowns and cloaks appear automatically inside the palace.
+- Hug: both arms wrap round the back. Neck kiss: the lips travel to the neck.
+- Sanad: 24 words and short phrases, unlocked by care; high-pitched device voice (depends on the iPhone's Arabic voice).
+- Checked in headless desktop Chrome with two players. Voice not heard. Not tested on a physical iPhone.
+
 ## V33 — swimwear and neck fixes
 
 - Swimwear edges are smooth instead of jagged.
