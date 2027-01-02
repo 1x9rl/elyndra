@@ -1,3 +1,10 @@
+## V38 — SOUJI GP (حلبة السباق)
+**المضاف:** حلبة على جزيرة خاصة (الخريطة ← 🏁 حلبة السباق)، سيارتين شكل فورمولا (حمرة ووردية)، ٣ منافسين (Falcon, Viper, Comet)، سباق ٣ لفات بأضواء انطلاق، نيترو وأسهم سرعة، تصادم وجدران إطارات، مدرجات وجمهور وأعلام ومنصة تتويج، بدلة سباق وخوذة، ترتيب وتوقيت ونتيجة نهائية.
+
+**الاختبار:** متصفح على الحاسوب بلاعبين افتراضيين (انطلاق مشترك، سياقة، بدلة، شاشة الفوز). **ما انفحصت على آيفون حقيقي، والصوت ما انسمع.** الرسوم مستوحاة من أجواء ألعاب السباق ومو بمستوى Forza.
+
+**طريقة التجربة:** الخريطة ← 🏁 ← زر «اركب الفورمولا وابدأ السباق». شريكك ينضم تلقائياً إذا كان بالحلبة. بنزين وبريك، والعصا للتوجيه.
+
 ## V37 — Souji Wedding Hall
 - New hall on its own island (map button "Wedding hall"): roses, candles, chandeliers, screen, guests who clap, petals.
 - "Start our wedding": an 86-second scene for both phones (entrance, FOREVER TOGETHER dance with a spin, rings, cake, Sand), then the ending screen with a keepsake picture saved to the album.
