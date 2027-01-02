@@ -1,3 +1,14 @@
+## V40 — جزيرة الناجين / Survivors' island
+Map → "🏝️ جزيرة الناجين". Shipwrecked together on a new island.
+- Gather wood, stone, fiber and fruit (shared storage for both players).
+- Build: tent, campfire, axe, spear, fishing rod, raft, rain tank, torches, hammock, garden, hut, lookout tower, rescue fire.
+- Hunt deer and rabbits; tiger, wolves and bear attack unless you are near fire/torches.
+- Fish from shore or raft, cook at the fire, eat and drink (food, water, health bars).
+- 6 treasure chests with notes, a parrot after 3 chests, storms, rescue ship ending.
+- 3 jungle outfits each (explorer, leopard, leaves).
+
+**Tested:** desktop headless Chrome, two players. **Not tested:** physical iPhone, sound. The raft hop-on, building and storage sync worked in that test.
+
 ## V39 — مطاردة الشرطة
 **المضاف:** مدينة مطاردة خاصة (الخريطة ← 🚓 مطاردة الشرطة): بنايات ومحلات ونافورة وحدائق وناس وزحمة وهليكوبتر بكشاف. سيارة شرطة وسيارة حرامي، ملابس شرطي وقناع حرامي، نيترو، زيت للحرامي، EMP للشرطي، رادار، ٥ أكياس ومخبأ، شريط القبض، تبديل الأدوار. إذا تلعب وحدك الطرف الثاني يسوقه الكمبيوتر.
 
